@@ -6,6 +6,13 @@ Project ID: `bbeb590b-0fa5-44d1-9dd0-abb66c8469fb`
 
 The following fullscreen captures were uploaded to this project's canvas as temporary `reference` assets (not brand assets). Reuse the exact node IDs when continuing the design work.
 
+## Generated FoWi design draft
+
+- Draft title: `FoWi Dense Market Screener`
+- Draft ID: `04cb6957-fa62-4f1f-b935-b59c90c2a847`
+- Preview: [Open FoWi Core Workspace draft](https://p.superdesign.dev/draft/04cb6957-fa62-4f1f-b935-b59c90c2a847)
+- Canvas node: `draft-variant-04cb6957-fa62-4f1f-b935-b59c90c2a847`
+
 | Local evidence | Purpose | Canvas node ID |
 |---|---|---|
 | `digash-guide-04-chart-grid-fullscreen.jpg` | Workspace/grid and formation editor | `7d74a8e3-4763-4ae1-903c-eaee6c2c9672` |

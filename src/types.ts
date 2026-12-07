@@ -1,0 +1,109 @@
+export type Interval = "1m" | "3m" | "5m" | "15m" | "30m" | "1h" | "2h" | "4h" | "1d";
+
+export interface Candle {
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+  quoteVolume: number;
+  trades: number;
+  closed: boolean;
+}
+
+export type ConnectionState = "connecting" | "live" | "reconnecting" | "offline";
+
+export interface MarketTicker {
+  symbol: string;
+  price: number;
+  changePercent: number;
+  quoteVolume: number;
+  high: number;
+  low: number;
+  baseVolume: number;
+  updatedAt: number;
+}
+
+export type LevelSide = "support" | "resistance";
+
+export interface StructureLevel {
+  id: string;
+  price: number;
+  side: LevelSide;
+  touches: number;
+  strength: number;
+  lastTouchTime: number;
+  distancePercent: number;
+}
+
+export interface TrendLine {
+  id: string;
+  side: "upper" | "lower";
+  startTime: number;
+  startPrice: number;
+  endTime: number;
+  endPrice: number;
+  touches: number;
+}
+
+export interface StructureSnapshot {
+  atr: number;
+  support: StructureLevel[];
+  resistance: StructureLevel[];
+  trendlines: TrendLine[];
+  updatedAt: number;
+  lastPrice: number;
+}
+
+export interface StructureSettings {
+  lookbackBars: number;
+  pivotLeftBars: number;
+  pivotRightBars: number;
+  toleranceAtr: number;
+  minimumTouches: number;
+  levelsPerSide: number;
+}
+
+export type FormationKind =
+  | "Level breakout"
+  | "Structure break"
+  | "Retest"
+  | "Trendline"
+  | "Consolidation"
+  | "Density reaction";
+
+export type FormationStatus = "forming" | "confirmed" | "target_reached" | "invalidated" | "expired";
+
+export interface FormationEvent {
+  id: string;
+  kind: FormationKind;
+  symbol: string;
+  interval: Interval;
+  exchange: "Binance USD-M";
+  direction: "long" | "short";
+  detectedAt: number;
+  triggerTime: number;
+  levelPrice: number;
+  entryPrice: number;
+  invalidationPrice: number;
+  targetPrice: number;
+  riskReward: number;
+  status: FormationStatus;
+  detectorVersion: string;
+  description: string;
+  structureSnapshot: StructureSnapshot;
+  sourceCandles: Candle[];
+  outcomeR?: number;
+  resolvedAt?: number;
+}
+
+export interface FormationStats {
+  kind: FormationKind;
+  total: number;
+  wins: number;
+  losses: number;
+  pending: number;
+  winRate: number | null;
+  averageR: number | null;
+}

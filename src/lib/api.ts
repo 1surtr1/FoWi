@@ -1,0 +1,84 @@
+import type { Candle, Interval, MarketTicker } from "../types";
+
+type RawKline = [
+  number, string, string, string, string, string,
+  number, string, number, string, string, string
+];
+
+interface RawTicker {
+  symbol: string;
+  lastPrice: string;
+  priceChangePercent: string;
+  quoteVolume: string;
+  highPrice: string;
+  lowPrice: string;
+  volume: string;
+}
+
+export function toCandle(row: RawKline): Candle {
+  return {
+    time: Math.floor(row[0] / 1000),
+    open: Number(row[1]),
+    high: Number(row[2]),
+    low: Number(row[3]),
+    close: Number(row[4]),
+    volume: Number(row[5]),
+    quoteVolume: Number(row[7]),
+    trades: Number(row[8]),
+    closed: row[6] < Date.now(),
+  };
+}
+
+export async function fetchKlines(
+  symbol: string,
+  interval: Interval,
+  limit = 500,
+  signal?: AbortSignal,
+): Promise<Candle[]> {
+  const params = new URLSearchParams({
+    symbol: symbol.toUpperCase(),
+    interval,
+    limit: String(limit),
+  });
+  const response = await fetch(`/api/klines?${params}`, {
+    cache: "no-store",
+    signal,
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { error?: string; detail?: string } | null;
+    throw new Error(payload?.detail || payload?.error || `Kline request failed: HTTP ${response.status}`);
+  }
+  const rows = await response.json() as RawKline[];
+  return rows.map(toCandle);
+}
+
+export async function fetchTopTickers(limit = 80, signal?: AbortSignal): Promise<MarketTicker[]> {
+  const response = await fetch(`/api/tickers?limit=${limit}`, {
+    cache: "no-store",
+    signal,
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { error?: string; detail?: string } | null;
+    throw new Error(payload?.detail || payload?.error || `Ticker request failed: HTTP ${response.status}`);
+  }
+  const rows = await response.json() as RawTicker[];
+  return rows.map((row) => ({
+    symbol: row.symbol,
+    price: Number(row.lastPrice),
+    changePercent: Number(row.priceChangePercent),
+    quoteVolume: Number(row.quoteVolume),
+    high: Number(row.highPrice),
+    low: Number(row.lowPrice),
+    baseVolume: Number(row.volume),
+    updatedAt: Date.now(),
+  }));
+}
+
+export async function checkGateway(): Promise<boolean> {
+  try {
+    const response = await fetch("/api/health", { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

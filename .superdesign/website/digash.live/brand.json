@@ -1,0 +1,289 @@
+{
+  "meta": {
+    "url": "https://digash.live",
+    "title": "Digash - скринер криптовалют",
+    "description": "Продвинутый скринер криптовалют - рабочие пространства, поиск формаций, плотности, автоматические уровни поддержки и сопротивления, психология и оповещения",
+    "language": "ru",
+    "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
+    "themeColor": "#14141d",
+    "ogImage": null,
+    "ogTitle": "Digash - скринер криптовалют",
+    "ogDescription": "Продвинутый скринер криптовалют - рабочие пространства, поиск формаций, плотности, автоматические уровни поддержки и сопротивления, психология и оповещения"
+  },
+  "theme": {
+    "mode": "dark",
+    "bodyBackground": "#08080a",
+    "isDark": true,
+    "confidence": 0.9
+  },
+  "brand": {
+    "name": "DIGASH",
+    "favicon": {
+      "href": "https://digash.live/logo_sm.png",
+      "type": null
+    }
+  },
+  "colors": {
+    "dominant": [
+      {
+        "hex": "#f3f3f3",
+        "ratio": 0.669
+      },
+      {
+        "hex": "#000000",
+        "ratio": 0.15
+      },
+      {
+        "hex": "#9fa1a4",
+        "ratio": 0.075
+      },
+      {
+        "hex": "#ffffff",
+        "ratio": 0.035
+      },
+      {
+        "hex": "#46b888",
+        "ratio": 0.024
+      },
+      {
+        "hex": "#292a32",
+        "ratio": 0.013
+      },
+      {
+        "hex": "#937bee",
+        "ratio": 0.011
+      },
+      {
+        "hex": "#808080",
+        "ratio": 0.008
+      },
+      {
+        "hex": "#db5f72",
+        "ratio": 0.005
+      },
+      {
+        "hex": "#1f1f28",
+        "ratio": 0.004
+      },
+      {
+        "hex": "#4c8bf5",
+        "ratio": 0.002
+      },
+      {
+        "hex": "#f0b90b",
+        "ratio": 0.001
+      },
+      {
+        "hex": "#14141d",
+        "ratio": 0.001
+      },
+      {
+        "hex": "#0a0a0e",
+        "ratio": 0.001
+      },
+      {
+        "hex": "#0e0c1a",
+        "ratio": 0.001
+      },
+      {
+        "hex": "#08080a",
+        "ratio": 0.001
+      },
+      {
+        "hex": "#795ceb",
+        "ratio": 0
+      },
+      {
+        "hex": "#2aabee",
+        "ratio": 0
+      },
+      {
+        "hex": "#0e0e16",
+        "ratio": 0
+      },
+      {
+        "hex": "#0a9d61",
+        "ratio": 0
+      },
+      {
+        "hex": "#0c0b14",
+        "ratio": 0
+      },
+      {
+        "hex": "#24a1de",
+        "ratio": 0
+      }
+    ],
+    "palette": [
+      {
+        "hex": "#08080a",
+        "role": "background",
+        "source": "computed"
+      },
+      {
+        "hex": "#f3f3f3",
+        "role": "foreground",
+        "source": "computed"
+      },
+      {
+        "hex": "#f0b90b",
+        "role": "primary",
+        "source": "heuristic"
+      },
+      {
+        "hex": "#4c8bf5",
+        "role": "secondary",
+        "source": "heuristic"
+      },
+      {
+        "hex": "#0a9d61",
+        "role": "accent",
+        "source": "heuristic"
+      },
+      {
+        "hex": "#9fa1a4",
+        "role": "neutral",
+        "source": "heuristic"
+      }
+    ],
+    "cssVariables": {
+      "--color-info-ligthen": "#80ffaa",
+      "--color-positive": "#00ff41",
+      "--color-danger-lighten": "#ff4d6f",
+      "--color-chart-bg": "#000000",
+      "--color-sub-text": "#00b32d",
+      "--hl-muted": "#a3a5ad",
+      "--color-secondary-lighten": "#00331a",
+      "--hl-orange": "#e0521f",
+      "--color-main-bg-accent": "#00331a",
+      "--color-danger-dark": "#ff003c",
+      "--color-border": "#00661f",
+      "--color-primary": "#00ff41",
+      "--color-danger-dark-2": "#ff003c",
+      "--color-primary-ligthen": "#4dff80",
+      "--color-main-bg": "#001a0d",
+      "--hl-pink": "#c2317a",
+      "--color-warning": "#ccff00",
+      "--color-main-text": "#00ff41",
+      "--color-danger": "#ff003c",
+      "--color-main-outline-shadow": "#000000",
+      "--color-secondary": "#001a0d",
+      "--color-info": "#4dff80",
+      "--orderbook-map-bid-order-bg": "#00ff41",
+      "--color-positive-ligthen": "#4dff80",
+      "--orderbook-map-aks-order-bg": "#ff003c",
+      "--hl-purple": "#7a4fe0",
+      "--color-main-bg-accent-lighten": "#004d26",
+      "--hl-cyan": "#0e8fa3",
+      "--color-page-bg": "#000000",
+      "--hl-blue": "#2563eb",
+      "--hl-gold": "#b7860b",
+      "--color-input-bg": "#000000",
+      "--color-positive-dark": "#00ff41",
+      "--line": "#ffffff",
+      "--glass": "#14141d",
+      "--wordmark-from": "#f1edff",
+      "--wordmark-to": "#a58fff",
+      "--wordmark-scan": "#3ddc97",
+      "--gold": "#f0b90b"
+    },
+    "gradients": [
+      {
+        "css": "linear-gradient(rgba(0, 0, 0, 0) 70%, rgb(8, 8, 10) 100%)",
+        "sampleColors": [
+          "#000000",
+          "#08080a"
+        ]
+      }
+    ]
+  },
+  "logo": {
+    "status": "unconfirmed",
+    "reason": "confirm_failed",
+    "best": null,
+    "candidates": [
+      {
+        "selector": "img",
+        "href": "https://digash.live/assets/svg/logo.svg",
+        "type": "svg",
+        "width": 59,
+        "height": 26,
+        "svgContent": null,
+        "colors": [],
+        "isLight": false,
+        "isDark": false,
+        "needsDarkBackground": false,
+        "needsLightBackground": false,
+        "ownership": "first-party",
+        "headerScoped": true
+      },
+      {
+        "selector": "img.brand-mark",
+        "href": "https://digash.live/assets/svg/logo.svg",
+        "type": "svg",
+        "width": 59,
+        "height": 26,
+        "svgContent": null,
+        "colors": [],
+        "isLight": false,
+        "isDark": false,
+        "needsDarkBackground": false,
+        "needsLightBackground": false,
+        "ownership": "first-party"
+      },
+      {
+        "selector": "img.final-mark",
+        "href": "https://digash.live/assets/svg/logo.svg",
+        "type": "svg",
+        "width": 59,
+        "height": 26,
+        "svgContent": null,
+        "colors": [],
+        "isLight": false,
+        "isDark": false,
+        "needsDarkBackground": false,
+        "needsLightBackground": false,
+        "ownership": "first-party"
+      }
+    ]
+  },
+  "fonts": {
+    "computed": [
+      {
+        "family": "Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "weights": [
+          "400",
+          "700",
+          "600",
+          "800",
+          "500"
+        ],
+        "source": "system"
+      },
+      {
+        "family": "Arial",
+        "weights": [
+          "500",
+          "400",
+          "600"
+        ],
+        "source": "web"
+      },
+      {
+        "family": "primeicons",
+        "weights": [
+          "400"
+        ],
+        "source": "web"
+      }
+    ],
+    "baseSizePx": 14
+  },
+  "confidence": {
+    "colorExtraction": 0.9,
+    "logoDetection": 0.2,
+    "fontDetection": 0.8
+  },
+  "screenshot": null,
+  "assets": {}
+}

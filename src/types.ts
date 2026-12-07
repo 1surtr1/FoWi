@@ -35,6 +35,16 @@ export interface StructureLevel {
   strength: number;
   lastTouchTime: number;
   distancePercent: number;
+  rayStartTime?: number;
+  rayStartPrice?: number;
+  rayEndTime?: number;
+}
+
+export interface StructurePivot {
+  time: number;
+  price: number;
+  side: LevelSide;
+  active: boolean;
 }
 
 export interface TrendLine {
@@ -51,7 +61,9 @@ export interface StructureSnapshot {
   atr: number;
   support: StructureLevel[];
   resistance: StructureLevel[];
+  rays?: StructureLevel[];
   trendlines: TrendLine[];
+  pivots?: StructurePivot[];
   updatedAt: number;
   lastPrice: number;
 }

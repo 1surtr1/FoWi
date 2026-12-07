@@ -4,14 +4,12 @@ import type {
   StructureSnapshot,
   TrendLine,
   StructureSettings,
+  StructurePivot,
 } from "../types";
 import { DEFAULT_STRUCTURE_SETTINGS } from "./structureSettings";
 
-interface Pivot {
+interface IndexedPivot extends StructurePivot {
   index: number;
-  time: number;
-  price: number;
-  side: "support" | "resistance";
 }
 
 function averageTrueRange(candles: Candle[], period = 14): number {
@@ -29,8 +27,8 @@ function averageTrueRange(candles: Candle[], period = 14): number {
   return average || (candles.at(-1)?.close ?? 1) * 0.001;
 }
 
-function findPivots(candles: Candle[], left = 3, right = 3): Pivot[] {
-  const pivots: Pivot[] = [];
+function findPivots(candles: Candle[], left = 3, right = 3): IndexedPivot[] {
+  const pivots: IndexedPivot[] = [];
   for (let index = left; index < candles.length - right; index += 1) {
     const current = candles[index];
     let isHigh = true;
@@ -46,30 +44,60 @@ function findPivots(candles: Candle[], left = 3, right = 3): Pivot[] {
     }
 
     if (isHigh) {
-      pivots.push({ index, time: current.time, price: current.high, side: "resistance" });
+      pivots.push({
+        index,
+        time: current.time,
+        price: current.high,
+        side: "resistance",
+        active: true,
+      });
     }
     if (isLow) {
-      pivots.push({ index, time: current.time, price: current.low, side: "support" });
+      pivots.push({
+        index,
+        time: current.time,
+        price: current.low,
+        side: "support",
+        active: true,
+      });
     }
   }
   return pivots;
 }
 
+function markPivotValidity(pivots: IndexedPivot[], candles: Candle[]): IndexedPivot[] {
+  return pivots.map((pivot) => {
+    let active = true;
+    for (let index = pivot.index + 1; index < candles.length; index += 1) {
+      const candle = candles[index];
+      const invalidated = pivot.side === "resistance"
+        ? candle.high > pivot.price
+        : candle.low < pivot.price;
+      if (invalidated) {
+        active = false;
+        break;
+      }
+    }
+    return { ...pivot, active };
+  });
+}
+
 function clusterPivots(
-  pivots: Pivot[],
+  pivots: IndexedPivot[],
   side: "support" | "resistance",
   price: number,
   tolerance: number,
   minimumTouches: number,
+  candles: Candle[],
 ): StructureLevel[] {
   const clusters: Array<{
     sum: number;
     count: number;
-    lastTime: number;
+    pivots: IndexedPivot[];
   }> = [];
 
   const orderedPivots = pivots
-    .filter((item) => item.side === side)
+    .filter((item) => item.side === side && item.active)
     .sort((a, b) => a.price - b.price);
 
   for (const pivot of orderedPivots) {
@@ -79,12 +107,12 @@ function clusterPivots(
     if (existing) {
       existing.sum += pivot.price;
       existing.count += 1;
-      existing.lastTime = Math.max(existing.lastTime, pivot.time);
+      existing.pivots.push(pivot);
     } else {
       clusters.push({
         sum: pivot.price,
         count: 1,
-        lastTime: pivot.time,
+        pivots: [pivot],
       });
     }
 
@@ -97,7 +125,7 @@ function clusterPivots(
       if (rightMean - leftMean <= tolerance) {
         left.sum += right.sum;
         left.count += right.count;
-        left.lastTime = Math.max(left.lastTime, right.lastTime);
+        left.pivots.push(...right.pivots);
         clusters.splice(index + 1, 1);
       } else {
         index += 1;
@@ -107,26 +135,73 @@ function clusterPivots(
 
   return clusters
     .filter((cluster) => cluster.count >= minimumTouches)
-    .map((cluster, index) => {
-      const levelPrice = cluster.sum / cluster.count;
+    .map((cluster) => {
+      const anchor = cluster.pivots.reduce((latest, pivot) =>
+        pivot.time > latest.time ? pivot : latest,
+      );
+      // The ray sits on the exact wick extreme of the latest still-valid pivot,
+      // not on the average of all touches in the cluster.
+      const levelPrice = anchor.price;
       const distancePercent = ((levelPrice - price) / price) * 100;
-      const age = Math.max(0, (Date.now() / 1000 - cluster.lastTime) / 86400);
+      const age = Math.max(0, (Date.now() / 1000 - anchor.time) / 86400);
       const freshness = Math.max(0, 1 - age / 30);
       const strength = cluster.count * 0.72 + freshness * 0.8;
       return {
-        id: `${side}-${index}-${Math.round(levelPrice / tolerance)}`,
+        id: `${side}-${anchor.time}-${Math.round(levelPrice / tolerance)}`,
         price: levelPrice,
         side,
         touches: cluster.count,
         strength,
-        lastTouchTime: cluster.lastTime,
+        lastTouchTime: anchor.time,
         distancePercent,
+        rayStartTime: anchor.time,
+        rayStartPrice: levelPrice,
+        rayEndTime: candles.at(-1)?.time ?? anchor.time,
       };
     });
 }
 
+function buildActiveRays(
+  pivots: IndexedPivot[],
+  supportClusters: StructureLevel[],
+  resistanceClusters: StructureLevel[],
+  lastPrice: number,
+  tolerance: number,
+  levelsPerSide: number,
+  lastTime: number,
+): StructureLevel[] {
+  const result: StructureLevel[] = [];
+  for (const side of ["support", "resistance"] as const) {
+    const clusters = side === "support" ? supportClusters : resistanceClusters;
+    const activePivots = pivots
+      .filter((pivot) => pivot.active && pivot.side === side)
+      .filter((pivot) => side === "support" ? pivot.price < lastPrice : pivot.price > lastPrice);
+
+    const standalone = activePivots
+      .filter((pivot) => !clusters.some((level) => Math.abs(level.price - pivot.price) <= tolerance))
+      .map((pivot): StructureLevel => ({
+        id: `pivot-ray-${side}-${pivot.time}`,
+        price: pivot.price,
+        side,
+        touches: 1,
+        strength: 1.52,
+        lastTouchTime: pivot.time,
+        distancePercent: ((pivot.price - lastPrice) / lastPrice) * 100,
+        rayStartTime: pivot.time,
+        rayStartPrice: pivot.price,
+        rayEndTime: lastTime,
+      }));
+
+    result.push(...[...clusters, ...standalone]
+      .sort((a, b) => Math.abs(a.distancePercent) - Math.abs(b.distancePercent)
+        || b.lastTouchTime - a.lastTouchTime)
+      .slice(0, levelsPerSide));
+  }
+  return result;
+}
+
 function createTrendLines(
-  pivots: Pivot[],
+  pivots: IndexedPivot[],
   candles: Candle[],
 ): TrendLine[] {
   const lastTime = candles.at(-1)?.time;
@@ -134,9 +209,11 @@ function createTrendLines(
   const result: TrendLine[] = [];
 
   for (const side of ["resistance", "support"] as const) {
+    // Trendlines use confirmed pivots even after a prior horizontal pivot has
+    // been taken out; a sloping line has its own geometry and invalidation.
     const points = pivots
       .filter((pivot) => pivot.side === side)
-      .slice(-5);
+      .slice(-8);
     if (points.length < 2) continue;
     const first = points.at(-2)!;
     const last = points.at(-1)!;
@@ -172,33 +249,60 @@ export function calculateStructure(
       atr,
       support: [],
       resistance: [],
+      rays: [],
       trendlines: [],
+      pivots: [],
       updatedAt: Date.now(),
       lastPrice,
     };
   }
 
-  const pivots = findPivots(recent, settings.pivotLeftBars, settings.pivotRightBars);
+  const rawPivots = findPivots(recent, settings.pivotLeftBars, settings.pivotRightBars);
+  const pivots = markPivotValidity(rawPivots, recent);
   const tolerance = Math.max(atr * settings.toleranceAtr, lastPrice * 0.00065);
-  const supports = clusterPivots(pivots, "support", lastPrice, tolerance, settings.minimumTouches)
+  const supports = clusterPivots(
+    pivots, "support", lastPrice, tolerance, settings.minimumTouches, recent,
+  )
     .filter((level) => level.price < lastPrice)
     .sort((a, b) => Math.abs(a.distancePercent) - Math.abs(b.distancePercent))
     .slice(0, settings.levelsPerSide)
     .sort((a, b) => b.price - a.price);
 
-  const resistances = clusterPivots(pivots, "resistance", lastPrice, tolerance, settings.minimumTouches)
+  const resistances = clusterPivots(
+    pivots, "resistance", lastPrice, tolerance, settings.minimumTouches, recent,
+  )
     .filter((level) => level.price > lastPrice)
     .sort((a, b) => a.price - b.price)
     .slice(0, settings.levelsPerSide);
+  const rays = buildActiveRays(
+    pivots,
+    supports,
+    resistances,
+    lastPrice,
+    tolerance,
+    settings.levelsPerSide,
+    last.time,
+  );
 
   return {
     atr,
     support: supports,
     resistance: resistances,
-    trendlines: createTrendLines(pivots, recent),
+    rays,
+    trendlines: createTrendLines(rawPivots, recent),
+    pivots: pivots.slice(-80).map(({ index: _index, ...pivot }) => pivot),
     updatedAt: Date.now(),
     lastPrice,
   };
+}
+
+export function getLatestActivePivot(
+  structure: StructureSnapshot,
+  side: "support" | "resistance",
+): StructurePivot | undefined {
+  return structure.pivots
+    ?.filter((pivot) => pivot.side === side && pivot.active)
+    .sort((a, b) => b.time - a.time)[0];
 }
 
 export function getNearestLevel(

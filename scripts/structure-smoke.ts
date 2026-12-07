@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Candle } from "../src/types";
-import { calculateStructure } from "../src/lib/structure";
-import { addFormationEvent, clearFormationEvents, detectLevelBreakout, getFormationEvents, getFormationStats, updateFormationOutcome } from "../src/lib/formations";
+import { calculateStructure, getLatestActivePivot } from "../src/lib/structure";
+import { addFormationEvent, clearFormationEvents, detectLevelBreakout, detectStructureBreak, getFormationEvents, getFormationStats, updateFormationOutcome } from "../src/lib/formations";
 import { DEFAULT_STRUCTURE_SETTINGS } from "../src/lib/structureSettings";
 
 const now = Math.floor(Date.now() / 1000);
@@ -55,9 +55,58 @@ const event = detectLevelBreakout(breakoutHistory, structure, "TESTUSDT", "1m");
 assert.ok(event, "A confirmed close through resistance should trigger a breakout event");
 assert.equal(event?.riskReward, 2, "Breakout scenarios should use a 2R target");
 assert.ok(event && event.structureSnapshot.resistance.length > 0, "Event must preserve its source structure snapshot");
-assert.equal(event?.sourceCandles.length, 48, "Formation card should preserve 48 source candles for its mini-chart");
+assert.equal(event?.sourceCandles.length, 240, "Formation detail should preserve a full 240-candle source snapshot");
+assert.ok(event?.structureSnapshot.pivots?.length, "Formation snapshot should preserve confirmed pivots");
+assert.ok(event?.structureSnapshot.rays?.length, "Formation snapshot should preserve active wick rays");
+assert.equal(event?.sourceCandles.at(-1)?.time, event?.triggerTime, "Source candles should include the breakout candle");
+assert.ok(event?.structureSnapshot.rays?.every((ray) => (ray.rayEndTime ?? 0) < event!.triggerTime), "Captured rays must end before the candle that invalidated the broken level");
+assert.ok(event?.structureSnapshot.support.every((level) => level.rayStartTime && level.rayStartPrice === level.price), "Support rays should start at their exact pivot wick low");
+assert.ok(event?.structureSnapshot.resistance.every((level) => level.rayStartTime && level.rayStartPrice === level.price), "Resistance rays should start at their exact pivot wick high");
 addFormationEvent(event!);
 assert.equal(getFormationEvents().length, 1, "Event should be recorded once");
+const swingHigh = getLatestActivePivot(structure, "resistance");
+assert.ok(swingHigh, "A confirmed active swing high should be available for structure-break detection");
+const structureBreakCandle: Candle = {
+  time: breakoutTime + 120,
+  open: swingHigh!.price - 0.1,
+  high: swingHigh!.price + 0.9,
+  low: swingHigh!.price - 0.3,
+  close: swingHigh!.price + 0.5,
+  volume: 310,
+  quoteVolume: 31000,
+  trades: 155,
+  closed: true,
+};
+const structureBreak = detectStructureBreak(
+  [...history, structureBreakCandle],
+  structure,
+  "STRUCTURETEST",
+  "1m",
+);
+assert.ok(structureBreak, "A closed candle crossing the latest active swing high should trigger Structure break");
+assert.equal(structureBreak?.kind, "Structure break");
+assert.equal(structureBreak?.riskReward, 2);
+assert.equal(structureBreak?.sourceCandles.length, 240);
+addFormationEvent(structureBreak!);
+const structureStats = getFormationStats(getFormationEvents()).find((row) => row.kind === "Structure break");
+assert.equal(structureStats?.total, 1, "Structure break must maintain its own detector count");
+assert.equal(structureStats?.pending, 1, "An unresolved structure break must remain pending, not count as a win");
+
+const invalidatingCandle = structureBreakCandle;
+const postBreak: Candle[] = [
+  invalidatingCandle,
+  { ...invalidatingCandle, time: invalidatingCandle.time + 60, open: swingHigh!.price + 0.5, high: swingHigh!.price + 0.7, low: swingHigh!.price + 0.2, close: swingHigh!.price + 0.4 },
+  { ...invalidatingCandle, time: invalidatingCandle.time + 120, open: swingHigh!.price + 0.4, high: swingHigh!.price + 0.6, low: swingHigh!.price + 0.1, close: swingHigh!.price + 0.3 },
+  { ...invalidatingCandle, time: invalidatingCandle.time + 180, open: swingHigh!.price + 0.3, high: swingHigh!.price + 0.55, low: swingHigh!.price + 0.05, close: swingHigh!.price + 0.25 },
+];
+const afterNewHigh = calculateStructure([...history, ...postBreak], DEFAULT_STRUCTURE_SETTINGS);
+const priorPivot = afterNewHigh.pivots?.find((pivot) => pivot.time === swingHigh!.time);
+assert.equal(priorPivot?.active, false, "A prior high pivot must be invalidated after a later candle makes a higher high");
+const newActiveHigh = afterNewHigh.pivots?.find((pivot) => pivot.side === "resistance" && pivot.active && pivot.time > swingHigh!.time);
+assert.ok(newActiveHigh, "The newer high must become the active structure pivot");
+assert.ok(afterNewHigh.rays?.some((ray) => ray.side === "resistance" && ray.rayStartTime === newActiveHigh.time && ray.rayStartPrice === newActiveHigh.price), "A fresh wick ray must start exactly at the new confirmed high");
+assert.ok(afterNewHigh.rays?.every((ray) => ray.rayStartTime !== swingHigh!.time), "The old resistance ray must no longer extend from the superseded high");
+
 
 const targetOutcome: Candle = {
   time: breakoutTime + 60,
@@ -71,7 +120,7 @@ const targetOutcome: Candle = {
   closed: true,
 };
 updateFormationOutcome("TESTUSDT", "1m", targetOutcome);
-const recorded = getFormationEvents()[0];
+const recorded = getFormationEvents().find((row) => row.kind === "Level breakout")!;
 assert.equal(recorded.status, "target_reached", "A later candle touching target should resolve as a win");
 assert.equal(recorded.outcomeR, 2, "Winning outcome should record +2R");
 const stats = getFormationStats(getFormationEvents()).find((row) => row.kind === "Level breakout");
@@ -88,4 +137,8 @@ console.log("STRUCTURE_SMOKE_OK", JSON.stringify({
   outcome: recorded.status,
   outcomeR: recorded.outcomeR,
   winRate: stats?.winRate,
+  structureBreak: structureBreak?.kind,
+  structureBreakPending: structureStats?.pending,
+  oldRayInvalidated: priorPivot?.active === false,
+  newRayAnchor: newActiveHigh?.time,
 }));

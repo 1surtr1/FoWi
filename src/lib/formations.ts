@@ -5,7 +5,9 @@ import type {
   FormationStats,
   Interval,
   StructureSnapshot,
+  StructurePivot,
 } from "../types";
+import { getLatestActivePivot } from "./structure";
 
 const STORAGE_KEY = "fowi.formation-events.v1";
 const listeners = new Set<() => void>();
@@ -33,6 +35,77 @@ function persist() {
 function publish() {
   persist();
   listeners.forEach((listener) => listener());
+}
+
+function cloneStructure(structure: StructureSnapshot): StructureSnapshot {
+  return {
+    atr: structure.atr,
+    support: structure.support.map((item) => ({ ...item })),
+    resistance: structure.resistance.map((item) => ({ ...item })),
+    rays: structure.rays?.map((item) => ({ ...item })),
+    trendlines: structure.trendlines.map((item) => ({ ...item })),
+    pivots: structure.pivots?.map((item) => ({ ...item })),
+    updatedAt: structure.updatedAt,
+    lastPrice: structure.lastPrice,
+  };
+}
+
+function buildConfirmedEvent(args: {
+  candles: Candle[];
+  structure: StructureSnapshot;
+  symbol: string;
+  interval: Interval;
+  kind: "Level breakout" | "Structure break";
+  direction: "long" | "short";
+  levelPrice: number;
+  detectorVersion: string;
+  description: string;
+}): FormationEvent {
+  const {
+    candles,
+    structure,
+    symbol,
+    interval,
+    kind,
+    direction,
+    levelPrice,
+    detectorVersion,
+    description,
+  } = args;
+  const last = candles.at(-1)!;
+  const entryPrice = last.close;
+  const atr = Math.max(structure.atr, entryPrice * 0.0005);
+  const stopDistance = Math.max(atr * 0.65, entryPrice * 0.0015);
+  const invalidationPrice = direction === "long"
+    ? Math.min(levelPrice - atr * 0.18, entryPrice - stopDistance)
+    : Math.max(levelPrice + atr * 0.18, entryPrice + stopDistance);
+  const targetPrice = direction === "long"
+    ? entryPrice + Math.abs(entryPrice - invalidationPrice) * 2
+    : entryPrice - Math.abs(invalidationPrice - entryPrice) * 2;
+  const safeSymbol = symbol.toUpperCase();
+  const slug = kind === "Level breakout" ? "level-breakout" : "structure-break";
+
+  return {
+    id: `${safeSymbol}-${interval}-${slug}-${last.time}-${Math.round(levelPrice * 1e6)}`,
+    kind,
+    symbol: safeSymbol,
+    interval,
+    exchange: "Binance USD-M",
+    direction,
+    detectedAt: Date.now(),
+    triggerTime: last.time,
+    levelPrice,
+    entryPrice,
+    invalidationPrice,
+    targetPrice,
+    riskReward: 2,
+    status: "confirmed",
+    detectorVersion,
+    description,
+    structureSnapshot: cloneStructure(structure),
+    // Keep enough context to inspect the event on a full chart.
+    sourceCandles: candles.slice(-240).map((candle) => ({ ...candle })),
+  };
 }
 
 export function getFormationEvents(): FormationEvent[] {
@@ -123,43 +196,62 @@ export function detectLevelBreakout(
   if (!level) return null;
 
   const direction = resistance ? "long" : "short";
-  const entryPrice = last.close;
-  const stopDistance = Math.max(atr * 0.65, entryPrice * 0.0015);
-  const invalidationPrice = direction === "long"
-    ? Math.min(level.price - atr * 0.18, entryPrice - stopDistance)
-    : Math.max(level.price + atr * 0.18, entryPrice + stopDistance);
-  const targetPrice = direction === "long"
-    ? entryPrice + Math.abs(entryPrice - invalidationPrice) * 2
-    : entryPrice - Math.abs(invalidationPrice - entryPrice) * 2;
-  const safeSymbol = symbol.toUpperCase();
-  const kind: FormationKind = "Level breakout";
-  return {
-    id: `${safeSymbol}-${interval}-break-${last.time}-${Math.round(level.price * 1e6)}`,
-    kind,
-    symbol: safeSymbol,
+  return buildConfirmedEvent({
+    candles,
+    structure,
+    symbol,
     interval,
-    exchange: "Binance USD-M",
+    kind: "Level breakout",
     direction,
-    detectedAt: Date.now(),
-    triggerTime: last.time,
     levelPrice: level.price,
-    entryPrice,
-    invalidationPrice,
-    targetPrice,
-    riskReward: 2,
-    status: "confirmed",
     detectorVersion: "level-breakout/0.1.0",
-    description: `Closed candle crossed a confirmed ${level.side} cluster (${level.touches} touches). Price-only 2R/1R outcome is tracked; no order is executed.`,
-    structureSnapshot: {
-      atr: structure.atr,
-      support: structure.support.map((item) => ({ ...item })),
-      resistance: structure.resistance.map((item) => ({ ...item })),
-      trendlines: structure.trendlines.map((item) => ({ ...item })),
-      updatedAt: structure.updatedAt,
-      lastPrice: structure.lastPrice,
-    },
-    sourceCandles: candles.slice(-48).map((candle) => ({ ...candle })),
-  };
+    description: `Closed candle crossed an active ${level.side} pivot cluster (${level.touches} unbroken touches). Price-only 2R/1R outcome is tracked; no order is executed.`,
+  });
+}
+
+export function detectStructureBreak(
+  candles: Candle[],
+  structure: StructureSnapshot,
+  symbol: string,
+  interval: Interval,
+): FormationEvent | null {
+  if (candles.length < 25) return null;
+  const last = candles.at(-1)!;
+  const previous = candles.at(-2)!;
+  if (!last.closed) return null;
+
+  const highPivot: StructurePivot | undefined = getLatestActivePivot(structure, "resistance");
+  const lowPivot: StructurePivot | undefined = getLatestActivePivot(structure, "support");
+  const buffer = Math.max(structure.atr * 0.08, last.close * 0.00015);
+
+  const brokeHigh = Boolean(
+    highPivot &&
+    previous.close <= highPivot.price + buffer &&
+    last.close > highPivot.price + buffer,
+  );
+  const brokeLow = Boolean(
+    lowPivot &&
+    previous.close >= lowPivot.price - buffer &&
+    last.close < lowPivot.price - buffer,
+  );
+
+  if (!brokeHigh && !brokeLow) return null;
+  const pivot = brokeHigh ? highPivot : lowPivot;
+  if (!pivot) return null;
+
+  const direction = brokeHigh ? "long" : "short";
+  const label = brokeHigh ? "swing high" : "swing low";
+  return buildConfirmedEvent({
+    candles,
+    structure,
+    symbol,
+    interval,
+    kind: "Structure break",
+    direction,
+    levelPrice: pivot.price,
+    detectorVersion: "structure-break/0.1.0",
+    description: `Closed candle broke the latest active confirmed ${label} (${pivot.active ? "wick pivot" : "structure"}). This is a swing-structure break, separate from the multi-touch level-cluster detector.`,
+  });
 }
 
 export function getFormationStats(rows: FormationEvent[]): FormationStats[] {

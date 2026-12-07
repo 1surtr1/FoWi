@@ -28,20 +28,23 @@ Status: implemented locally and smoke-tested on MacBook Air, 8 Dec 2026.
 - ATR-based volatility measurement over a rolling candle window.
 - Confirmed swing pivots (configurable candles on the left and right; defaults to 3 + 3).
 - Similar pivot prices are clustered into horizontal support/resistance levels using an ATR-scaled tolerance.
+- Chart rays start at the exact wick extreme of the latest still-active pivot in a cluster; standalone active pivots can also provide a one-touch ray.
+- When a later candle takes out a pivot wick (higher high for resistance, lower low for support), that pivot is marked inactive and its old ray is removed. A newly confirmed high/low becomes the new ray anchor.
 - Levels include touch count, strength/freshness metadata and distance from the latest price.
-- Two candidate trendlines can be drawn from the latest confirmed pivot pairs.
+- Two candidate trendlines are drawn from confirmed pivot pairs using continuous solid lines and extend with the live candle.
 - Per-chart settings allow horizontal levels and trendlines to be shown/hidden; a global switch controls horizontal levels across the chart grid.
 - The Levels page exposes shared settings for lookback bars, pivot confirmation, minimum touches, levels per side and ATR tolerance. Settings persist in localStorage and recalculate every mounted chart without fetching candle history again.
 - The engine never uses a pivot before the required right-side confirmation candles have closed.
 
 ### Formation Browser and first detector
 
-- Formation Browser includes filters for event type, symbol and lifecycle state, chart-first cards on the full page and a compact list preview under the screener grid. Each event stores up to 48 source candles and a frozen structure snapshot for its mini-chart/context.
+- Formation Browser includes filters for event type, symbol and lifecycle state, chart-first cards on the full page and a compact list preview under the screener grid. Clicking an event opens a large source chart with the captured wick rays, trendlines and level/entry/invalidation/target markers. Each event stores up to 240 source candles and a frozen structure snapshot.
 - Events are stored locally (localStorage) with a stable ID, detector version, exchange, symbol, interval, detection timestamp, direction, level/entry/invalidation/target prices and a frozen source structure snapshot.
-- Only **Level breakout v0.1.0** is active. It requires a closed candle to cross a previously confirmed clustered level; an intrabar touch alone does not create an event.
+- **Level breakout v0.1.0** requires a closed candle to cross a previously confirmed multi-touch cluster; an intrabar touch alone does not create an event.
+- **Structure break v0.1.0** independently detects a closed candle crossing the latest still-active confirmed swing high/low. It is not the same rule as a multi-touch cluster breakout.
 - The initial outcome model records a price-only 2R target and 1R invalidation. Subsequent candles resolve the event when target or invalidation is reached; if both are touched in one candle, the result is conservatively counted as invalidated.
 - Detector statistics are calculated from resolved local events only. They are not broker fills and do not yet include commissions, spread, slippage or execution latency.
-- Structure break, retest, trendline, consolidation and density reaction remain visible as planned categories, not active detectors.
+- Retest, trendline, consolidation and density reaction remain visible as planned categories, not active detectors.
 
 ## Run locally
 
@@ -67,14 +70,14 @@ npm run test:structure
 
 - Binance USD-M Futures is the only connected venue at this stage.
 - Formation detection runs on symbols currently in the chart grid (up to four visible chart slots in the default layout), not yet on the entire exchange universe.
-- Only level breakout is active. Other detector categories are planned and intentionally do not generate fake events or placeholder win rates.
+- Level breakout and structure break are active. Retest, trendline, consolidation and density reaction remain planned and intentionally do not generate fake events or placeholder win rates.
 - Event history and detector statistics are local to this browser profile; there is no remote database or cross-device sync yet.
 - Telegram delivery, alert rules, density/liquidation feeds and order execution are not implemented. FoWi is read-only and submits no orders.
 - Density/stop clusters must be described as inferred/observed liquidity, not confirmed hidden stop orders.
 
 ## Stage 2 candidates
 
-1. Add structure-break and retest detectors using the shared structure snapshot.
+1. Add the retest detector using the shared structure snapshot.
 2. Add trendline-break/rejection and consolidation-box detectors.
 3. Add point-in-time replay/backtests with spread, fees and slippage assumptions before treating detector hit rates as tradable performance.
 4. Extend monitoring beyond the chart grid into a configurable market-universe scanner.

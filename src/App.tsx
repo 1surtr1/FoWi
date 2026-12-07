@@ -210,7 +210,7 @@ function DashboardStats({ tickers, connection }: { tickers: MarketTicker[]; conn
       <div className="dash-stat"><span>MARKET STATUS</span><strong><i className={connection === "live" ? "status-dot good" : "status-dot"} /> {connection === "live" ? "Streaming" : "Awaiting feed"}</strong><small>Binance USD-M</small></div>
       <div className="dash-stat"><span>BTC 24H CHANGE</span><strong className={btc && btc.changePercent >= 0 ? "positive" : "negative"}>{btc ? (btc.changePercent >= 0 ? "+" : "") + btc.changePercent.toFixed(2) + "%" : "—"}</strong><small>BTCUSDT perpetual</small></div>
       <div className="dash-stat"><span>ETH 24H CHANGE</span><strong className={eth && eth.changePercent >= 0 ? "positive" : "negative"}>{eth ? (eth.changePercent >= 0 ? "+" : "") + eth.changePercent.toFixed(2) + "%" : "—"}</strong><small>ETHUSDT perpetual</small></div>
-      <div className="dash-stat"><span>ACTIVE DETECTORS</span><strong>01 <span className="stat-muted">/ 06</span></strong><small>Level breakout · v0.1.0</small></div>
+      <div className="dash-stat"><span>ACTIVE DETECTORS</span><strong>02 <span className="stat-muted">/ 06</span></strong><small>Level + structure break · v0.1.0</small></div>
     </div>
   );
 }
@@ -361,7 +361,7 @@ function LevelsPage() {
   return (
     <div className="page-content">
       <div className="page-heading-row"><div><span className="eyebrow">SHARED STRUCTURAL ENGINE</span><h1>Automatic Levels</h1><p>Confirmed swing clusters, strength, touch count and trendline context</p></div><div className="engine-pill"><span className="status-dot good" /> ENGINE ACTIVE</div></div>
-      <div className="engine-explainer"><div className="engine-icon"><LineChart size={20} /></div><div><strong>Structure Engine v0.1.0</strong><p>One shared pivot and clustering engine powers all visible charts. Support/resistance zones are built from confirmed swing highs/lows; trendlines use the latest confirmed pivot pairs. The engine is descriptive, not a hidden-stop detector.</p></div></div>
+      <div className="engine-explainer"><div className="engine-icon"><LineChart size={20} /></div><div><strong>Structure Engine v0.1.0</strong><p>One shared pivot and clustering engine powers all visible charts. Horizontal rays start at exact, still-valid pivot wicks; a later candle taking out that wick removes the old ray. Trendlines use confirmed pivot pairs and are rendered as continuous solid lines.</p></div></div>
       <StructureSettingsPanel />
       <div className="level-snapshot-grid">
         {snapshots.map(({ key, snapshot }) => <LevelSnapshot key={key} label={key} snapshot={snapshot} />)}
@@ -377,8 +377,8 @@ function LevelSnapshot({ label, snapshot }: { label: string; snapshot: Structure
     <div className="level-snapshot-card">
       <div className="level-card-head"><strong>{symbol}</strong><span>{interval}</span><small>LAST {priceText(snapshot.lastPrice)}</small></div>
       <div className="level-columns">
-        <div><span className="level-column-title support-title">SUPPORT</span>{snapshot.support.map((level) => <div key={level.id} className="level-entry"><strong>{priceText(level.price)}</strong><small>{level.touches} touches · {Math.abs(level.distancePercent).toFixed(2)}% away</small></div>)}</div>
-        <div><span className="level-column-title resistance-title">RESISTANCE</span>{snapshot.resistance.map((level) => <div key={level.id} className="level-entry"><strong>{priceText(level.price)}</strong><small>{level.touches} touches · {Math.abs(level.distancePercent).toFixed(2)}% away</small></div>)}</div>
+        <div><span className="level-column-title support-title">SUPPORT RAYS</span>{(snapshot.rays ?? snapshot.support).filter((level) => level.side === "support").map((level) => <div key={level.id} className="level-entry"><strong>{priceText(level.price)}</strong><small>{level.touches} touches · {Math.abs(level.distancePercent).toFixed(2)}% away</small></div>)}</div>
+        <div><span className="level-column-title resistance-title">RESISTANCE RAYS</span>{(snapshot.rays ?? snapshot.resistance).filter((level) => level.side === "resistance").map((level) => <div key={level.id} className="level-entry"><strong>{priceText(level.price)}</strong><small>{level.touches} touches · {Math.abs(level.distancePercent).toFixed(2)}% away</small></div>)}</div>
       </div>
       <div className="level-card-foot">ATR {snapshot.atr.toPrecision(5)} · updated {new Date(snapshot.updatedAt).toLocaleTimeString("ru-RU", { hour12: false })}</div>
     </div>
@@ -392,7 +392,7 @@ function AlertsPage() {
       <div className="alerts-coming">
         <div className="alerts-icon"><Bell size={20} /></div>
         <h2>Notification routing is next</h2>
-        <p>FoWi is currently recording confirmed level-break events in the local Formation Browser. Telegram delivery, per-detector alert rules and quiet-hour controls will be connected after the detector validation stage.</p>
+        <p>FoWi is currently recording confirmed level-break and structure-break events in the local Formation Browser. Telegram delivery, per-detector alert rules and quiet-hour controls will be connected after detector validation.</p>
       </div>
     </div>
   );
@@ -401,7 +401,7 @@ function AlertsPage() {
 function FormationsPage() {
   return (
     <div className="page-content">
-      <div className="page-heading-row"><div><span className="eyebrow">FORMATION DETECTORS</span><h1>Formation Browser</h1><p>Confirmed events, invalidation and historical outcomes</p></div><div className="engine-pill"><span className="status-dot good" /> LEVEL BREAK V0.1</div></div>
+      <div className="page-heading-row"><div><span className="eyebrow">FORMATION DETECTORS</span><h1>Formation Browser</h1><p>Confirmed events, invalidation and historical outcomes</p></div><div className="engine-pill"><span className="status-dot good" /> 2 DETECTORS ACTIVE</div></div>
       <FormationBrowser />
     </div>
   );

@@ -16,7 +16,7 @@ import { marketStream } from "../lib/realtime";
 import { calculateStructure } from "../lib/structure";
 import { publishStructure } from "../lib/structureStore";
 import { getStructureSettings, subscribeStructureSettings } from "../lib/structureSettings";
-import { addFormationEvent, detectLevelBreakout, updateFormationOutcome } from "../lib/formations";
+import { addFormationEvent, detectLevelBreakout, detectStructureBreak, updateFormationOutcome } from "../lib/formations";
 
 interface MarketChartProps {
   symbol: string;
@@ -71,7 +71,7 @@ export function MarketChart({
   const lowerLineRef = useRef<ISeriesApi<"Line"> | null>(null);
   const candleDataRef = useRef<Candle[]>([]);
   const pendingLiveCandlesRef = useRef<Map<number, Candle>>(new Map());
-  const priceLinesRef = useRef<unknown[]>([]);
+  const raySeriesRef = useRef<Array<{ series: ISeriesApi<"Line">; price: number }>>([]);
   const lastTimeRef = useRef<number>(0);
   const hasLoadedRef = useRef(false);
   const priceFrameRef = useRef<number | null>(null);
@@ -106,34 +106,42 @@ export function MarketChart({
     structureRef.current = snapshot;
     setStructure(snapshot);
     publishStructure(symbol, interval, snapshot);
-    const series = candleSeriesRef.current;
-    if (!series) return;
+    const chart = chartRef.current;
+    if (!chart || !candleSeriesRef.current) return;
 
-    for (const line of priceLinesRef.current) {
-      try { series.removePriceLine(line as never); } catch { /* chart may be disposing */ }
+    for (const ray of raySeriesRef.current) {
+      try { chart.removeSeries(ray.series); } catch { /* chart may be disposing */ }
     }
-    priceLinesRef.current = [];
+    raySeriesRef.current = [];
 
-    if (levelsVisibleRef.current) {
-      const levels: StructureLevel[] = [
-        ...snapshot.resistance.slice(0, 3),
-        ...snapshot.support.slice(0, 3),
+    const lastTime = candleDataRef.current.at(-1)?.time;
+    if (levelsVisibleRef.current && lastTime) {
+      const levels: StructureLevel[] = snapshot.rays ?? [
+        ...snapshot.resistance.slice(0, 4),
+        ...snapshot.support.slice(0, 4),
       ];
       for (const level of levels) {
+        const startTime = level.rayStartTime ?? level.lastTouchTime;
+        if (startTime >= lastTime) continue;
         const isSupport = level.side === "support";
-        const line = series.createPriceLine({
-          price: level.price,
-          color: isSupport ? "rgba(49, 184, 137, 0.78)" : "rgba(224, 102, 119, 0.78)",
+        const ray = chart.addSeries(LineSeries, {
+          color: isSupport ? "rgba(49, 184, 137, 0.88)" : "rgba(224, 102, 119, 0.88)",
           lineWidth: 1,
-          lineStyle: 2,
-          axisLabelVisible: true,
+          lineStyle: 0,
+          crosshairMarkerVisible: false,
+          lastValueVisible: true,
+          priceLineVisible: false,
+          pointMarkersVisible: false,
           title: (isSupport ? "S" : "R") + " · " + level.touches,
         });
-        priceLinesRef.current.push(line);
+        ray.setData([
+          { time: startTime as UTCTimestamp, value: level.rayStartPrice ?? level.price },
+          { time: lastTime as UTCTimestamp, value: level.price },
+        ]);
+        raySeriesRef.current.push({ series: ray, price: level.price });
       }
     }
 
-    const lastTime = candleDataRef.current.at(-1)?.time;
     const upper = snapshot.trendlines.find((line) => line.side === "upper");
     const lower = snapshot.trendlines.find((line) => line.side === "lower");
 
@@ -170,6 +178,19 @@ export function MarketChart({
     if (candle.time < lastTimeRef.current) return;
 
     candleSeries.update(candleToChart(candle));
+    for (const ray of raySeriesRef.current) {
+      ray.series.update({ time: candle.time as UTCTimestamp, value: ray.price });
+    }
+    const trendlines = structureRef.current?.trendlines ?? [];
+    for (const trendline of trendlines) {
+      if (candle.time < trendline.endTime) continue;
+      const elapsed = trendline.endTime - trendline.startTime;
+      if (elapsed <= 0) continue;
+      const slope = (trendline.endPrice - trendline.startPrice) / elapsed;
+      const projected = trendline.startPrice + slope * (candle.time - trendline.startTime);
+      const series = trendline.side === "upper" ? upperLineRef.current : lowerLineRef.current;
+      series?.update({ time: candle.time as UTCTimestamp, value: projected });
+    }
     volumeSeries.update({
       time: candle.time as UTCTimestamp,
       value: candle.volume,
@@ -202,8 +223,10 @@ export function MarketChart({
     if (candle.closed) {
       const previousStructure = calculateStructure(current.slice(0, -1), structureSettingsRef.current);
       updateFormationOutcome(symbol, interval, candle);
-      const event = detectLevelBreakout(current, previousStructure, symbol, interval);
-      if (event) addFormationEvent(event);
+      const levelEvent = detectLevelBreakout(current, previousStructure, symbol, interval);
+      const structureEvent = detectStructureBreak(current, previousStructure, symbol, interval);
+      if (levelEvent) addFormationEvent(levelEvent);
+      if (structureEvent) addFormationEvent(structureEvent);
       drawStructure(calculateStructure(current, structureSettingsRef.current));
     }
   }, [drawStructure, interval, symbol, syncPrice]);
@@ -278,7 +301,7 @@ export function MarketChart({
     const upper = chart.addSeries(LineSeries, {
       color: "rgba(222, 103, 120, 0.72)",
       lineWidth: 1,
-      lineStyle: 2,
+      lineStyle: 0,
       crosshairMarkerVisible: false,
       lastValueVisible: false,
       priceLineVisible: false,
@@ -287,7 +310,7 @@ export function MarketChart({
     const lower = chart.addSeries(LineSeries, {
       color: "rgba(53, 185, 140, 0.72)",
       lineWidth: 1,
-      lineStyle: 2,
+      lineStyle: 0,
       crosshairMarkerVisible: false,
       lastValueVisible: false,
       priceLineVisible: false,
@@ -308,7 +331,7 @@ export function MarketChart({
       volumeSeriesRef.current = null;
       upperLineRef.current = null;
       lowerLineRef.current = null;
-      priceLinesRef.current = [];
+      raySeriesRef.current = [];
       hasLoadedRef.current = false;
     };
   }, [symbol, interval, compact]);
@@ -431,6 +454,16 @@ export function MarketChart({
   }, [applyLiveCandle, interval, symbol]);
 
   const priceText = currentPrice === null ? "—" : currentPrice.toFixed(precision);
+  const activeRays = structure?.rays ?? [
+    ...(structure?.support ?? []),
+    ...(structure?.resistance ?? []),
+  ];
+  const nearestSupportRay = activeRays
+    .filter((level) => level.side === "support")
+    .sort((a, b) => Math.abs(a.distancePercent) - Math.abs(b.distancePercent))[0];
+  const nearestResistanceRay = activeRays
+    .filter((level) => level.side === "resistance")
+    .sort((a, b) => Math.abs(a.distancePercent) - Math.abs(b.distancePercent))[0];
 
   return (
     <section className={"chart-card" + (compact ? " chart-card-compact" : "")} onMouseDown={onFocus}>
@@ -488,20 +521,16 @@ export function MarketChart({
       <div className="chart-card-foot">
         <div className="chart-stat"><span>24H VOL</span><strong>{volume24h === null ? "—" : compactNumber(volume24h)}</strong></div>
         <div className="chart-stat"><span>ATR</span><strong>{structure ? structure.atr.toPrecision(4) : "—"}</strong></div>
-        <div className="chart-stat"><span>LEVELS</span><strong>{structure ? structure.support.length + structure.resistance.length : "—"}</strong></div>
+        <div className="chart-stat"><span>RAYS</span><strong>{structure ? activeRays.length : "—"}</strong></div>
         <div className="chart-stat"><span>LAST UPDATE</span><strong>{lastUpdate ? new Date(lastUpdate).toLocaleTimeString("ru-RU", { hour12: false }) : "—"}</strong></div>
       </div>
 
       {structure && (
         <div className="chart-level-strip">
           <span className="level-strip-label">AUTO STRUCTURE</span>
-          {structure.support.slice(0, 1).map((level) => (
-            <span key={level.id} className="level-mini support-mini">S {level.price.toFixed(precision)}</span>
-          ))}
-          {structure.resistance.slice(0, 1).map((level) => (
-            <span key={level.id} className="level-mini resistance-mini">R {level.price.toFixed(precision)}</span>
-          ))}
-          {structure.support.length + structure.resistance.length === 0 && <span className="no-levels">Building pivot clusters</span>}
+          {nearestSupportRay && <span className="level-mini support-mini">S {nearestSupportRay.price.toFixed(precision)} · {nearestSupportRay.touches}T</span>}
+          {nearestResistanceRay && <span className="level-mini resistance-mini">R {nearestResistanceRay.price.toFixed(precision)} · {nearestResistanceRay.touches}T</span>}
+          {activeRays.length === 0 && <span className="no-levels">Waiting for confirmed pivot rays</span>}
         </div>
       )}
 

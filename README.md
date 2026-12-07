@@ -6,11 +6,12 @@ FoWi is an independent, read-only crypto market-structure and formation scanner 
 
 - Binance USD-M Futures market ribbon, watchlist and four-panel chart workspace.
 - Shared low-latency WebSocket candle feed with separate historical REST loading and reconnect/gap recovery.
-- ATR-normalized automatic support/resistance clusters and confirmed-pivot trendline candidates.
-- Formation Browser and a first active detector: confirmed horizontal-level breakout.
+- ATR-normalized automatic support/resistance clusters, wick-anchored active rays and continuous confirmed-pivot trendlines.
+- Click-through Formation Browser with a saved source chart, structure rays, trendlines and trade-plan markers.
+- Two active detectors: confirmed horizontal-level breakout and confirmed swing-structure break.
 - Price-only 2R target / 1R invalidation outcome tracking and per-detector statistics.
 
-Only Level Breakout is active in this stage. Other Formation Browser categories are planned and do not emit fake events. FoWi submits no orders.
+Level Breakout and Structure Break are active in this stage. Other Formation Browser categories are planned and do not emit fake events. FoWi submits no orders.
 
 ## Run locally
 

@@ -28,3 +28,6 @@ Open `http://localhost:5173/`.
 - Structure detector smoke test: `npm run test:structure`
 
 See [`docs/implementation-stage-1.md`](docs/implementation-stage-1.md) for the architecture, data flow, detector rules and known limitations. Digash visual/functional research is indexed in [`docs/research/digash-reference-index.md`](docs/research/digash-reference-index.md).
+## Research references
+
+- [Digash UI audit and redesign brief](docs/research/digash-ui-audit/AUDIT.md) — captured screenshots, accessible/Premium boundaries and the proposed FoWi UI corrections

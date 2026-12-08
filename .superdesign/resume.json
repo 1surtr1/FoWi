@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "/": {
+      "targetKind": "existing-ui",
+      "projectId": "bbeb590b-0fa5-44d1-9dd0-abb66c8469fb",
+      "baselineDraftId": "04cb6957-fa62-4f1f-b935-b59c90c2a847",
+      "activeDraftId": "04cb6957-fa62-4f1f-b935-b59c90c2a847",
+      "designSystemPath": ".superdesign/init/theme.md",
+      "referenceIds": [
+        "src-assets-fowi-ouroboros-logo-dark.webp"
+      ],
+      "brandAssets": {
+        "logo": {
+          "assetKey": "src-assets-fowi-ouroboros-logo-dark.webp",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/bbeb590b-0fa5-44d1-9dd0-abb66c8469fb/brand-assets/src-assets-fowi-ouroboros-logo-dark.webp/fowi-ouroboros-logo-192.webp",
+          "sourcePath": "public/fowi-ouroboros-logo.webp"
+        }
+      },
+      "contextFiles": [
+        ".superdesign/init/components.md",
+        ".superdesign/init/layouts.md",
+        ".superdesign/init/theme.md",
+        "src/App.tsx",
+        "src/components/FormationBrowser.tsx",
+        "src/components/MarketChart.tsx",
+        "src/styles.css",
+        ".superdesign/components/FoWiAppHeader.html",
+        ".superdesign/components/ChartWorkspace.html",
+        ".superdesign/components/FormationBrowser.html"
+      ],
+      "fingerprints": {
+        ".superdesign/init/components.md": "abfe9ae6b99531a02373e4bd9bbb1010cf6ae14dea08f42dde943a4e9073dc59",
+        ".superdesign/init/layouts.md": "f1399bc6a62837747a2f5add8286a47046774ad1817c48e668bf8603b53debc0",
+        ".superdesign/init/theme.md": "a5adee2dead2e5e2450d6ea117daf289b557edb08f9a12c19efaeec586257c4c",
+        "src/App.tsx": "8cf0038634186a5caa3782e08e8cb22224dd35d377605b8c64c708d50a18122b",
+        "src/components/FormationBrowser.tsx": "e3e1d823846c9902d4c6cd072b4ef8b4cddab92f5e9cde08486d362a3412bebb",
+        "src/components/MarketChart.tsx": "ec69cc53938870c7872699f46a150142003488bde5c1e0c6a05109ba16f5a68f",
+        "src/styles.css": "38b1e517b92ee7c69e06d4618252cd988b99c02529feaebe929ea40b945df6a4",
+        ".superdesign/components/FoWiAppHeader.html": "cb0456daf565265580920ec64fc07d568d4fd9d9e0f2d1fe5bba16a61fe0b385",
+        ".superdesign/components/ChartWorkspace.html": "927bf5c26970962435d7d32410f2263ab0da5ad5c1f6cb6ccf0eaeac17f45579",
+        ".superdesign/components/FormationBrowser.html": "c4531902b5a84552b60eab37fc9c0c596affe370d7edfc530c3c905421bd3dad"
+      },
+      "components": [
+        {
+          "name": "FoWiAppHeader",
+          "id": "1e54ae1e-151c-4e28-b561-aa1d7f51056a",
+          "sourcePath": "src/App.tsx",
+          "logoAssetKey": "src-assets-fowi-ouroboros-logo-dark.webp"
+        },
+        {
+          "name": "ChartWorkspace",
+          "id": "cd277a70-df24-426f-823f-b9e146f38196",
+          "sourcePath": "src/components/MarketChart.tsx"
+        },
+        {
+          "name": "FormationBrowser",
+          "id": "2067404b-b3f8-4345-96a1-4651ede035ee",
+          "sourcePath": "src/components/FormationBrowser.tsx"
+        }
+      ],
+      "drafts": {
+        "04cb6957-fa62-4f1f-b935-b59c90c2a847": {
+          "title": "FoWi Clean Trading Terminal",
+          "visualDirection": "Digash-inspired clean graphite trading terminal with emerald ouroboros branding, one primary chart, compact market watch and event-first formation cards",
+          "parentDraftId": null,
+          "currentVersion": 2
+        }
+      },
+      "updatedAt": "2026-12-08T22:09:29Z"
+    }
+  }
+}

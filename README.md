@@ -31,3 +31,6 @@ See [`docs/implementation-stage-1.md`](docs/implementation-stage-1.md) for the a
 ## Research references
 
 - [Digash UI audit and redesign brief](docs/research/digash-ui-audit/AUDIT.md) — captured screenshots, accessible/Premium boundaries and the proposed FoWi UI corrections
+## Design direction
+
+- [FoWi Clean Trading Terminal — design review](docs/design/FOWI_CLEAN_TRADING_TERMINAL.md) — current chart-first redesign draft and formation overlay rules

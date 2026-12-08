@@ -1,0 +1,50 @@
+<section class="rounded-xl border border-[#29323a] bg-[#11171e] text-[#e7edef] overflow-hidden">
+  <div class="px-5 pt-5 pb-4 border-b border-[#29323a] flex items-center gap-3">
+    <div><div class="text-[10px] text-[#829196] tracking-[.16em]">EVENT DETECTION</div><h2 class="mt-1 text-[20px] font-semibold">Formation Browser</h2><p class="mt-1 text-[11px] text-[#829196]">Confirmed market events, not every detected line</p></div>
+    <span class="ml-auto px-2.5 py-1 rounded-md bg-[#17392f] border border-[#285d4a] text-[10px] text-[#69d1a5]">LIVE FEED</span>
+  </div>
+  <div class="p-4 space-y-3 border-b border-[#29323a]">
+    <div class="flex flex-wrap gap-2 items-center">
+      <button class="h-8 px-3 rounded-md bg-[#1a232b] border border-[#34404a] text-[11px] flex items-center gap-2">Binance Futures <span class="text-[#7f8e93]">⌄</span></button>
+      <div class="h-8 flex p-0.5 rounded-md bg-[#0c1218] border border-[#29323a] text-[11px]">
+        <button :class="{ 'bg-[#263b37] text-[#6dd5ab]': activeHorizon === 'Scalping' }" class="px-3 rounded">Scalping</button>
+        <button :class="{ 'bg-[#263b37] text-[#6dd5ab]': activeHorizon === 'Medium' }" class="px-3 rounded text-[#91a0a6]">Medium-term</button>
+        <button :class="{ 'bg-[#263b37] text-[#6dd5ab]': activeHorizon === 'Long' }" class="px-3 rounded text-[#91a0a6]">Long-term</button>
+      </div>
+      <span class="ml-auto text-[10px] text-[#829196]">{{ resultCount }} events</span>
+    </div>
+    <div class="flex flex-wrap gap-1.5 text-[10px]">
+      <button :class="{ 'bg-[#22513f] border-[#347b60] text-[#8de2ba]': activeType === 'All' }" class="px-2.5 h-7 rounded-md border border-[#29323a] bg-[#172029] text-[#94a1a6]">All</button>
+      <button :class="{ 'bg-[#22513f] border-[#347b60] text-[#8de2ba': activeType === 'Breakout' }" class="px-2.5 h-7 rounded-md border border-[#29323a] bg-[#172029] text-[#94a1a6]">Level breakout</button>
+      <button :class="{ 'bg-[#22513f] border-[#347b60] text-[#8de2ba': activeType === 'Retest' }" class="px-2.5 h-7 rounded-md border border-[#29323a] bg-[#172029] text-[#94a1a6]">Retest</button>
+      <button :class="{ 'bg-[#22513f] border-[#347b60] text-[#8de2ba': activeType === 'Structure Break' }" class="px-2.5 h-7 rounded-md border border-[#29323a] bg-[#172029] text-[#94a1a6]">Structure break</button>
+      <button class="px-2.5 h-7 rounded-md border border-[#29323a] bg-[#172029] text-[#94a1a6]">Rejection</button>
+      <button class="px-2.5 h-7 rounded-md border border-[#29323a] bg-[#172029] text-[#94a1a6]">Consolidation</button>
+      <button class="px-2.5 h-7 rounded-md border border-[#29323a] bg-[#172029] text-[#94a1a6]">Density reaction</button>
+      <button class="px-2.5 h-7 rounded-md border border-[#29323a] bg-[#172029] text-[#94a1a6]">Volume spike</button>
+    </div>
+  </div>
+  <div class="grid grid-cols-3 gap-3 p-4">
+    <article class="rounded-lg border border-[#2b3b3a] bg-[#151e24] overflow-hidden">
+      <div class="h-32 bg-[#0b1117] relative">
+        <svg viewBox="0 0 340 128" class="w-full h-full" preserveAspectRatio="none"><g stroke="#1c2931"><path d="M0 32H340M0 64H340M0 96H340"/></g><path d="M10 86 38 73 66 78 94 58 122 67 150 45 178 53 206 37 234 50 262 26 290 39 322 18" fill="none" stroke="#55bd91" stroke-width="1.8"/><line x1="0" y1="52" x2="340" y2="52" stroke="#59c99b" stroke-width="1" stroke-dasharray="4 5"/><circle cx="262" cy="26" r="3" fill="#82e0b4"/></svg>
+        <span class="absolute top-2 left-2 px-2 py-1 rounded bg-[#1d4b3b] text-[#8de2ba] text-[9px]">LONG · BREAKOUT</span>
+      </div>
+      <div class="p-3"><div class="flex items-center gap-2"><strong class="text-[13px]">BTCUSDT</strong><span class="text-[10px] text-[#829196]">5m</span><span class="ml-auto text-[10px] text-[#39b98b]">+1.24%</span></div><div class="mt-2 text-[10px] text-[#92a0a6]">Level breakout <span class="mx-1 text-[#4c5a60]">·</span> 67,820.0</div><div class="mt-2 flex items-center justify-between"><span class="text-[9px] text-[#75858b]">2 min ago · Binance Futures</span><button class="text-[10px] font-medium text-[#79d8ae]">Open chart →</button></div></div>
+    </article>
+    <article class="rounded-lg border border-[#29323a] bg-[#151e24] overflow-hidden">
+      <div class="h-32 bg-[#0b1117] relative">
+        <svg viewBox="0 0 340 128" class="w-full h-full" preserveAspectRatio="none"><g stroke="#1c2931"><path d="M0 32H340M0 64H340M0 96H340"/></g><path d="M8 26 42 39 76 48 110 62 144 54 178 82 212 91 246 68 280 84 320 98" fill="none" stroke="#e16d7a" stroke-width="1.8"/><line x1="0" y1="77" x2="340" y2="77" stroke="#d7a44d" stroke-width="1" stroke-dasharray="4 5"/><circle cx="246" cy="68" r="3" fill="#e8b969"/></svg>
+        <span class="absolute top-2 left-2 px-2 py-1 rounded bg-[#4b2b30] text-[#f3a5ab] text-[9px]">SHORT · RETEST</span>
+      </div>
+      <div class="p-3"><div class="flex items-center gap-2"><strong class="text-[13px]">ETHUSDT</strong><span class="text-[10px] text-[#829196]">15m</span><span class="ml-auto text-[10px] text-[#e16d7a]">−0.58%</span></div><div class="mt-2 text-[10px] text-[#92a0a6]">Level retest <span class="mx-1 text-[#4c5a60]">·</span> 3,518.5</div><div class="mt-2 flex items-center justify-between"><span class="text-[9px] text-[#75858b]">8 min ago · Binance Futures</span><button class="text-[10px] font-medium text-[#79d8ae]">Open chart →</button></div></div>
+    </article>
+    <article class="rounded-lg border border-[#29323a] bg-[#151e24] overflow-hidden">
+      <div class="h-32 bg-[#0b1117] relative">
+        <svg viewBox="0 0 340 128" class="w-full h-full" preserveAspectRatio="none"><g stroke="#1c2931"><path d="M0 32H340M0 64H340M0 96H340"/></g><path d="M8 96 40 77 72 88 104 59 136 72 168 41 200 47 232 36 264 51 296 24 326 32" fill="none" stroke="#55bd91" stroke-width="1.8"/><line x1="0" y1="58" x2="340" y2="58" stroke="#59c99b" stroke-width="1" stroke-dasharray="4 5"/><circle cx="296" cy="24" r="3" fill="#82e0b4"/></svg>
+        <span class="absolute top-2 left-2 px-2 py-1 rounded bg-[#1d4b3b] text-[#8de2ba] text-[9px]">LONG · STRUCTURE BREAK</span>
+      </div>
+      <div class="p-3"><div class="flex items-center gap-2"><strong class="text-[13px]">SOLUSDT</strong><span class="text-[10px] text-[#829196]">1h</span><span class="ml-auto text-[10px] text-[#39b98b]">+2.10%</span></div><div class="mt-2 text-[10px] text-[#92a0a6]">Structure break <span class="mx-1 text-[#4c5a60]">·</span> 185.90</div><div class="mt-2 flex items-center justify-between"><span class="text-[9px] text-[#75858b]">19 min ago · Binance Futures</span><button class="text-[10px] font-medium text-[#79d8ae]">Open chart →</button></div></div>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,19 @@
+<header class="h-16 flex items-center gap-8 px-6 bg-[#10141a] border-b border-[#262d35] text-[#e8eef0]">
+  <a :href="homeHref" class="flex items-center gap-3 shrink-0 no-underline">
+    <img src="https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/bbeb590b-0fa5-44d1-9dd0-abb66c8469fb/brand-assets/src-assets-fowi-ouroboros-logo-dark.webp/fowi-ouroboros-logo-192.webp" alt="FoWi ouroboros snake and eye logo" class="w-9 h-9 object-contain" />
+    <span class="flex flex-col leading-none"><strong class="text-[17px] tracking-tight font-semibold">FoWi</strong><small class="mt-1 text-[9px] tracking-[.19em] text-[#7f9193]">MARKET LAB</small></span>
+  </a>
+  <nav class="h-full flex items-center gap-1 text-[13px] text-[#93a0a5]">
+    <a :href="screenerHref" :class="{ 'border-b-2 border-[#39b98b] text-[#f4f7f6]': activeItem === 'Screener' }" class="h-full px-3 flex items-center border-b-2 border-transparent hover:text-white">Screener</a>
+    <a :href="coinsHref" :class="{ 'border-b-2 border-[#39b98b] text-[#f4f7f6]': activeItem === 'Coins' }" class="h-full px-3 flex items-center border-b-2 border-transparent hover:text-white">Coins</a>
+    <a :href="formationsHref" :class="{ 'border-b-2 border-[#39b98b] text-[#f4f7f6]': activeItem === 'Formations' }" class="h-full px-3 flex items-center border-b-2 border-transparent hover:text-white">Formations</a>
+    <a :href="levelsHref" :class="{ 'border-b-2 border-[#39b98b] text-[#f4f7f6]': activeItem === 'Levels' }" class="h-full px-3 flex items-center border-b-2 border-transparent hover:text-white">Levels</a>
+    <a :href="alertsHref" :class="{ 'border-b-2 border-[#39b98b] text-[#f4f7f6]': activeItem === 'Alerts' }" class="h-full px-3 flex items-center border-b-2 border-transparent hover:text-white">Alerts</a>
+  </nav>
+  <div class="ml-auto flex items-center gap-2 text-[11px]">
+    <button class="h-9 px-3 rounded-md bg-[#171d24] border border-[#2b343c] flex items-center gap-2 text-[#dce4e5]"><span class="w-2 h-2 rounded-full bg-[#f0b90b]"></span>Binance Futures <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg></button>
+    <span class="h-9 px-3 rounded-md border border-[#2b343c] flex items-center gap-2 text-[#9ba9ad]"><i :class="isLive ? 'bg-[#39b98b]' : 'bg-[#d5a44b]'" class="w-1.5 h-1.5 rounded-full"></i><span>{{ isLive ? 'LIVE DATA' : 'CONNECTING' }}</span></span>
+    <button class="relative w-9 h-9 rounded-md border border-[#2b343c] bg-[#171d24] text-[#9ba9ad] flex items-center justify-center" aria-label="Notifications"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span v-if="showNotification" class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#39b98b] text-[#07120d] text-[9px] flex items-center justify-center">{{ notificationCount }}</span></button>
+    <button class="w-9 h-9 rounded-md border border-[#2b343c] bg-[#171d24] text-[#9ba9ad] flex items-center justify-center" aria-label="Settings"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.5-2.6 1.4-1.1A7.6 7.6 0 0 1 6 13.2l-1.8-.3v-3L6 9.6a7.6 7.6 0 0 1 .8-1.6L5.4 6.6 6.9 4l1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.5 2.6-1.4 1.1a7.6 7.6 0 0 1 .8 1.6l1.8.3v3l-1.8.3a7.6 7.6 0 0 1-.6 2.1Z"/></svg></button>
+  </div>
+</header>

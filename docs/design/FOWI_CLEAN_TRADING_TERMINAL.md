@@ -1,9 +1,9 @@
 # FoWi Clean Trading Terminal — design review
 
-**Status:** design draft v2 ready for review; React implementation not yet changed.  
+**Status:** design draft v4 ready for review; React implementation not yet changed.  
 **Superdesign project:** `bbeb590b-0fa5-44d1-9dd0-abb66c8469fb`  
 **Draft:** `04cb6957-fa62-4f1f-b935-b59c90c2a847`  
-**Current version:** 2  
+**Current version:** 4  
 **Preview:** https://p.superdesign.dev/draft/04cb6957-fa62-4f1f-b935-b59c90c2a847
 
 ## Direction
@@ -14,7 +14,7 @@ A Digash-inspired, chart-first trading interface with FoWi's own emerald ourobor
 - one large BTCUSDT chart by default, with a narrow market watchlist on the right;
 - volume attached to the main chart, plus a small vertical drawing toolbar;
 - no large redundant market-stat cards or horizontal ticker ribbon;
-- a Formation Browser event inbox below the workspace with exchange, trading-horizon and formation-type filters, plus compact chart-first cards.
+- a Formation Browser event inbox below the workspace with exchange, trading-horizon and formation-type filters, plus compact chart-first cards with miniature candlesticks.
 
 ## Visual defaults
 
@@ -22,7 +22,7 @@ Graphite/near-black surfaces, quiet borders and grid, emerald as the primary FoW
 
 ## Formation chart rule
 
-Default charts must not be filled with automatically discovered geometry. The main chart shows only the current-price line unless the user enables an overlay. A formation preview shows only its event-specific level/zone and one event marker. Other structure, trendlines, all active levels, trade plan and extra indicators are opt-in and OFF by default.
+Default charts must not be filled with automatically discovered geometry. The main chart shows only the current-price line unless the user enables an overlay. A formation preview uses miniature candlesticks and shows only its event-specific level/zone and one event marker. Other structure, trendlines, all active levels, trade plan and extra indicators are opt-in and OFF by default.
 
 Event-specific geometry:
 

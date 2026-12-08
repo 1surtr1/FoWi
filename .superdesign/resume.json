@@ -39,7 +39,7 @@
         "src/styles.css": "38b1e517b92ee7c69e06d4618252cd988b99c02529feaebe929ea40b945df6a4",
         ".superdesign/components/FoWiAppHeader.html": "cb0456daf565265580920ec64fc07d568d4fd9d9e0f2d1fe5bba16a61fe0b385",
         ".superdesign/components/ChartWorkspace.html": "927bf5c26970962435d7d32410f2263ab0da5ad5c1f6cb6ccf0eaeac17f45579",
-        ".superdesign/components/FormationBrowser.html": "c4531902b5a84552b60eab37fc9c0c596affe370d7edfc530c3c905421bd3dad"
+        ".superdesign/components/FormationBrowser.html": "6c280334e732f8286f2579eeadaf7ccb13554b96ed28db6bec52b6fc55986d95"
       },
       "components": [
         {
@@ -61,13 +61,13 @@
       ],
       "drafts": {
         "04cb6957-fa62-4f1f-b935-b59c90c2a847": {
-          "title": "FoWi Clean Trading Terminal",
-          "visualDirection": "Digash-inspired clean graphite trading terminal with emerald ouroboros branding, one primary chart, compact market watch and event-first formation cards",
+          "title": "FoWi Clean Trading Terminal — Candlestick Formation Thumbnails",
+          "visualDirection": "Digash-inspired clean graphite trading terminal with emerald ouroboros branding, one primary chart, compact market watch and formation event cards with one event-specific level plus marker",
           "parentDraftId": null,
-          "currentVersion": 2
+          "currentVersion": 4
         }
       },
-      "updatedAt": "2026-12-08T22:09:29Z"
+      "updatedAt": "2026-12-08T22:13:25Z"
     }
   }
 }

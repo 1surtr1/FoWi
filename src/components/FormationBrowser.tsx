@@ -9,6 +9,9 @@ import {
   X,
   Crosshair,
   Maximize2,
+  ChevronDown,
+  Check,
+  Star,
 } from "lucide-react";
 import {
   CandlestickSeries,
@@ -19,8 +22,9 @@ import {
   type IChartApi,
   type UTCTimestamp,
 } from "lightweight-charts";
-import type { Candle, FormationEvent, FormationKind, FormationStatus, StructureLevel } from "../types";
+import type { Candle, FormationEvent, FormationKind, FormationStatus, Interval, MarketTicker, StructureLevel } from "../types";
 import { getFormationEvents, getFormationStats, subscribeFormationEvents } from "../lib/formations";
+import { formationScanner, type FormationScannerStatus } from "../lib/formationScanner";
 
 const kinds: Array<"All" | FormationKind> = [
   "All",
@@ -180,9 +184,11 @@ function FormationDetailChart({ event }: { event: FormationEvent }) {
 
   useEffect(() => {
     if (!containerRef.current || !candles.length) return;
-    const chart = createChart(containerRef.current, {
-      autoSize: true,
-      height: 440,
+    const container = containerRef.current;
+    const chart = createChart(container, {
+      autoSize: false,
+      width: container.clientWidth || 900,
+      height: container.clientHeight || 440,
       layout: {
         background: { type: ColorType.Solid, color: "#0b0d12" },
         textColor: "#8992a2",
@@ -304,7 +310,7 @@ function FormationDetailChart({ event }: { event: FormationEvent }) {
       lineWidth: 1,
       lineStyle: 0,
       axisLabelVisible: true,
-      title: event.kind === "Structure break" ? "STRUCTURE BREAK" : "LEVEL BREAK",
+      title: event.kind.toUpperCase(),
     });
     candleSeries.createPriceLine({
       price: event.entryPrice,
@@ -332,12 +338,28 @@ function FormationDetailChart({ event }: { event: FormationEvent }) {
     });
 
     chart.timeScale().fitContent();
+    let disposed = false;
+    let resizeFrame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        if (disposed) return;
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        if (width > 0 && height > 0) chart.resize(width, height);
+      });
+    });
+    observer.observe(container);
     chartRef.current = chart;
     setChartReady(true);
 
     return () => {
-      chart.remove();
+      disposed = true;
+      observer.disconnect();
+      cancelAnimationFrame(resizeFrame);
       chartRef.current = null;
+      // Drain the pending chart paint before the canvas binding is disposed.
+      window.setTimeout(() => chart.remove(), 40);
     };
   }, [candles, event]);
 
@@ -407,30 +429,149 @@ function FormationDetailModal({ event, onClose }: { event: FormationEvent; onClo
 
 interface FormationBrowserProps {
   compact?: boolean;
+  tickers?: MarketTicker[];
+  favoriteSymbols?: string[];
 }
 
-export function FormationBrowser({ compact = false }: FormationBrowserProps) {
+const SCAN_FILTER_KEY = "fowi.formation-scan-filters.v1";
+const allIntervals: Interval[] = ["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "1d"];
+const horizonIntervals: Record<string, Interval[]> = {
+  Scalp: ["1m", "5m", "15m"],
+  Medium: ["15m", "30m", "1h", "2h"],
+  Long: ["4h", "1d"],
+};
+
+interface SavedFormationFilters {
+  symbols: string[];
+  intervals: Interval[];
+}
+
+function inferHorizon(intervals: Interval[]): string {
+  const selected = [...intervals].sort();
+  for (const [name, values] of Object.entries(horizonIntervals)) {
+    const expected = [...values].sort();
+    if (selected.length === expected.length && selected.every((item, index) => item === expected[index])) return name;
+  }
+  return "Custom";
+}
+
+function loadFormationFilters(): SavedFormationFilters {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(SCAN_FILTER_KEY) ?? "null") as Partial<SavedFormationFilters> | null;
+    return {
+      symbols: Array.isArray(parsed?.symbols) ? parsed!.symbols.filter((item): item is string => typeof item === "string").slice(0, 50) : [],
+      intervals: Array.isArray(parsed?.intervals)
+        ? parsed!.intervals.filter((item): item is Interval => allIntervals.includes(item as Interval))
+        : ["1m", "5m", "15m"],
+    };
+  } catch {
+    return { symbols: [], intervals: ["1m", "5m", "15m"] };
+  }
+}
+
+function volumeLabel(value: number): string {
+  if (value >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(1)}B`;
+  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `$${(value / 1_000).toFixed(0)}K`;
+  return `$${Math.round(value)}`;
+}
+
+export function FormationBrowser({ compact = false, tickers = [], favoriteSymbols = [] }: FormationBrowserProps) {
   const [events, setEvents] = useState<FormationEvent[]>(() => getFormationEvents());
   const [activeKind, setActiveKind] = useState<"All" | FormationKind>("All");
   const [query, setQuery] = useState("");
   const [activeStatus, setActiveStatus] = useState<"All" | "confirmed" | "forming" | "resolved">("All");
   const [selectedEvent, setSelectedEvent] = useState<FormationEvent | null>(null);
+  const [savedFilters, setSavedFilters] = useState<SavedFormationFilters>(() => loadFormationFilters());
+  const [symbolQuery, setSymbolQuery] = useState("");
+  const [symbolPickerOpen, setSymbolPickerOpen] = useState(false);
+  const [horizon, setHorizon] = useState(() => inferHorizon(loadFormationFilters().intervals));
+  const [scannerStatus, setScannerStatus] = useState<FormationScannerStatus>(() => formationScanner.getStatus());
+
+  const selectedSymbols = savedFilters.symbols;
+  const selectedIntervals = savedFilters.intervals;
+  const sortedTickers = useMemo(() => [...tickers].sort((a, b) => b.quoteVolume - a.quoteVolume), [tickers]);
+  const visibleSymbols = useMemo(() => sortedTickers
+    .filter((ticker) => ticker.symbol.toLowerCase().includes(symbolQuery.trim().toLowerCase()))
+    .slice(0, 80), [sortedTickers, symbolQuery]);
 
   useEffect(() => subscribeFormationEvents(() => setEvents([...getFormationEvents()])), []);
 
+  // Seed the first run with a manageable liquid universe. It can be changed to
+  // favourites or a hand-picked list in the selector; the preference is saved.
+  useEffect(() => {
+    if (selectedSymbols.length || !sortedTickers.length) return;
+    setSavedFilters((current) => ({ ...current, symbols: sortedTickers.slice(0, 20).map((ticker) => ticker.symbol) }));
+  }, [selectedSymbols.length, sortedTickers]);
+
+  useEffect(() => {
+    try { window.localStorage.setItem(SCAN_FILTER_KEY, JSON.stringify(savedFilters)); } catch { /* local storage can be disabled */ }
+  }, [savedFilters]);
+
+  useEffect(() => {
+    if (!selectedSymbols.length || !selectedIntervals.length) {
+      formationScanner.stop();
+      setScannerStatus(formationScanner.getStatus());
+      return;
+    }
+    let mounted = true;
+    void formationScanner.start(selectedSymbols, selectedIntervals, (status) => {
+      if (mounted) setScannerStatus(status);
+    });
+    return () => {
+      mounted = false;
+      formationScanner.stop();
+    };
+  }, [selectedSymbols.join(","), selectedIntervals.join(",")]);
+
+  const updateSymbols = (symbols: string[]) => setSavedFilters((current) => ({
+    ...current,
+    symbols: [...new Set(symbols)].slice(0, 50),
+  }));
+  const toggleSymbol = (symbol: string) => updateSymbols(
+    selectedSymbols.includes(symbol) ? selectedSymbols.filter((item) => item !== symbol) : [...selectedSymbols, symbol],
+  );
+  const setHorizonIntervals = (value: string) => {
+    setHorizon(value);
+    if (value === "Custom") return;
+    setSavedFilters((current) => ({ ...current, intervals: horizonIntervals[value] ?? current.intervals }));
+  };
+  const toggleInterval = (value: Interval) => {
+    setHorizon("Custom");
+    setSavedFilters((current) => ({
+      ...current,
+      intervals: current.intervals.includes(value)
+        ? current.intervals.filter((item) => item !== value)
+        : [...current.intervals, value],
+    }));
+  };
+  const selectTopCoins = (count: number) => updateSymbols(sortedTickers.slice(0, count).map((ticker) => ticker.symbol));
+  const selectFavorites = () => updateSymbols(favoriteSymbols.slice(0, 50));
+  const selectVisibleCoins = () => updateSymbols([...selectedSymbols, ...visibleSymbols.map((ticker) => ticker.symbol)]);
+  const clearSymbols = () => updateSymbols([]);
+  const addManualSymbol = () => {
+    const raw = symbolQuery.trim().toUpperCase().replace(/[\s/_-]/g, "");
+    const manual = raw.endsWith("USDT") ? raw : `${raw}USDT`;
+    if (!/^[A-Z0-9]{2,30}USDT$/.test(manual) || selectedSymbols.length >= 50) return;
+    updateSymbols([...selectedSymbols, manual]);
+    setSymbolQuery("");
+  };
+
   const filtered = useMemo(() => events.filter((event) => {
     const kindMatch = activeKind === "All" || event.kind === activeKind;
+    const symbolMatch = selectedSymbols.includes(event.symbol);
+    const intervalMatch = selectedIntervals.includes(event.interval);
     const queryMatch = !query || (event.symbol + " " + event.kind).toLowerCase().includes(query.toLowerCase());
     const statusMatch = activeStatus === "All"
       || (activeStatus === "resolved" ? event.status === "target_reached" || event.status === "invalidated"
         : event.status === activeStatus);
-    return kindMatch && queryMatch && statusMatch;
-  }), [events, activeKind, query, activeStatus]);
+    return kindMatch && symbolMatch && intervalMatch && queryMatch && statusMatch;
+  }), [events, activeKind, selectedSymbols, selectedIntervals, query, activeStatus]);
 
-  const stats = useMemo(() => getFormationStats(events), [events]);
-  const confirmed = events.filter((event) => event.status === "confirmed").length;
-  const resolved = events.filter((event) => event.status === "target_reached" || event.status === "invalidated").length;
-  const winCount = events.filter((event) => event.status === "target_reached").length;
+  const stats = useMemo(() => getFormationStats(filtered), [filtered]);
+  const confirmed = filtered.filter((event) => event.status === "confirmed").length;
+  const resolved = filtered.filter((event) => event.status === "target_reached" || event.status === "invalidated").length;
+  const winCount = filtered.filter((event) => event.status === "target_reached").length;
   const winRate = resolved ? (winCount / resolved) * 100 : null;
 
   return (
@@ -439,16 +580,77 @@ export function FormationBrowser({ compact = false }: FormationBrowserProps) {
         <div>
           <div className="eyebrow"><Layers3 size={12} /> DETECTION FEED</div>
           <h2>Formation Browser</h2>
-          <p>Click a formation to inspect its captured chart, active rays and structure</p>
+          <p>Сканируются только выбранные монеты и таймфреймы; формация фиксируется после закрытия свечи</p>
         </div>
         {!compact && (
           <div className="formation-summary-stats">
-            <div><span>EVENTS</span><strong>{events.length}</strong></div>
+            <div><span>EVENTS</span><strong>{filtered.length}</strong></div>
             <div><span>ACTIVE</span><strong>{confirmed}</strong></div>
             <div><span>RESOLVED</span><strong>{resolved}</strong></div>
             <div><span>TARGET HIT</span><strong>{winRate === null ? "—" : winRate.toFixed(0) + "%"}</strong></div>
           </div>
         )}
+      </div>
+
+      <div className="formation-scan-controls">
+        <div className="formation-scan-topline">
+          <div className="formation-filter-group">
+            <span className="formation-filter-label">БИРЖА</span>
+            <span className="formation-exchange-chip">BINANCE USD-M <Check size={11} /></span>
+          </div>
+          <div className="formation-filter-group">
+            <span className="formation-filter-label">ГОРИЗОНТ</span>
+            <div className="formation-horizon-pills">
+              {([['Scalp', 'Скальпинг'], ['Medium', 'Среднесрок'], ['Long', 'Долгосрок'], ['Custom', 'Свой']] as const).map(([value, label]) => (
+                <button key={value} className={horizon === value ? "active" : ""} onClick={() => setHorizonIntervals(value)}>{label}</button>
+              ))}
+            </div>
+          </div>
+          <div className="formation-filter-group formation-coin-filter">
+            <span className="formation-filter-label">ВЫБОРКА МОНЕТ</span>
+            <button className={symbolPickerOpen ? "formation-coin-trigger active" : "formation-coin-trigger"} onClick={() => setSymbolPickerOpen((value) => !value)}>
+              <span>{selectedSymbols.length ? `${selectedSymbols.length} монет выбрано` : "Выбрать монеты"}</span><ChevronDown size={13}/>
+            </button>
+            {symbolPickerOpen && (
+              <div className="formation-coin-popover">
+                <div className="formation-coin-presets">
+                  <button onClick={() => selectTopCoins(20)}>Топ-20</button>
+                  <button onClick={() => selectTopCoins(50)}>Топ-50</button>
+                  <button onClick={selectFavorites} disabled={!favoriteSymbols.length}><Star size={11}/> Избранное</button>
+                  <button onClick={clearSymbols}>Очистить</button>
+                </div>
+                <div className="formation-coin-search"><Search size={13}/><input value={symbolQuery} onChange={(event) => setSymbolQuery(event.target.value)} placeholder="Найти монету, например BTC"/></div>
+                <div className="formation-coin-list">
+                  {visibleSymbols.map((ticker) => (
+                    <label key={ticker.symbol} className={selectedSymbols.includes(ticker.symbol) ? "selected" : ""}>
+                      <input type="checkbox" checked={selectedSymbols.includes(ticker.symbol)} disabled={!selectedSymbols.includes(ticker.symbol) && selectedSymbols.length >= 50} onChange={() => toggleSymbol(ticker.symbol)}/>
+                      <strong>{ticker.symbol.replace("USDT", "")}</strong><span>{volumeLabel(ticker.quoteVolume)}</span>
+                    </label>
+                  ))}
+                  {!visibleSymbols.length && <div className="formation-coin-no-results">Монета не найдена в списке топ-500.</div>}
+                </div>
+                <div className="formation-coin-manual">
+                  <button onClick={selectVisibleCoins} disabled={!visibleSymbols.length || selectedSymbols.length >= 50}>Добавить видимые</button>
+                  <button onClick={addManualSymbol} disabled={!symbolQuery.trim() || selectedSymbols.length >= 50}>Добавить контракт</button>
+                  <span>{selectedSymbols.length}/50 · выбор сохраняется</span>
+                  <button className="formation-coin-close" onClick={() => setSymbolPickerOpen(false)}>Готово</button>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="formation-scan-status">
+            <span className={scannerStatus.marketConnection === "live" ? "scan-status-dot live" : "scan-status-dot"}/>
+            <strong>{scannerStatus.loadedPairs}/{scannerStatus.requestedPairs || 0}</strong>
+            <span>контекстов · {scannerStatus.marketConnection === "live" ? "LIVE" : scannerStatus.marketConnection.toUpperCase()}{scannerStatus.failedPairs ? ` · ошибок ${scannerStatus.failedPairs}` : ""}</span>
+          </div>
+        </div>
+        <div className="formation-timeframes-row">
+          <span className="formation-filter-label">ТАЙМФРЕЙМЫ</span>
+          <div className="formation-timeframe-pills">
+            {allIntervals.map((value) => <button key={value} className={selectedIntervals.includes(value) ? "active" : ""} onClick={() => toggleInterval(value)}>{value}</button>)}
+          </div>
+          <span className="formation-scan-cap" title="История загружается для контекста; старые события не пересканируются. Новые формации появляются на следующих закрытых свечах.">{selectedSymbols.length} монет × {selectedIntervals.length} ТФ · до 450 потоков · только новые закрытия</span>
+        </div>
       </div>
 
       <div className="formation-toolbar">
@@ -485,8 +687,8 @@ export function FormationBrowser({ compact = false }: FormationBrowserProps) {
       ) : (
         <div className="formation-empty">
           <div className="formation-empty-icon"><Activity size={19} /></div>
-          <strong>No confirmed formations yet</strong>
-          <span>The detectors only create cards after a closed candle confirms a setup.</span>
+          <strong>{selectedSymbols.length ? "Ожидаем новые формации" : "Выбери монеты для сканирования"}</strong>
+          <span>{selectedSymbols.length ? "FoWi наблюдает за выбранными контрактами и публикует событие только после закрытия подтверждающей свечи." : "Открой выборку монет и выбери топ-20, избранное или свой список."}</span>
         </div>
       )}
 

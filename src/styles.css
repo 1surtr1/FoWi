@@ -1083,9 +1083,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 /* Free crosshair, wide zoom range, Digash-like quick alerts and radial depth radar. */
 .digash-chart-card .chart-plot { cursor: crosshair; }
-.digash-price-alert-quick { position:absolute; z-index:14; right:6px; width:27px; height:27px; display:grid; place-items:center; border:1px solid #7054d0; border-radius:7px; background:#28213f; color:#d5c9ff; box-shadow:0 4px 16px rgba(0,0,0,.42); cursor:pointer; transition:transform .12s,background .12s,border-color .12s; }
-.digash-price-alert-quick:hover { transform:scale(1.09); background:#4a377d; border-color:#a58cff; color:#fff; }
-.digash-price-alert-quick:active { transform:scale(.96); }
+.digash-price-alert-quick { position:absolute; z-index:40; width:auto; min-width:70px; height:28px; display:flex; align-items:center; justify-content:center; gap:5px; padding:0 8px; border:1px solid #947cf0; border-radius:7px; background:#28213f; color:#e4dcff; box-shadow:0 4px 18px rgba(0,0,0,.62),0 0 0 1px rgba(148,124,240,.12); cursor:pointer; pointer-events:auto; touch-action:manipulation; user-select:none; transition:transform .12s,background .12s,border-color .12s; }
+.digash-price-alert-quick span { font-size:10px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.digash-price-alert-quick:hover { transform:translateX(-2px); background:#4a377d; border-color:#c1afff; color:#fff; }
+.digash-price-alert-quick:active { transform:scale(.96); background:#5a4490; }
 .digash-price-alert-triggered { color:#7dd8b6; font-size:11px; }
 .digash-price-alerts-panel { margin-top:18px; }
 .digash-price-alerts-panel .digash-alerts-table-head { grid-template-columns:minmax(150px,1fr) minmax(240px,1.3fr) minmax(145px,.8fr) 40px; }
@@ -1165,4 +1166,54 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .digash-density-table-head,.digash-density-table-row { min-width:760px; }
   .digash-price-alerts-panel .digash-alerts-table-head,.digash-price-alerts-panel .digash-alerts-table-row { grid-template-columns:130px 220px 140px 35px; min-width:560px; }
   .digash-price-alerts-panel .digash-alerts-table { overflow-x:auto; }
+}
+
+/* Digash-style formation scanning universe: exchange, horizon, symbols and TF. */
+.formation-scan-controls { position:relative; z-index:12; display:flex; flex-direction:column; gap:9px; margin:0 0 11px; padding:11px 12px; border:1px solid #292a32; border-radius:9px; background:#101018; }
+.formation-scan-topline { display:flex; align-items:flex-end; flex-wrap:wrap; gap:15px; }
+.formation-filter-group { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.formation-filter-label { color:#777382; font-size:9px; font-weight:750; letter-spacing:.75px; white-space:nowrap; }
+.formation-exchange-chip { height:31px; min-width:134px; display:inline-flex; align-items:center; justify-content:space-between; gap:9px; padding:0 10px; border:1px solid #343141; border-radius:6px; background:#1b1924; color:#d5cfe1; font-size:10px; font-weight:650; }
+.formation-exchange-chip svg { color:#63cda9; }
+.formation-horizon-pills { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.formation-horizon-pills button, .formation-timeframe-pills button { height:31px; padding:0 10px; border:1px solid #302d3b; border-radius:6px; background:#17151e; color:#8e899a; font-size:10px; white-space:nowrap; }
+.formation-horizon-pills button.active { border-color:#795ceb; background:#29223b; color:#e4d9ff; box-shadow:inset 0 0 0 1px rgba(121,92,235,.16); }
+.formation-coin-filter { position:relative; margin-left:auto; }
+.formation-coin-trigger { height:31px; min-width:165px; display:flex; align-items:center; justify-content:space-between; gap:15px; padding:0 10px; border:1px solid #3b3650; border-radius:6px; background:#1d192a; color:#d9ceff; font-size:10px; }
+.formation-coin-trigger.active, .formation-coin-trigger:hover { border-color:#795ceb; background:#272138; }
+.formation-coin-popover { position:absolute; z-index:80; top:calc(100% + 7px); right:0; width:min(340px,calc(100vw - 45px)); padding:9px; border:1px solid #393348; border-radius:9px; background:#17151f; box-shadow:0 14px 40px rgba(0,0,0,.62); }
+.formation-coin-presets { display:flex; flex-wrap:wrap; gap:5px; padding-bottom:8px; border-bottom:1px solid #2b2935; }
+.formation-coin-presets button { height:25px; display:inline-flex; align-items:center; gap:4px; padding:0 8px; border:1px solid #33303e; border-radius:5px; background:#211e2b; color:#c7c0d3; font-size:9px; }
+.formation-coin-presets button:hover:not(:disabled) { border-color:#795ceb; color:#eee7ff; }
+.formation-coin-presets button:disabled { opacity:.35; cursor:not-allowed; }
+.formation-coin-search { height:31px; display:flex; align-items:center; gap:7px; margin:8px 0; padding:0 8px; border:1px solid #343141; border-radius:5px; background:#0e0d14; color:#7e788b; }
+.formation-coin-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#e5e0ed; font-size:10px; }
+.formation-coin-list { max-height:285px; display:flex; flex-direction:column; overflow-y:auto; overscroll-behavior:contain; }
+.formation-coin-list label { min-height:30px; display:flex; align-items:center; gap:8px; padding:0 7px; border-radius:4px; cursor:pointer; }
+.formation-coin-list label:hover, .formation-coin-list label.selected { background:#252132; }
+.formation-coin-list input { width:13px; height:13px; accent-color:#795ceb; }
+.formation-coin-list strong { color:#d8d2e0; font-size:10px; font-weight:650; }
+.formation-coin-list span { margin-left:auto; color:#827c8e; font-size:9px; font-variant-numeric:tabular-nums; }
+.formation-coin-no-results { padding:18px 8px; color:#8e8798; font-size:10px; }
+.formation-coin-manual { min-height:34px; display:flex; align-items:center; gap:8px; padding-top:8px; border-top:1px solid #2b2935; }
+.formation-coin-manual button { height:26px; padding:0 9px; border:1px solid #393348; border-radius:5px; background:#211e2b; color:#cfc5e4; font-size:9px; }
+.formation-coin-manual button:disabled { opacity:.4; cursor:not-allowed; }
+.formation-coin-manual span { flex:1; color:#7f798b; font-size:9px; text-align:center; }
+.formation-coin-manual .formation-coin-close { border-color:#7054d0; background:#34284e; color:#e1d6ff; }
+.formation-scan-status { display:flex; align-items:center; gap:6px; margin-left:auto; height:31px; padding:0 9px; border:1px solid #2e2b37; border-radius:6px; background:#15141b; color:#858090; font-size:9px; white-space:nowrap; }
+.formation-scan-status strong { color:#cfc9d8; font-size:10px; font-variant-numeric:tabular-nums; }
+.scan-status-dot { width:6px; height:6px; border-radius:50%; background:#8b7e9f; }
+.scan-status-dot.live { background:#2ebd87; box-shadow:0 0 8px rgba(46,189,135,.55); }
+.formation-timeframes-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding-top:8px; border-top:1px solid #292a32; }
+.formation-timeframe-pills { display:flex; flex-wrap:wrap; gap:4px; }
+.formation-timeframe-pills button { height:25px; min-width:31px; padding:0 8px; font-size:9px; }
+.formation-timeframe-pills button.active { border-color:#5b4b8c; background:#282239; color:#d3c5ff; }
+.formation-scan-cap { margin-left:auto; color:#777283; font-size:9px; }
+.formation-filters { flex-wrap:wrap; }
+@media (max-width:900px) {
+  .formation-scan-topline { align-items:flex-start; }
+  .formation-coin-filter { margin-left:0; }
+  .formation-scan-status { margin-left:0; }
+  .formation-timeframes-row { align-items:flex-start; }
+  .formation-scan-cap { margin-left:0; width:100%; }
 }

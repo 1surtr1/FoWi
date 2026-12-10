@@ -83,22 +83,47 @@ class BinanceMarketStream {
   }
 
   subscribeKline(symbol: string, interval: Interval, listener: CandleListener): () => void {
-    const key = streamName(symbol, interval);
-    const listeners = this.candleListeners.get(key) ?? new Set<CandleListener>();
-    listeners.add(listener);
-    this.candleListeners.set(key, listeners);
-    this.desiredStreams.add(key);
-    this.ensureConnected();
-    if (this.socket?.readyState === WebSocket.OPEN) this.subscribeMissing();
+    return this.subscribeKlineBatch([{ symbol, interval, listener }]);
+  }
+
+  /**
+   * Register multiple candle streams before sending a single SUBSCRIBE message.
+   * This is important for Formation Browser scans: selecting many symbols and
+   * timeframes must not generate hundreds of control frames in quick succession.
+   */
+  subscribeKlineBatch(
+    requests: Array<{ symbol: string; interval: Interval; listener: CandleListener }>,
+  ): () => void {
+    const registrations = requests.map(({ symbol, interval, listener }) => {
+      const key = streamName(symbol, interval);
+      const listeners = this.candleListeners.get(key) ?? new Set<CandleListener>();
+      listeners.add(listener);
+      this.candleListeners.set(key, listeners);
+      this.desiredStreams.add(key);
+      return { key, listener };
+    });
+    let active = true;
+
+    if (registrations.length) {
+      this.ensureConnected();
+      if (this.socket?.readyState === WebSocket.OPEN) this.subscribeMissing();
+    }
 
     return () => {
-      const current = this.candleListeners.get(key);
-      current?.delete(listener);
-      if (current?.size === 0) {
-        this.candleListeners.delete(key);
-        this.desiredStreams.delete(key);
-        this.unsubscribe([key]);
+      if (!active) return;
+      active = false;
+      const removed: string[] = [];
+      for (const { key, listener } of registrations) {
+        const current = this.candleListeners.get(key);
+        current?.delete(listener);
+        if (current?.size === 0) {
+          this.candleListeners.delete(key);
+          this.desiredStreams.delete(key);
+          removed.push(key);
+        }
       }
+      // A single batched UNSUBSCRIBE prevents control-frame bursts on route changes.
+      this.unsubscribe(removed);
       this.stopIfUnused();
     };
   }

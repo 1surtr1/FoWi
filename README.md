@@ -9,6 +9,7 @@ FoWi is an independent, read-only crypto market-structure and formation scanner 
 - ATR-normalized automatic support/resistance clusters, wick-anchored active rays and continuous confirmed-pivot trendlines.
 - Click-through Formation Browser with a saved source chart, structure rays, trendlines and trade-plan markers.
 - Six active formation detectors: Level Breakout, Structure Break, Retest, Trendline, Consolidation and live Density reaction.
+- Multi-coin Formation Browser: top-500 Binance USD-M universe, Top-20 / Top-50 / favourites / manual symbol sets, nine timeframe options and up to 50 selected contracts (450 symbol-timeframe streams).
 - Price-only 2R target / 1R invalidation outcome tracking and per-detector statistics.
 - A live radial liquidity map backed by the public Binance USD-M partial depth stream.
 - One-click local price alerts, free drawing cursor, right-click horizontal rays and expanded chart zoom/history.

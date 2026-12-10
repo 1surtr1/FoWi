@@ -591,7 +591,7 @@ export function MarketChart({
     if (!containerRef.current) return;
     const container = containerRef.current;
     const chart = createChart(container, {
-      autoSize: true,
+      autoSize: false,
       width: container.clientWidth || 500,
       height: container.clientHeight || 250,
       layout: {
@@ -694,7 +694,9 @@ export function MarketChart({
     let rsiSeries: ISeriesApi<"Line"> | null = null;
     if (digashMode && showRsi && rsiContainerRef.current) {
       rsiChart = createChart(rsiContainerRef.current, {
-        autoSize: true,
+        autoSize: false,
+        width: rsiContainerRef.current.clientWidth || 500,
+        height: rsiContainerRef.current.clientHeight || 100,
         layout: {
           background: { type: ColorType.Solid, color: appearance.background },
           textColor: "#9fa1a4",
@@ -727,6 +729,28 @@ export function MarketChart({
       rsiSeriesRef.current = rsiSeries;
     }
 
+    let chartDisposed = false;
+    let resizeFrame = 0;
+    const resizeChart = () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        if (chartDisposed) return;
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        if (width > 0 && height > 0) chart.resize(width, height);
+        const rsiContainer = rsiContainerRef.current;
+        if (rsiChart && rsiContainer) {
+          const rsiWidth = rsiContainer.clientWidth;
+          const rsiHeight = rsiContainer.clientHeight;
+          if (rsiWidth > 0 && rsiHeight > 0) rsiChart.resize(rsiWidth, rsiHeight);
+        }
+      });
+    };
+    const chartResizeObserver = new ResizeObserver(resizeChart);
+    chartResizeObserver.observe(container);
+    if (rsiContainerRef.current && rsiChart) chartResizeObserver.observe(rsiContainerRef.current);
+    resizeChart();
+
     chartRef.current = chart;
     candleSeriesRef.current = candles;
     volumeSeriesRef.current = volume;
@@ -734,10 +758,17 @@ export function MarketChart({
     lowerLineRef.current = lower;
 
     return () => {
+      chartDisposed = true;
+      chartResizeObserver.disconnect();
+      cancelAnimationFrame(resizeFrame);
       if (priceFrameRef.current !== null) cancelAnimationFrame(priceFrameRef.current);
       container.removeEventListener("wheel", handleWheelZoom, true);
-      chart.remove();
-      rsiChart?.remove();
+      // Lightweight Charts can have one paint RAF queued when React unmounts
+      // the page. Let that paint finish before disposing its canvas binding.
+      window.setTimeout(() => {
+        chart.remove();
+        rsiChart?.remove();
+      }, 40);
       rsiChartRef.current = null;
       rsiSeriesRef.current = null;
       manualPriceLinesRef.current = [];
@@ -1164,12 +1195,17 @@ export function MarketChart({
     const chart = chartRef.current;
     const series = candleSeriesRef.current;
     if (!chart || !series || !digashMode) return;
+    const wrapper = containerRef.current?.parentElement;
+    if (!wrapper) return;
+    const clearHoverPrice = () => {
+      setHoverPrice(null);
+      setHoverPriceY(null);
+    };
+    // Keep the quick alert visible while the pointer moves from the chart
+    // onto the button; hide it only after leaving the whole plotting surface.
+    wrapper.addEventListener("pointerleave", clearHoverPrice);
     const handleCrosshair = (param: Parameters<IChartApi["subscribeCrosshairMove"]>[0] extends (arg: infer P) => void ? P : never) => {
-      if (!param.point) {
-        setHoverPrice(null);
-        setHoverPriceY(null);
-        return;
-      }
+      if (!param.point) return;
       const price = series.coordinateToPrice(param.point.y);
       if (price === null) {
         setHoverPrice(null);
@@ -1182,8 +1218,8 @@ export function MarketChart({
     chart.subscribeCrosshairMove(handleCrosshair);
     return () => {
       chart.unsubscribeCrosshairMove(handleCrosshair);
-      setHoverPrice(null);
-      setHoverPriceY(null);
+      wrapper.removeEventListener("pointerleave", clearHoverPrice);
+      clearHoverPrice();
     };
   }, [digashMode, symbol, interval]);
 
@@ -1302,13 +1338,18 @@ export function MarketChart({
         {digashMode && showLiquidations && <canvas ref={liquidationCanvasRef} className="digash-liquidation-canvas" title="Реальные события публичного Binance force-order потока · не все ликвидации" />}
         {digashMode && onCreatePriceAlert && hoverPrice !== null && hoverPriceY !== null && (
           <button
+            type="button"
             className="digash-price-alert-quick"
-            style={{ top: `${Math.max(8, Math.min((containerRef.current?.clientHeight ?? 400) - 30, hoverPriceY - 13))}px` }}
+            style={{
+              top: `${Math.max(6, Math.min((containerRef.current?.clientHeight ?? 400) - 32, hoverPriceY - 14)) + (containerRef.current?.offsetTop ?? 0)}px`,
+              right: "86px",
+            }}
             title={`Поставить уведомление на ${hoverPrice.toFixed(precision)}`}
-            aria-label={`Уведомление при цене ${hoverPrice.toFixed(precision)}`}
+            aria-label={`Поставить уведомление на ${hoverPrice.toFixed(precision)}`}
+            onPointerDown={(event) => event.stopPropagation()}
             onMouseDown={(event) => event.stopPropagation()}
-            onClick={(event) => { event.stopPropagation(); onCreatePriceAlert(symbol, hoverPrice); }}
-          ><Bell size={13} /></button>
+            onClick={(event) => { event.preventDefault(); event.stopPropagation(); onCreatePriceAlert(symbol, hoverPrice); }}
+          ><Bell size={13} /><span>{hoverPrice.toFixed(precision)}</span></button>
         )}
         {loading && <div className="chart-overlay"><RefreshCw size={15} className="spin" /> Loading candles…</div>}
         {error && !loading && <div className="chart-overlay chart-error"><WifiOff size={15} />{error}</div>}

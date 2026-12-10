@@ -403,11 +403,19 @@ function LevelSnapshot({ label, snapshot }: { label: string; snapshot: Structure
   );
 }
 
-function FormationsPage() {
+function FormationsPage({ tickers, favoriteSymbols }: { tickers: MarketTicker[]; favoriteSymbols: Set<string> }) {
+  const [universe, setUniverse] = useState<MarketTicker[]>(tickers);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchTopTickers(500, controller.signal)
+      .then(setUniverse)
+      .catch(() => setUniverse((current) => current.length ? current : tickers));
+    return () => controller.abort();
+  }, []);
   return (
     <div className="digash-secondary-page digash-formations-page">
-      <div className="page-heading-row"><div><span className="eyebrow">FORMATION DETECTORS</span><h1>Formation Browser</h1><p>Confirmed events, invalidation and historical outcomes</p></div><div className="engine-pill"><span className="status-dot good" /> 6 DETECTORS ACTIVE</div></div>
-      <FormationBrowser />
+      <div className="page-heading-row"><div><span className="eyebrow">FORMATION DETECTORS</span><h1>Formation Browser</h1><p>Live scan of selected Binance USD-M contracts · candle-close confirmations</p></div><div className="engine-pill"><span className="status-dot good" /> 6 DETECTORS ACTIVE</div></div>
+      <FormationBrowser tickers={universe.length ? universe : tickers} favoriteSymbols={[...favoriteSymbols]} />
     </div>
   );
 }
@@ -536,7 +544,7 @@ export default function App() {
         </>
       )}
       {activePage === "Coins" && <CoinsPage tickers={tickers} onPick={onPickSymbol} />}
-      {activePage === "Formations" && <FormationsPage />}
+      {activePage === "Formations" && <FormationsPage tickers={tickers} favoriteSymbols={favoriteSymbols} />}
       {activePage === "Levels" && <LevelsPage />}
       {activePage === "Density" && <DensityMapPage tickers={tickers} onOpenDocs={() => setActivePage("Docs")} onOpenScreener={() => setActivePage("Screener")} />}
       {activePage === "Constructor" && <WorkspaceConstructorPage onApply={(value, preset) => {

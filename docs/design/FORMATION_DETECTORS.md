@@ -28,9 +28,15 @@ The preceding 24 candles must form a compact range no wider than `4.5 × ATR`. T
 
 ### 6. Density reaction
 
-The main single-chart workspace subscribes to the public Binance USD-M Futures top-20 depth stream for its selected contract. A wall is eligible when its notional is at least `$100,000`, it has remained in the observed top-20 snapshot for at least 5 seconds, and it is within 0.6% of mid-price. The candle must wick into the wall area and close away from it in the expected direction.
+The main single-chart workspace subscribes to the public Binance USD-M Futures top-20 depth stream for its selected contract. Formation Browser starts the same depth radar for its selected symbol universe. A wall is eligible when its notional is at least `$100,000`, it has remained in the observed top-20 snapshot for at least 5 seconds, and it is within 0.6% of mid-price. The candle must wick into the wall area and close away from it in the expected direction. The reaction detector evaluates the relevant wall observations against each selected scanner symbol.
 
-**Important data qualification:** the wall age is measured from FoWi's first observation of that price level in the public top-20 feed. It is not the exchange's true queue age. A level can leave the top-20 window and later reappear; that starts a new observation period. The partial public feed does not expose the full order book, cancellations at every price or exact fills. The Density Map can show more symbols, while automatic Density reaction formation is evaluated on the currently selected chart symbol.
+**Important data qualification:** the wall age is measured from FoWi's first observation of that price level in the public top-20 feed. It is not the exchange's true queue age. A level can leave the top-20 window and later reappear; that starts a new observation period. The partial public feed does not expose the full order book, cancellations at every price or exact fills. The Formation Browser depth radar covers its current selected scan universe (up to 50 symbols).
+
+## Multi-coin scan universe
+
+Formation Browser keeps its selection locally and scans the selected Binance USD-M contracts, not only the contract currently displayed in the main chart. The selectable universe is the top 500 USDⓈ-M contracts by 24-hour quote volume, with quick sets Top-20 / Top-50 / Favourites, manual USDT-contract entry, and individual symbol checkboxes. A maximum of 50 symbols can be selected at once. The timeframe selector supports 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h and 1d; Scalp, Medium and Long are presets for those intervals. Exchange selection currently offers Binance USD-M only.
+
+The scanner loads 240 historical candles for each selected symbol/timeframe (five history requests at a time), then listens to Binance's public kline WebSocket. Its current capacity is 450 symbol/timeframe streams, which covers the maximum supported selection of 50 symbols × 9 timeframes. Detector events are produced on future closed candles after scanning begins; the history supplies structure context but FoWi does not backfill old historical detections when the user selects a universe.
 
 ## Shared event record
 

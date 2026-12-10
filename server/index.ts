@@ -70,7 +70,7 @@ app.get("/api/klines", async (req: Request, res: Response) => {
 });
 
 app.get("/api/tickers", async (req: Request, res: Response) => {
-  const limit = Math.min(Math.max(Number(req.query.limit ?? 80), 10), 150);
+  const limit = Math.min(Math.max(Number(req.query.limit ?? 80), 10), 500);
   try {
     const upstream = await fetch(new URL("/fapi/v1/ticker/24hr", BINANCE_FUTURES), {
       headers: { Accept: "application/json" },

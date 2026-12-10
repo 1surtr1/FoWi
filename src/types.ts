@@ -119,3 +119,46 @@ export interface FormationStats {
   winRate: number | null;
   averageR: number | null;
 }
+export interface ChartAppearance {
+  upColor: string;
+  downColor: string;
+  wickUpColor: string;
+  wickDownColor: string;
+  background: string;
+  gridColor: string;
+  showGrid: boolean;
+  showVolume: boolean;
+  scaleMode: "normal" | "logarithmic";
+  horizontalLevelColor: string;
+  trendUpColor: string;
+  trendDownColor: string;
+}
+
+export type DrawingTool =
+  | "cursor"
+  | "brush"
+  | "line"
+  | "horizontal-ray"
+  | "trend-ray"
+  | "rectangle"
+  | "volume-profile"
+  | "text"
+  | "ruler"
+  | "fibonacci"
+  | "magnet"
+  | "long-position"
+  | "short-position"
+  | "delete";
+
+
+export interface LiquidationEvent {
+  id: string;
+  symbol: string;
+  side: "BUY" | "SELL";
+  eventTime: number;
+  tradeTime: number;
+  quantity: number;
+  price: number;
+  notional: number;
+  status: string;
+}

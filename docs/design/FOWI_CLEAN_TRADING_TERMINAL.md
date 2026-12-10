@@ -1,9 +1,9 @@
 # FoWi Clean Trading Terminal — design review
 
-**Status:** design draft v4 ready for review; React implementation not yet changed.  
-**Superdesign project:** `bbeb590b-0fa5-44d1-9dd0-abb66c8469fb`  
-**Draft:** `04cb6957-fa62-4f1f-b935-b59c90c2a847`  
-**Current version:** 4  
+**Status:** implemented in the React application; visual reference draft v4 retained for comparison.
+**Superdesign project:** `bbeb590b-0fa5-44d1-9dd0-abb66c8469fb`
+**Draft:** `04cb6957-fa62-4f1f-b935-b59c90c2a847`
+**Current version:** 4
 **Preview:** https://p.superdesign.dev/draft/04cb6957-fa62-4f1f-b935-b59c90c2a847
 
 ## Direction
@@ -37,7 +37,11 @@ Do not automatically add Entry/SL/TP lines or unrelated pivot rays.
 
 ## Existing project constraints
 
-This is a visual direction for the current Vite/React application. The current live chart feed, structure engine, formation snapshots and existing data contracts must be preserved during implementation. The design draft does not claim that its sample prices/cards are live market data or that the detector taxonomy is already fully implemented.
+This is a visual direction for the current Vite/React application. The current live chart feed, structure engine, formation snapshots and existing data contracts must be preserved during implementation. The visual draft remains a design reference; the running React application uses live public-market ticker/candle data where available and marks unavailable integrations explicitly.
+
+## Implementation
+
+See [DIGASH_WORKSPACE_IMPLEMENTATION.md](DIGASH_WORKSPACE_IMPLEMENTATION.md) for the actual React implementation, interactions, and data-source limitations.
 
 ## Assets and session state
 

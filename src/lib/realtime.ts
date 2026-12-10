@@ -1,8 +1,9 @@
-import type { Candle, ConnectionState, Interval, MarketTicker } from "../types";
+import type { Candle, ConnectionState, Interval, LiquidationEvent, MarketTicker } from "../types";
 
 type CandleListener = (candle: Candle) => void;
 type TickerListener = (tickers: MarketTicker[]) => void;
 type StateListener = (state: ConnectionState) => void;
+type LiquidationListener = (event: LiquidationEvent) => void;
 
 interface CombinedMessage {
   stream?: string;
@@ -41,6 +42,25 @@ interface RawTickerMessage {
   v: string;
 }
 
+interface RawLiquidationMessage {
+  e: "forceOrder";
+  E: number;
+  st?: number;
+  o: {
+    s: string;
+    S: "BUY" | "SELL";
+    q: string;
+    p: string;
+    ap: string;
+    l: string;
+    z: string;
+    T: number;
+    X: string;
+  };
+}
+
+const LIQUIDATION_STREAM = "!forceOrder@arr";
+
 const BASE_URL = "wss://fstream.binance.com/market/stream";
 const streamName = (symbol: string, interval: Interval) =>
   `${symbol.toLowerCase()}@kline_${interval}`;
@@ -51,6 +71,7 @@ class BinanceMarketStream {
   private activeStreams = new Set<string>();
   private candleListeners = new Map<string, Set<CandleListener>>();
   private tickerListeners = new Set<TickerListener>();
+  private liquidationListeners = new Set<LiquidationListener>();
   private stateListeners = new Set<StateListener>();
   private state: ConnectionState = "offline";
   private reconnectTimer: number | null = null;
@@ -93,6 +114,22 @@ class BinanceMarketStream {
       if (this.tickerListeners.size === 0) {
         this.desiredStreams.delete("!ticker@arr");
         this.unsubscribe(["!ticker@arr"]);
+      }
+      this.stopIfUnused();
+    };
+  }
+
+  subscribeLiquidations(listener: LiquidationListener): () => void {
+    this.liquidationListeners.add(listener);
+    this.desiredStreams.add(LIQUIDATION_STREAM);
+    this.ensureConnected();
+    if (this.socket?.readyState === WebSocket.OPEN) this.subscribeMissing();
+
+    return () => {
+      this.liquidationListeners.delete(listener);
+      if (this.liquidationListeners.size === 0) {
+        this.desiredStreams.delete(LIQUIDATION_STREAM);
+        this.unsubscribe([LIQUIDATION_STREAM]);
       }
       this.stopIfUnused();
     };
@@ -196,7 +233,36 @@ class BinanceMarketStream {
 
       if (!data || typeof data !== "object") return;
       const item = data as Record<string, unknown>;
-      if (item.e === "kline") {
+      if (item.e === "forceOrder") {
+        const rawLiquidation = data as RawLiquidationMessage;
+        // fstream is USDⓈ-M. After the CM migration `st` may be present; skip CM explicitly.
+        if (rawLiquidation.st !== undefined && rawLiquidation.st !== 1) return;
+        const order = rawLiquidation.o;
+        const cumulativeFilled = Number(order.z) || 0;
+        const lastFilled = Number(order.l) || 0;
+        const originalQuantity = Number(order.q) || 0;
+        const quantity = cumulativeFilled > 0
+          ? cumulativeFilled
+          : lastFilled > 0
+            ? lastFilled
+            : order.X === "FILLED" ? originalQuantity : 0;
+        const price = Number(order.ap) || Number(order.p);
+        const notional = quantity * price;
+        if (!order.s || !Number.isFinite(notional) || notional <= 0) return;
+        const eventTime = Number(rawLiquidation.E || order.T || Date.now());
+        const event: LiquidationEvent = {
+          id: `${order.s}:${order.T}:${order.S}:${order.z}`,
+          symbol: order.s,
+          side: order.S,
+          eventTime,
+          tradeTime: Number(order.T || eventTime),
+          quantity,
+          price,
+          notional,
+          status: order.X,
+        };
+        this.liquidationListeners.forEach((listener) => listener(event));
+      } else if (item.e === "kline") {
         const rawKline = data as RawKlineMessage;
         const key = streamName(rawKline.s, rawKline.k.i as Interval);
         const candle = this.mapKline(rawKline);

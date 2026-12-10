@@ -502,11 +502,13 @@ export function FormationBrowser({ compact = false }: FormationBrowserProps) {
                 <span>{item.kind}</span>
                 <strong>{item.total}</strong>
                 <small>
-                  {item.kind !== "Level breakout" && item.kind !== "Structure break"
-                    ? "Planned · detector not enabled"
-                    : item.winRate === null
-                      ? "No resolved outcomes yet"
-                      : item.winRate.toFixed(0) + "% target hit · " + item.averageR?.toFixed(2) + "R average"}
+                  {item.winRate === null
+                    ? item.pending > 0
+                      ? item.pending + " active · no resolved outcomes yet"
+                      : item.total > 0
+                        ? "No resolved outcomes yet"
+                        : "No events captured yet"
+                    : item.winRate.toFixed(0) + "% target hit · " + item.averageR?.toFixed(2) + "R average"}
                 </small>
               </div>
             ))}

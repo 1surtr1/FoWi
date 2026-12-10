@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
 import type { Candle } from "../src/types";
 import { calculateStructure, getLatestActivePivot } from "../src/lib/structure";
-import { addFormationEvent, clearFormationEvents, detectLevelBreakout, detectStructureBreak, getFormationEvents, getFormationStats, updateFormationOutcome } from "../src/lib/formations";
+import {
+  addFormationEvent,
+  clearFormationEvents,
+  detectConsolidationBreakout,
+  detectDensityReaction,
+  detectLevelBreakout,
+  detectRetest,
+  detectStructureBreak,
+  detectTrendlineReaction,
+  getFormationEvents,
+  getFormationStats,
+  updateFormationOutcome,
+} from "../src/lib/formations";
+import type { DensityWall } from "../src/lib/depthRadar";
 import { DEFAULT_STRUCTURE_SETTINGS } from "../src/lib/structureSettings";
 
 const now = Math.floor(Date.now() / 1000);
@@ -128,6 +141,62 @@ assert.equal(stats?.total, 1);
 assert.equal(stats?.winRate, 1);
 assert.equal(stats?.averageR, 2);
 
+// Retest: breakout is already established on the previous close; current bar
+// taps the old resistance and closes back above it.
+const retestHistory = history.slice();
+retestHistory[retestHistory.length - 2] = {
+  ...retestHistory.at(-2)!, open: 100.9, high: 102.0, low: 100.6, close: 101.5,
+};
+retestHistory[retestHistory.length - 1] = {
+  ...retestHistory.at(-1)!, time: now, open: 101.0, high: 101.8, low: 99.8, close: 101.2, closed: true,
+};
+const retestStructure = {
+  ...structure,
+  pivots: [{ time: now - 900, price: 100, side: "resistance" as const, active: false }],
+  trendlines: [],
+};
+const retestEvent = detectRetest(retestHistory, retestStructure, "RETESTTEST", "1m");
+assert.ok(retestEvent, "A successful return to broken resistance should produce a Retest event");
+assert.equal(retestEvent?.direction, "long");
+assert.equal(retestEvent?.kind, "Retest");
+
+// Trendline: the latest confirmed rising support is tagged and rejected upward.
+const trendlineStructure = {
+  ...structure,
+  pivots: [],
+  trendlines: [{ id: "support-test", side: "lower" as const, startTime: now - 660, startPrice: 98.6, endTime: now - 60, endPrice: 100, touches: 3 }],
+};
+const trendlineEvent = detectTrendlineReaction(retestHistory, trendlineStructure, "TRENDTEST", "1m");
+assert.ok(trendlineEvent, "A rising support-line bounce should produce a Trendline event");
+assert.equal(trendlineEvent?.direction, "long");
+assert.equal(trendlineEvent?.kind, "Trendline");
+
+// Consolidation: a 24-bar low-range base breaks with expanding participation.
+const consolidationHistory = history.slice();
+consolidationHistory[consolidationHistory.length - 1] = {
+  ...consolidationHistory.at(-1)!, time: now, open: 104.6, high: 106.0, low: 104.4,
+  close: 105.5, volume: 520, trades: 310, closed: true,
+};
+const consolidationEvent = detectConsolidationBreakout(consolidationHistory, structure, "RANGETEST", "1m");
+assert.ok(consolidationEvent, "A tight 24-bar range breakout with expanding volume should produce a Consolidation event");
+assert.equal(consolidationEvent?.direction, "long");
+assert.equal(consolidationEvent?.kind, "Consolidation");
+
+// Density reaction: an aged, meaningful bid wall is touched and price bounces.
+const walls: DensityWall[] = [{
+  id: "DENSITYTEST:buy:100", symbol: "DENSITYTEST", side: "buy", price: 100,
+  quantity: 6000, notionalUsd: 600000, distancePct: 0.1, observedForMs: 12000,
+  midPrice: 100.1, updatedAt: Date.now(),
+}];
+const densityEvent = detectDensityReaction(retestHistory, structure, walls, "DENSITYTEST", "1m");
+assert.ok(densityEvent, "A bounce from an aged large bid wall should produce a Density reaction event");
+assert.equal(densityEvent?.direction, "long");
+assert.equal(densityEvent?.kind, "Density reaction");
+assert.ok(densityEvent?.description.includes("$600K"), "Density reaction description must include the observed wall size");
+
+const kindsCount = getFormationStats([]).length;
+assert.equal(kindsCount, 6, "Formation Browser should expose all six planned detector categories");
+
 console.log("STRUCTURE_SMOKE_OK", JSON.stringify({
   atr: structure.atr,
   supportLevels: structure.support.length,
@@ -139,6 +208,13 @@ console.log("STRUCTURE_SMOKE_OK", JSON.stringify({
   winRate: stats?.winRate,
   structureBreak: structureBreak?.kind,
   structureBreakPending: structureStats?.pending,
+  additionalDetectors: {
+    retest: retestEvent?.kind,
+    trendline: trendlineEvent?.kind,
+    consolidation: consolidationEvent?.kind,
+    densityReaction: densityEvent?.kind,
+  },
+  formationCategories: kindsCount,
   oldRayInvalidated: priorPivot?.active === false,
   newRayAnchor: newActiveHigh?.time,
 }));

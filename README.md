@@ -8,10 +8,12 @@ FoWi is an independent, read-only crypto market-structure and formation scanner 
 - Shared low-latency WebSocket candle feed with separate historical REST loading and reconnect/gap recovery.
 - ATR-normalized automatic support/resistance clusters, wick-anchored active rays and continuous confirmed-pivot trendlines.
 - Click-through Formation Browser with a saved source chart, structure rays, trendlines and trade-plan markers.
-- Two active detectors: confirmed horizontal-level breakout and confirmed swing-structure break.
+- Six active formation detectors: Level Breakout, Structure Break, Retest, Trendline, Consolidation and live Density reaction.
 - Price-only 2R target / 1R invalidation outcome tracking and per-detector statistics.
+- A live radial liquidity map backed by the public Binance USD-M partial depth stream.
+- One-click local price alerts, free drawing cursor, right-click horizontal rays and expanded chart zoom/history.
 
-Level Breakout and Structure Break are active in this stage. Other Formation Browser categories are planned and do not emit fake events. FoWi submits no orders.
+FoWi is read-only and submits no orders. Detector rules and their data limitations are documented in [`docs/design/FORMATION_DETECTORS.md`](docs/design/FORMATION_DETECTORS.md).
 
 ## Run locally
 
@@ -27,7 +29,7 @@ Open `http://localhost:5173/`.
 - Production check: `npm run build`
 - Structure detector smoke test: `npm run test:structure`
 
-See [`docs/implementation-stage-1.md`](docs/implementation-stage-1.md) for the architecture, data flow, detector rules and known limitations. Digash visual/functional research is indexed in [`docs/research/digash-reference-index.md`](docs/research/digash-reference-index.md).
+See [`docs/implementation-stage-1.md`](docs/implementation-stage-1.md) for the initial architecture, [`docs/design/FORMATION_DETECTORS.md`](docs/design/FORMATION_DETECTORS.md) for the current six detector rules and limitations, and [`docs/research/digash-reference-index.md`](docs/research/digash-reference-index.md) for Digash research. Digash visual/functional research is indexed in [`docs/research/digash-reference-index.md`](docs/research/digash-reference-index.md).
 ## Research references
 
 - [Digash UI audit and redesign brief](docs/research/digash-ui-audit/AUDIT.md) — captured screenshots, original Digash interaction notes and the proposed FoWi UI corrections

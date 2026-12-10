@@ -1079,3 +1079,90 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .digash-workspace { grid-template-columns: minmax(0,1fr); }
   .digash-watchlist-panel { display:none; }
 }
+
+
+/* Free crosshair, wide zoom range, Digash-like quick alerts and radial depth radar. */
+.digash-chart-card .chart-plot { cursor: crosshair; }
+.digash-price-alert-quick { position:absolute; z-index:14; right:6px; width:27px; height:27px; display:grid; place-items:center; border:1px solid #7054d0; border-radius:7px; background:#28213f; color:#d5c9ff; box-shadow:0 4px 16px rgba(0,0,0,.42); cursor:pointer; transition:transform .12s,background .12s,border-color .12s; }
+.digash-price-alert-quick:hover { transform:scale(1.09); background:#4a377d; border-color:#a58cff; color:#fff; }
+.digash-price-alert-quick:active { transform:scale(.96); }
+.digash-price-alert-triggered { color:#7dd8b6; font-size:11px; }
+.digash-price-alerts-panel { margin-top:18px; }
+.digash-price-alerts-panel .digash-alerts-table-head { grid-template-columns:minmax(150px,1fr) minmax(240px,1.3fr) minmax(145px,.8fr) 40px; }
+.digash-price-alerts-panel .digash-alerts-table-row { grid-template-columns:minmax(150px,1fr) minmax(240px,1.3fr) minmax(145px,.8fr) 40px; }
+.digash-price-alerts-panel .digash-alerts-table-row > span:nth-child(2) { color:#c8c4d2; font-size:12px; }
+.digash-formations-page { height:calc(100dvh - 122px); min-height:0; overflow-y:auto; padding:24px clamp(16px,3.2vw,52px) 36px; }
+.digash-formations-page .page-heading-row { max-width:1420px; margin:4px auto 16px; }
+.digash-formations-page .formation-browser { max-width:1420px; margin:0 auto; border-color:#292a32; background:#14141d; }
+.digash-formations-page .formation-event-grid { max-height:none; }
+
+.digash-density-controls { display:flex; flex-wrap:wrap; align-items:flex-end; gap:11px; padding:12px 14px; border-bottom:1px solid #292a32; background:#101018; }
+.digash-density-controls label { display:flex; flex-direction:column; gap:5px; min-width:118px; }
+.digash-density-controls label>span, .digash-density-side-filter>span { color:#83808d; font-size:9px; font-weight:750; letter-spacing:.8px; }
+.digash-density-controls select, .digash-density-controls input { height:32px; min-width:105px; padding:0 9px; border:1px solid #302d3b; border-radius:6px; outline:0; background:#08080a; color:#e4e0ed; font-size:11px; }
+.digash-density-controls select:focus, .digash-density-controls input:focus { border-color:#795ceb; }
+.digash-density-side-filter { display:flex; flex-direction:column; gap:5px; }
+.digash-density-side-filter>div { display:flex; height:32px; padding:2px; border:1px solid #302d3b; border-radius:6px; background:#08080a; }
+.digash-density-side-filter button { min-width:42px; padding:0 9px; border:0; border-radius:4px; background:transparent; color:#888493; font-size:10px; }
+.digash-density-side-filter button.active { background:#312747; color:#e7dcff; }
+.digash-density-side-filter button.active.buy { background:rgba(10,175,118,.19); color:#6ed4b0; }
+.digash-density-side-filter button.active.sell { background:rgba(225,63,89,.18); color:#f18a9a; }
+.digash-density-controls .digash-density-search { flex:1 1 125px; }
+.digash-density-controls .digash-density-search input { width:100%; min-width:100px; }
+.digash-density-expand { height:32px; display:flex; align-items:center; gap:7px; padding:0 10px; border:1px solid #302d3b; border-radius:6px; background:#1b1924; color:#c2b5e5; font-size:10px; }
+.digash-density-expand:hover { border-color:#795ceb; background:#29223b; }
+.digash-density-status { white-space:nowrap; }
+.digash-density-status.live { color:#62cda8; }
+.digash-density-status.reconnecting { color:#d6ad61; }
+.digash-density-stats { min-height:36px; display:flex; flex-wrap:wrap; align-items:center; gap:16px; padding:0 14px; border-bottom:1px solid #292a32; background:#0d0d14; color:#888493; font-size:9px; letter-spacing:.25px; }
+.digash-density-stats>span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.digash-density-stats b { color:#d7d2e0; font-size:10px; font-weight:650; }
+.digash-density-stats i { width:7px; height:7px; border-radius:50%; }
+.digash-density-stats i.buy { background:#0aaf76; box-shadow:0 0 7px rgba(10,175,118,.5); }
+.digash-density-stats i.sell { background:#e13f59; box-shadow:0 0 7px rgba(225,63,89,.45); }
+.digash-density-stats .digash-density-update { margin-left:auto; color:#777280; }
+.digash-density-radar-shell { position:relative; width:100%; min-height:320px; background:#0b0b12; overflow:hidden; }
+.digash-density-radar { display:block; width:100%; height:auto; max-height:610px; margin:0 auto; }
+.digash-radar-guides line { stroke:rgba(154,145,176,.12); stroke-width:1; stroke-dasharray:3 7; }
+.digash-radar-guides circle { fill:none; }
+.digash-radar-guides .inner-ring { stroke:rgba(121,92,235,.28); stroke-width:1.2; stroke-dasharray:4 5; }
+.digash-radar-guides .outer-ring { stroke:rgba(121,92,235,.53); stroke-width:1.4; stroke-dasharray:5 5; }
+.digash-radar-guides .radar-boundary { stroke:rgba(119,111,140,.18); stroke-width:1; }
+.digash-radar-ring-labels text { fill:#9c8acb; font-size:11px; font-weight:650; letter-spacing:.5px; }
+.digash-radar-axis-labels text { fill:#666174; font-size:9px; letter-spacing:1px; }
+.digash-radar-center circle { fill:#15131f; stroke:#4a3e69; stroke-width:1.2; }
+.digash-radar-center text { fill:#bdb2d5; font-size:10px; text-anchor:middle; letter-spacing:.7px; }
+.digash-density-bubble { cursor:default; }
+.digash-density-bubble circle { transition:fill-opacity .14s,stroke-width .14s; }
+.digash-density-bubble:hover circle { fill-opacity:.34; stroke-width:2.5; }
+.digash-density-bubble text { text-anchor:middle; pointer-events:none; paint-order:stroke; stroke:#09090f; stroke-width:2.2px; stroke-linejoin:round; }
+.digash-density-bubble .bubble-distance { fill:#d8d1e4; font-size:10px; font-weight:750; }
+.digash-density-bubble .bubble-amount { fill:#fff; font-size:11px; font-weight:800; }
+.digash-density-bubble .bubble-symbol { fill:#d2cbdc; font-size:9px; font-weight:650; }
+.digash-density-no-data { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:22px; background:radial-gradient(ellipse at center,rgba(8,8,15,.3),rgba(8,8,15,.0) 58%); text-align:center; pointer-events:none; }
+.digash-density-no-data>span { width:44px; height:44px; display:grid; place-items:center; border:1px solid #40365f; border-radius:12px; background:#211d31; color:#ad98ff; }
+.digash-density-no-data strong { color:#eeeaf6; font-size:14px; }
+.digash-density-no-data p { max-width:380px; margin:0; color:#8d8798; font-size:11px; line-height:1.5; }
+.digash-density-table-panel { width:min(1220px,100%); margin:16px auto 0; overflow:hidden; border:1px solid #292a32; border-radius:12px; background:#14141d; }
+.digash-density-table-panel>header { min-height:49px; display:flex; align-items:center; justify-content:space-between; padding:0 14px; border-bottom:1px solid #292a32; }
+.digash-density-table-panel>header>div { display:flex; align-items:center; gap:12px; }
+.digash-density-table-panel>header strong { color:#d9d5e0; font-size:12px; }
+.digash-density-table-panel>header span { color:#777280; font-size:10px; }
+.digash-density-table-head, .digash-density-table-row { display:grid; grid-template-columns:1.1fr .65fr 1.15fr 1fr .8fr .9fr; gap:10px; align-items:center; padding:0 14px; }
+.digash-density-table-head { min-height:34px; background:#1f1f28; color:#85818e; font-size:9px; font-weight:750; letter-spacing:.65px; }
+.digash-density-table-row { min-height:38px; border-top:1px solid rgba(255,255,255,.035); color:#aaa5b3; font-size:10px; font-variant-numeric:tabular-nums; }
+.digash-density-table-row strong { color:#e6e1eb; font-size:11px; }
+.digash-density-table-row b { color:#ded8e8; font-weight:700; }
+.digash-density-table-row .buy { color:#65cda8; }
+.digash-density-table-row .sell { color:#e58090; }
+.digash-density-table-empty { min-height:64px; display:grid; place-items:center; color:#807a89; font-size:11px; }
+.digash-density-footer { grid-template-columns:1.2fr 1fr; }
+@media (max-width:900px) {
+  .digash-density-radar-shell { min-height:260px; }
+  .digash-density-stats { gap:9px; padding:7px 10px; }
+  .digash-density-controls { gap:8px; }
+  .digash-density-table-panel { overflow-x:auto; }
+  .digash-density-table-head,.digash-density-table-row { min-width:760px; }
+  .digash-price-alerts-panel .digash-alerts-table-head,.digash-price-alerts-panel .digash-alerts-table-row { grid-template-columns:130px 220px 140px 35px; min-width:560px; }
+  .digash-price-alerts-panel .digash-alerts-table { overflow-x:auto; }
+}

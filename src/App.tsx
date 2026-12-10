@@ -10,6 +10,8 @@ import { FormationBrowser } from "./components/FormationBrowser";
 import { ChartAppearanceModal, IndicatorCatalogModal, WatchlistSettingsDrawer } from "./components/DigashPanels";
 import { fetchTopTickers } from "./lib/api";
 import { marketStream } from "./lib/realtime";
+import { checkPriceAlerts, createPriceAlert as createStoredPriceAlert, getPriceAlerts, removePriceAlert, subscribePriceAlerts } from "./lib/priceAlerts";
+import type { PriceAlert } from "./lib/priceAlerts";
 import { getStructureSnapshots, subscribeStructures } from "./lib/structureStore";
 import { getStructureSettings, resetStructureSettings, subscribeStructureSettings, updateStructureSettings } from "./lib/structureSettings";
 import type { ChartAppearance, ConnectionState, DrawingTool, Interval, MarketTicker, StructureSettings, StructureSnapshot } from "./types";
@@ -233,7 +235,7 @@ function MarketWatchTable({
 function DigashChartWorkspace({
   symbol, setSymbol, interval, setInterval, tickers, layout, appearance,
   chartHistory, chartOffset, refreshKey, levelsEnabled, trendlinesEnabled, showRsi, drawingTool,
-  columns, search, preset, favoriteSymbols, onToggleFavorite, watchFilters, alertSymbols, onToggleAlert, dailyHighLow, showTechnical, magnetEnabled, onMagnetToggle, showVolumeProfile, onVolumeProfileToggle, showLiquidations,
+  columns, search, preset, favoriteSymbols, onToggleFavorite, watchFilters, alertSymbols, onToggleAlert, dailyHighLow, showTechnical, magnetEnabled, onMagnetToggle, showVolumeProfile, onVolumeProfileToggle, showLiquidations, priceAlerts, onCreatePriceAlert,
 }: {
   symbol: string; setSymbol: (value: string) => void; interval: Interval; setInterval: (value: Interval) => void;
   tickers: MarketTicker[]; layout: number; appearance: ChartAppearance;
@@ -241,7 +243,7 @@ function DigashChartWorkspace({
   columns: string[]; search: string; preset: string; favoriteSymbols: Set<string>; onToggleFavorite: (symbol: string) => void;
   watchFilters: { blacklist: string; onlyFavorites: boolean; onlyActive: boolean; showHints: boolean }; alertSymbols: Set<string>; onToggleAlert: (symbol: string) => void; dailyHighLow: boolean; showTechnical: boolean;
   magnetEnabled: boolean; onMagnetToggle: () => void; showVolumeProfile: boolean; onVolumeProfileToggle: () => void;
-  showLiquidations: boolean;
+  showLiquidations: boolean; priceAlerts: PriceAlert[]; onCreatePriceAlert: (symbol: string, price: number) => void;
 }) {
   const [fullScreen, setFullScreen] = useState(false);
   const [showWatchlist, setShowWatchlist] = useState(true);
@@ -288,7 +290,7 @@ function DigashChartWorkspace({
           <button className="digash-floating-fullscreen" title="Полноэкранный график" aria-label="Полноэкранный график" onClick={() => { setFullScreen(!fullScreen); setShowWatchlist(fullScreen); }}><Maximize2 size={16} /></button>
           <DrawingToolbar active={drawingTool} onChange={(tool) => window.dispatchEvent(new CustomEvent("fowi-drawing-tool", { detail: tool }))} magnetEnabled={magnetEnabled} onMagnetToggle={onMagnetToggle} volumeProfileEnabled={showVolumeProfile} onVolumeProfileToggle={onVolumeProfileToggle} />
           <div className={`digash-chart-container layout-${layout}`}>
-            {configs.map((chartSymbol, index) => <MarketChart key={`${chartSymbol}:${interval}:${index}`} symbol={chartSymbol} interval={interval} compact={layout > 1} levelsEnabled={levelsEnabled} trendlinesEnabled={trendlinesEnabled} digashMode appearance={appearance} chartHistory={layout > 1 ? 300 : chartHistory} chartOffset={layout > 1 ? 20 : chartOffset} refreshKey={refreshKey} showRsi={layout === 1 && showRsi} drawingTool={drawingTool} magnetEnabled={magnetEnabled} dailyHighLow={dailyHighLow && layout === 1} showTechnical={showTechnical} showVolumeProfile={showVolumeProfile} showLiquidations={showLiquidations} marketVolume24h={tickers.find((ticker) => ticker.symbol === chartSymbol)?.quoteVolume ?? null} marketChangePercent={tickers.find((ticker) => ticker.symbol === chartSymbol)?.changePercent ?? null} dailyRange={(() => { const item = tickers.find((ticker) => ticker.symbol === chartSymbol); return item ? { high: item.high, low: item.low } : null; })()} onIntervalChange={setInterval} />)}
+            {configs.map((chartSymbol, index) => <MarketChart key={`${chartSymbol}:${interval}:${index}`} symbol={chartSymbol} interval={interval} compact={layout > 1} levelsEnabled={levelsEnabled} trendlinesEnabled={trendlinesEnabled} digashMode appearance={appearance} chartHistory={layout > 1 ? 300 : chartHistory} chartOffset={layout > 1 ? 20 : chartOffset} refreshKey={refreshKey} showRsi={layout === 1 && showRsi} drawingTool={drawingTool} magnetEnabled={magnetEnabled} dailyHighLow={dailyHighLow && layout === 1} showTechnical={showTechnical} showVolumeProfile={showVolumeProfile} showLiquidations={showLiquidations} priceAlerts={priceAlerts} onCreatePriceAlert={onCreatePriceAlert} marketVolume24h={tickers.find((ticker) => ticker.symbol === chartSymbol)?.quoteVolume ?? null} marketChangePercent={tickers.find((ticker) => ticker.symbol === chartSymbol)?.changePercent ?? null} dailyRange={(() => { const item = tickers.find((ticker) => ticker.symbol === chartSymbol); return item ? { high: item.high, low: item.low } : null; })()} onIntervalChange={setInterval} />)}
           </div>
         </div>
       </div>
@@ -403,8 +405,8 @@ function LevelSnapshot({ label, snapshot }: { label: string; snapshot: Structure
 
 function FormationsPage() {
   return (
-    <div className="page-content">
-      <div className="page-heading-row"><div><span className="eyebrow">FORMATION DETECTORS</span><h1>Formation Browser</h1><p>Confirmed events, invalidation and historical outcomes</p></div><div className="engine-pill"><span className="status-dot good" /> 2 DETECTORS ACTIVE</div></div>
+    <div className="digash-secondary-page digash-formations-page">
+      <div className="page-heading-row"><div><span className="eyebrow">FORMATION DETECTORS</span><h1>Formation Browser</h1><p>Confirmed events, invalidation and historical outcomes</p></div><div className="engine-pill"><span className="status-dot good" /> 6 DETECTORS ACTIVE</div></div>
       <FormationBrowser />
     </div>
   );
@@ -417,7 +419,7 @@ export default function App() {
   const [layout, setLayout] = useState(1);
   const [tickers, setTickers] = useState<MarketTicker[]>([]);
   const [appearance, setAppearance] = useState<ChartAppearance>(defaultAppearance);
-  const [chartHistory, setChartHistory] = useState(800);
+  const [chartHistory, setChartHistory] = useState(2000);
   const [chartOffset, setChartOffset] = useState(50);
   const [refreshKey, setRefreshKey] = useState(0);
   const [levelsEnabled, setLevelsEnabled] = useState(false);
@@ -428,6 +430,7 @@ export default function App() {
   const [columns, setColumns] = useState(["alerts", "favorites", "volume", "change", "volatility"]);
   const [watchFilters, setWatchFilters] = useState({ blacklist: "", onlyFavorites: false, onlyActive: false, showHints: false });
   const [alertSymbols, setAlertSymbols] = useState<Set<string>>(new Set());
+  const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>(() => getPriceAlerts());
   const [dailyHighLow, setDailyHighLow] = useState(false);
   const [densityVisible] = useState(false);
   const [densityWidget] = useState(false);
@@ -459,6 +462,17 @@ export default function App() {
     return () => { controller.abort(); unsubscribe(); };
   }, []);
   useEffect(() => subscribeStructureSettings(setStructureSettings), []);
+  useEffect(() => subscribePriceAlerts(setPriceAlerts), []);
+  useEffect(() => {
+    for (const ticker of tickers) {
+      const triggered = checkPriceAlerts(ticker.symbol, ticker.price);
+      if (triggered.length && typeof Notification !== "undefined" && Notification.permission === "granted") {
+        for (const alert of triggered) {
+          new Notification(`FoWi · ${alert.symbol}`, { body: `Цена достигла ${alert.price.toLocaleString("en-US", { maximumFractionDigits: 8 })} USDT` });
+        }
+      }
+    }
+  }, [tickers]);
   useEffect(() => {
     const level = (event: Event) => setLevelsEnabled((event as CustomEvent<boolean>).detail);
     const trend = (event: Event) => setTrendlinesEnabled((event as CustomEvent<boolean>).detail);
@@ -485,6 +499,14 @@ export default function App() {
   const toggleIndicator = (id: string) => setActiveIndicators((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
   const toggleFavorite = (value: string) => setFavoriteSymbols((current) => { const next = new Set(current); if (next.has(value)) next.delete(value); else next.add(value); return next; });
   const toggleAlert = (value: string) => setAlertSymbols((current) => { const next = new Set(current); if (next.has(value)) next.delete(value); else next.add(value); return next; });
+  const addPriceAlert = useCallback((alertSymbol: string, price: number) => {
+    const currentPrice = tickers.find((ticker) => ticker.symbol === alertSymbol)?.price ?? price;
+    createStoredPriceAlert(alertSymbol, price, currentPrice);
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      void Notification.requestPermission();
+    }
+  }, [tickers]);
+  const deletePriceAlert = useCallback((id: string) => removePriceAlert(id), []);
   const updateSettings = (patch: Partial<StructureSettings>) => updateStructureSettings(patch);
   const onNav = (page: Page) => setActivePage(page);
 
@@ -509,14 +531,14 @@ export default function App() {
             levelsEnabled={levelsEnabled} trendlinesEnabled={trendlinesEnabled} showRsi={showRsi} drawingTool={drawingTool}
             columns={columns} search={watchSearch} preset={preset} favoriteSymbols={favoriteSymbols} onToggleFavorite={toggleFavorite}
             watchFilters={watchFilters} alertSymbols={alertSymbols} onToggleAlert={toggleAlert} dailyHighLow={dailyHighLow} showTechnical={activeIndicators.includes("technical")} magnetEnabled={magnetEnabled} onMagnetToggle={() => setMagnetEnabled((value) => !value)} showVolumeProfile={showVolumeProfile} onVolumeProfileToggle={() => toggleIndicator("volume-profile")}
-            showLiquidations={showLiquidations}
+            showLiquidations={showLiquidations} priceAlerts={priceAlerts} onCreatePriceAlert={addPriceAlert}
           />
         </>
       )}
       {activePage === "Coins" && <CoinsPage tickers={tickers} onPick={onPickSymbol} />}
       {activePage === "Formations" && <FormationsPage />}
       {activePage === "Levels" && <LevelsPage />}
-      {activePage === "Density" && <DensityMapPage onOpenDocs={() => setActivePage("Docs")} onOpenScreener={() => setActivePage("Screener")} />}
+      {activePage === "Density" && <DensityMapPage tickers={tickers} onOpenDocs={() => setActivePage("Docs")} onOpenScreener={() => setActivePage("Screener")} />}
       {activePage === "Constructor" && <WorkspaceConstructorPage onApply={(value, preset) => {
         setLayout(value);
         if (preset === "Scalping 1m–5m") setInterval("1m");
@@ -528,7 +550,7 @@ export default function App() {
       {activePage === "Listings" && <ListingsPage onOpenAlerts={() => setActivePage("Alerts")} />}
       {activePage === "Updates" && <UpdatesPage />}
       {activePage === "Docs" && <DocsPage />}
-      {activePage === "Alerts" && <NotificationsSettingsPage alertSymbols={alertSymbols} onRemoveSymbol={toggleAlert} onAddSymbol={() => setActivePage("Screener")} />}
+      {activePage === "Alerts" && <NotificationsSettingsPage alertSymbols={alertSymbols} onRemoveSymbol={toggleAlert} onAddSymbol={() => setActivePage("Screener")} priceAlerts={priceAlerts} onRemovePriceAlert={deletePriceAlert} />}
       {activePage !== "Screener" && <footer className="app-footer"><span>FoWi <b>0.1.0</b></span><span><i className={connection === "live" ? "status-dot good" : "status-dot"} />{connection === "live" ? "Market stream operational" : "Waiting for Binance stream"}</span><span>PUBLIC MARKET DATA · READ ONLY</span></footer>}
 
       {showChartSettings && <ChartAppearanceModal appearance={appearance} onClose={() => setShowChartSettings(false)} onSave={(value) => { setAppearance(value); setShowChartSettings(false); }} onReset={() => setAppearance(defaultAppearance)} />}

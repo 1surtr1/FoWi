@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CandlestickSeries,
   ColorType,
+  CrosshairMode,
   HistogramSeries,
   LineSeries,
   PriceScaleMode,
@@ -11,14 +12,25 @@ import {
   type ISeriesApi,
   type UTCTimestamp,
 } from "lightweight-charts";
-import { Maximize2, RefreshCw, SlidersHorizontal, WifiOff } from "lucide-react";
+import { Bell, Maximize2, RefreshCw, SlidersHorizontal, WifiOff } from "lucide-react";
 import type { Candle, ChartAppearance, ConnectionState, DrawingTool, Interval, LiquidationEvent, StructureLevel, StructureSnapshot } from "../types";
 import { fetchKlines } from "../lib/api";
 import { marketStream } from "../lib/realtime";
+import type { PriceAlert } from "../lib/priceAlerts";
 import { calculateStructure } from "../lib/structure";
 import { publishStructure } from "../lib/structureStore";
 import { getStructureSettings, subscribeStructureSettings } from "../lib/structureSettings";
-import { addFormationEvent, detectLevelBreakout, detectStructureBreak, updateFormationOutcome } from "../lib/formations";
+import {
+  addFormationEvent,
+  detectConsolidationBreakout,
+  detectDensityReaction,
+  detectLevelBreakout,
+  detectRetest,
+  detectStructureBreak,
+  detectTrendlineReaction,
+  updateFormationOutcome,
+} from "../lib/formations";
+import { BinanceDensityRadar, type DensityWall } from "../lib/depthRadar";
 
 interface MarketChartProps {
   symbol: string;
@@ -41,6 +53,8 @@ interface MarketChartProps {
   magnetEnabled?: boolean;
   showVolumeProfile?: boolean;
   showLiquidations?: boolean;
+  priceAlerts?: PriceAlert[];
+  onCreatePriceAlert?: (symbol: string, price: number) => void;
   marketVolume24h?: number | null;
   marketChangePercent?: number | null;
 }
@@ -65,7 +79,9 @@ function compactNumber(value: number): string {
 }
 
 
-function calculateRsi(candles: Candle[], period = 14): Array<{ time: UTCTimestamp; value: number }> {
+const RSI_PERIOD = 14;
+
+function calculateRsi(candles: Candle[], period = RSI_PERIOD): Array<{ time: UTCTimestamp; value: number }> {
   if (candles.length <= period) return [];
   let gain = 0;
   let loss = 0;
@@ -124,7 +140,7 @@ export function MarketChart({
   onFocus,
   digashMode = false,
   appearance = defaultAppearance,
-  chartHistory = 800,
+  chartHistory = 2000,
   chartOffset = 50,
   refreshKey = 0,
   showRsi = false,
@@ -135,6 +151,8 @@ export function MarketChart({
   magnetEnabled = false,
   showVolumeProfile = false,
   showLiquidations = false,
+  priceAlerts = [],
+  onCreatePriceAlert,
   marketVolume24h = null,
   marketChangePercent = null,
 }: MarketChartProps) {
@@ -148,6 +166,7 @@ export function MarketChart({
   const manualLineSeriesRef = useRef<Array<ISeriesApi<"Line">>>([]);
   const dailyPriceLinesRef = useRef<IPriceLine[]>([]);
   const pendingTrendPointRef = useRef<{ time: number; price: number } | null>(null);
+  const densityWallsRef = useRef<DensityWall[]>([]);
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null);
@@ -163,6 +182,8 @@ export function MarketChart({
   const [currentPrice, setCurrentPrice] = useState<number | null>(null);
   const [changePercent, setChangePercent] = useState<number | null>(null);
   const [volume24h, setVolume24h] = useState<number | null>(null);
+  const [hoverPrice, setHoverPrice] = useState<number | null>(null);
+  const [hoverPriceY, setHoverPriceY] = useState<number | null>(null);
   const [liquidations, setLiquidations] = useState<LiquidationEvent[]>([]);
   const [structure, setStructure] = useState<StructureSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
@@ -471,6 +492,21 @@ export function MarketChart({
     );
   }, [appearance.horizontalLevelColor, interval, symbol]);
 
+  useEffect(() => {
+    densityWallsRef.current = [];
+    if (!digashMode || compact) return;
+    const radar = new BinanceDensityRadar();
+    radar.start(
+      [symbol],
+      (walls) => { densityWallsRef.current = walls; },
+      () => undefined,
+    );
+    return () => {
+      radar.stop();
+      densityWallsRef.current = [];
+    };
+  }, [digashMode, compact, symbol]);
+
   const applyLiveCandle = useCallback((candle: Candle) => {
     const candleSeries = candleSeriesRef.current;
     const volumeSeries = volumeSeriesRef.current;
@@ -512,8 +548,8 @@ export function MarketChart({
       current[current.length - 1] = candle;
     } else {
       current.push(candle);
-      if (current.length > 1000) {
-        current.splice(0, current.length - 700);
+      if (current.length > 3000) {
+        current.splice(0, current.length - 2500);
         candleSeries.setData(current.map(candleToChart));
         volumeSeries.setData(current.map((item) => ({
           time: item.time as UTCTimestamp,
@@ -536,10 +572,17 @@ export function MarketChart({
     if (candle.closed) {
       const previousStructure = calculateStructure(current.slice(0, -1), structureSettingsRef.current);
       updateFormationOutcome(symbol, interval, candle);
-      const levelEvent = detectLevelBreakout(current, previousStructure, symbol, interval);
-      const structureEvent = detectStructureBreak(current, previousStructure, symbol, interval);
-      if (levelEvent) addFormationEvent(levelEvent);
-      if (structureEvent) addFormationEvent(structureEvent);
+      const detectedEvents = [
+        detectLevelBreakout(current, previousStructure, symbol, interval),
+        detectStructureBreak(current, previousStructure, symbol, interval),
+        detectRetest(current, previousStructure, symbol, interval),
+        detectTrendlineReaction(current, previousStructure, symbol, interval),
+        detectConsolidationBreakout(current, previousStructure, symbol, interval),
+        detectDensityReaction(current, previousStructure, densityWallsRef.current, symbol, interval),
+      ];
+      for (const event of detectedEvents) {
+        if (event) addFormationEvent(event);
+      }
       drawStructure(calculateStructure(current, structureSettingsRef.current));
     }
   }, [appearance.downColor, appearance.upColor, digashMode, drawStructure, drawLiquidationBubbles, drawVolumeProfile, interval, showLiquidations, showRsi, showVolumeProfile, symbol, syncPrice]);
@@ -563,6 +606,7 @@ export function MarketChart({
         horzLines: { color: appearance.showGrid ? appearance.gridColor : "#0e0e18" },
       },
       crosshair: {
+        mode: CrosshairMode.Normal,
         vertLine: { color: "rgba(121, 92, 235, 0.42)", width: 1, style: 2 },
         horzLine: { color: "rgba(121, 92, 235, 0.42)", width: 1, style: 2 },
       },
@@ -578,15 +622,29 @@ export function MarketChart({
         secondsVisible: false,
         rightOffset: digashMode ? chartOffset : 5,
         barSpacing: digashMode ? 4.5 : compact ? 6 : 8,
-        minBarSpacing: 3,
+        minBarSpacing: 0.25,
         lockVisibleTimeRangeOnResize: true,
       },
       localization: {
         priceFormatter: (price: number) => price.toFixed(pricePrecision(price)),
       },
       handleScroll: { pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
-      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: false, pinch: true },
     });
+
+    const handleWheelZoom = (event: WheelEvent) => {
+      const bounds = container.getBoundingClientRect();
+      const priceAxisWidth = compact ? 64 : 78;
+      if (event.clientX >= bounds.right - priceAxisWidth) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 40 : event.deltaY;
+      const sensitivity = digashMode ? 0.001 : 0.0007;
+      const currentSpacing = chart.timeScale().options().barSpacing;
+      const nextSpacing = Math.max(digashMode ? 0.25 : 0.5, Math.min(36, currentSpacing * Math.exp(-delta * sensitivity)));
+      chart.timeScale().applyOptions({ barSpacing: nextSpacing });
+    };
+    container.addEventListener("wheel", handleWheelZoom, { passive: false, capture: true });
 
     const candles = chart.addSeries(CandlestickSeries, {
       upColor: appearance.upColor,
@@ -651,6 +709,7 @@ export function MarketChart({
         rightPriceScale: { borderVisible: false, minimumWidth: 56 },
         timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: chartOffset, barSpacing: 4.5 },
         crosshair: {
+          mode: CrosshairMode.Normal,
           vertLine: { color: "rgba(121, 92, 235, 0.42)", width: 1, style: 2 },
           horzLine: { color: "rgba(121, 92, 235, 0.25)", width: 1, style: 2 },
         },
@@ -676,6 +735,7 @@ export function MarketChart({
 
     return () => {
       if (priceFrameRef.current !== null) cancelAnimationFrame(priceFrameRef.current);
+      container.removeEventListener("wheel", handleWheelZoom, true);
       chart.remove();
       rsiChart?.remove();
       rsiChartRef.current = null;
@@ -753,9 +813,19 @@ export function MarketChart({
         volume.applyOptions({ visible: appearance.showVolume });
         if (rsiSeriesRef.current && digashMode && showRsi) {
           rsiSeriesRef.current.setData(calculateRsi(candles));
-          rsiChartRef.current?.timeScale().fitContent();
         }
-        chart.timeScale().fitContent();
+        // Start on a practical recent window; older loaded bars stay available to zoom out/pan.
+        const initialVisibleBars = compact ? 240 : digashMode ? 650 : 450;
+        const to = candles.length - 1 + (digashMode ? chartOffset : 5);
+        const from = Math.max(0, to - initialVisibleBars);
+        const initialRange = { from, to };
+        chart.timeScale().setVisibleLogicalRange(initialRange);
+        if (rsiChartRef.current && digashMode && showRsi) {
+          rsiChartRef.current.timeScale().setVisibleLogicalRange({
+            from: from - RSI_PERIOD,
+            to: to - RSI_PERIOD,
+          });
+        }
         syncPrice(candles.at(-1)!.close);
         drawStructure(calculateStructure(candles, structureSettingsRef.current));
         if (showVolumeProfile) requestAnimationFrame(drawVolumeProfile);
@@ -916,6 +986,29 @@ export function MarketChart({
   }, [drawStructure, trendlinesVisible]);
 
   useEffect(() => {
+    const container = containerRef.current;
+    const series = candleSeriesRef.current;
+    if (!container || !series || !digashMode) return;
+    const handleContextMenu = (event: MouseEvent) => {
+      event.preventDefault();
+      const bounds = container.getBoundingClientRect();
+      const price = series.coordinateToPrice(event.clientY - bounds.top);
+      if (price === null) return;
+      const line = series.createPriceLine({
+        price,
+        color: "#d8d2e8",
+        lineWidth: 1,
+        lineStyle: 0,
+        axisLabelVisible: true,
+        title: "Луч · ПКМ",
+      });
+      manualPriceLinesRef.current.push({ series, line });
+    };
+    container.addEventListener("contextmenu", handleContextMenu);
+    return () => container.removeEventListener("contextmenu", handleContextMenu);
+  }, [digashMode, symbol, interval]);
+
+  useEffect(() => {
     const chart = chartRef.current;
     const series = candleSeriesRef.current;
     if (!chart || !series || !digashMode || !drawingTool || drawingTool === "cursor" || drawingTool === "magnet" || drawingTool === "volume-profile") return;
@@ -960,7 +1053,9 @@ export function MarketChart({
 
     const handleClick = (param: Parameters<IChartApi["subscribeClick"]>[0] extends (arg: infer P) => void ? P : never) => {
       if (drawingTool === "delete") { clearDrawings(); return; }
-      if (!param.point || typeof param.time !== "number") return;
+      if (!param.point) return;
+      const pointTime = typeof param.time === "number" ? param.time : candleDataRef.current.at(-1)?.time;
+      if (typeof pointTime !== "number") return;
       const chartPrice = series.coordinateToPrice(param.point.y);
       if (chartPrice === null) return;
       let price = Number(chartPrice);
@@ -975,7 +1070,7 @@ export function MarketChart({
         }
         price = snapped;
       }
-      const point = { time: param.time, price };
+      const point = { time: pointTime, price };
 
       if (drawingTool === "horizontal-ray") {
         addPriceLine(price, "Manual level", "#937bee", 0);
@@ -1044,6 +1139,67 @@ export function MarketChart({
     chart.subscribeClick(handleClick);
     return () => chart.unsubscribeClick(handleClick);
   }, [digashMode, drawingTool, magnetEnabled]);
+
+  useEffect(() => {
+    const mainChart = chartRef.current;
+    const rsiChart = rsiChartRef.current;
+    if (!digashMode || !showRsi || !mainChart || !rsiChart) return;
+    const syncVisibleRange = (range: { from: number; to: number } | null) => {
+      if (!range || !Number.isFinite(range.from) || !Number.isFinite(range.to)) return;
+      // RSI has no values for the first 14 candles; shift its logical range back
+      // by the same number of bars so its timestamps stay aligned without asking
+      // Lightweight Charts to map a time that does not exist in the RSI series.
+      rsiChart.timeScale().setVisibleLogicalRange({
+        from: range.from - RSI_PERIOD,
+        to: range.to - RSI_PERIOD,
+      });
+    };
+    mainChart.timeScale().subscribeVisibleLogicalRangeChange(syncVisibleRange);
+    const currentRange = mainChart.timeScale().getVisibleLogicalRange();
+    if (currentRange) syncVisibleRange(currentRange);
+    return () => mainChart.timeScale().unsubscribeVisibleLogicalRangeChange(syncVisibleRange);
+  }, [digashMode, showRsi, symbol, interval]);
+
+  useEffect(() => {
+    const chart = chartRef.current;
+    const series = candleSeriesRef.current;
+    if (!chart || !series || !digashMode) return;
+    const handleCrosshair = (param: Parameters<IChartApi["subscribeCrosshairMove"]>[0] extends (arg: infer P) => void ? P : never) => {
+      if (!param.point) {
+        setHoverPrice(null);
+        setHoverPriceY(null);
+        return;
+      }
+      const price = series.coordinateToPrice(param.point.y);
+      if (price === null) {
+        setHoverPrice(null);
+        setHoverPriceY(null);
+        return;
+      }
+      setHoverPrice(Number(price));
+      setHoverPriceY(param.point.y);
+    };
+    chart.subscribeCrosshairMove(handleCrosshair);
+    return () => {
+      chart.unsubscribeCrosshairMove(handleCrosshair);
+      setHoverPrice(null);
+      setHoverPriceY(null);
+    };
+  }, [digashMode, symbol, interval]);
+
+  useEffect(() => {
+    const series = candleSeriesRef.current;
+    if (!series) return;
+    const lines = priceAlerts.filter((alert) => alert.symbol === symbol && alert.triggeredAt === null).map((alert) => series.createPriceLine({
+      price: alert.price,
+      color: alert.direction === "above" ? "rgba(56,185,140,.95)" : "rgba(224,107,125,.95)",
+      lineWidth: 1,
+      lineStyle: 2,
+      axisLabelVisible: true,
+      title: alert.direction === "above" ? "🔔 ЦЕЛЬ ↑" : "🔔 ЦЕЛЬ ↓",
+    }));
+    return () => { for (const line of lines) { try { series.removePriceLine(line); } catch { /* chart may be disposing */ } } };
+  }, [priceAlerts, symbol, interval]);
 
   useEffect(() => {
     let wasLive = marketStream.getState() === "live";
@@ -1144,6 +1300,16 @@ export function MarketChart({
         <div ref={containerRef} className="chart-plot" />
         {digashMode && showVolumeProfile && <canvas ref={volumeProfileCanvasRef} className="digash-volume-profile-canvas" title="Профиль видимого диапазона · приближённая оценка по OHLCV" />}
         {digashMode && showLiquidations && <canvas ref={liquidationCanvasRef} className="digash-liquidation-canvas" title="Реальные события публичного Binance force-order потока · не все ликвидации" />}
+        {digashMode && onCreatePriceAlert && hoverPrice !== null && hoverPriceY !== null && (
+          <button
+            className="digash-price-alert-quick"
+            style={{ top: `${Math.max(8, Math.min((containerRef.current?.clientHeight ?? 400) - 30, hoverPriceY - 13))}px` }}
+            title={`Поставить уведомление на ${hoverPrice.toFixed(precision)}`}
+            aria-label={`Уведомление при цене ${hoverPrice.toFixed(precision)}`}
+            onMouseDown={(event) => event.stopPropagation()}
+            onClick={(event) => { event.stopPropagation(); onCreatePriceAlert(symbol, hoverPrice); }}
+          ><Bell size={13} /></button>
+        )}
         {loading && <div className="chart-overlay"><RefreshCw size={15} className="spin" /> Loading candles…</div>}
         {error && !loading && <div className="chart-overlay chart-error"><WifiOff size={15} />{error}</div>}
       </div>

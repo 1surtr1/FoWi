@@ -22,7 +22,7 @@ app.get("/api/health", (_req: Request, res: Response) => {
 app.get("/api/klines", async (req: Request, res: Response) => {
   const symbol = String(req.query.symbol ?? "BTCUSDT").toUpperCase();
   const interval = String(req.query.interval ?? "1m");
-  const limit = Math.min(Math.max(Number(req.query.limit ?? 500), 50), 1000);
+  const limit = Math.min(Math.max(Number(req.query.limit ?? 500), 50), 2500);
   const allowedIntervals = new Set([
     "1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "12h", "1d"
   ]);
@@ -33,27 +33,34 @@ app.get("/api/klines", async (req: Request, res: Response) => {
   }
 
   try {
-    const url = new URL("/fapi/v1/klines", BINANCE_FUTURES);
-    url.searchParams.set("symbol", symbol);
-    url.searchParams.set("interval", interval);
-    url.searchParams.set("limit", String(limit));
-
-    const upstream = await fetch(url, {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(9000),
-    });
-
-    if (!upstream.ok) {
-      const body = await upstream.text();
-      res.status(upstream.status).json({
-        error: "Binance historical market data request failed",
-        detail: body.slice(0, 400),
+    const fetchKlinePage = async (pageLimit: number, endTime?: number) => {
+      const url = new URL("/fapi/v1/klines", BINANCE_FUTURES);
+      url.searchParams.set("symbol", symbol);
+      url.searchParams.set("interval", interval);
+      url.searchParams.set("limit", String(pageLimit));
+      if (endTime !== undefined) url.searchParams.set("endTime", String(endTime));
+      const upstream = await fetch(url, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(9000),
       });
-      return;
+      if (!upstream.ok) {
+        const body = await upstream.text();
+        throw new Error(`Binance historical market data request failed (${upstream.status}): ${body.slice(0, 300)}`);
+      }
+      return await upstream.json() as Array<[number, ...unknown[]]>;
+    };
+
+    const latestLimit = Math.min(limit, 1500);
+    const latest = await fetchKlinePage(latestLimit);
+    let rows = latest;
+    if (limit > latest.length && latest.length) {
+      const remaining = limit - latest.length;
+      const earlier = await fetchKlinePage(Math.min(1500, remaining), Number(latest[0][0]) - 1);
+      rows = [...earlier, ...latest].slice(-limit);
     }
 
     res.setHeader("Cache-Control", "no-store");
-    res.json(await upstream.json());
+    res.json(rows);
   } catch (error) {
     res.status(502).json({
       error: "Unable to load historical candles from Binance",

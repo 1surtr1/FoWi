@@ -7,6 +7,7 @@ import type {
   StructureSnapshot,
   StructurePivot,
 } from "../types";
+import type { DensityWall } from "./depthRadar";
 import { getLatestActivePivot } from "./structure";
 
 const STORAGE_KEY = "fowi.formation-events.v1";
@@ -55,7 +56,7 @@ function buildConfirmedEvent(args: {
   structure: StructureSnapshot;
   symbol: string;
   interval: Interval;
-  kind: "Level breakout" | "Structure break";
+  kind: FormationKind;
   direction: "long" | "short";
   levelPrice: number;
   detectorVersion: string;
@@ -83,7 +84,7 @@ function buildConfirmedEvent(args: {
     ? entryPrice + Math.abs(entryPrice - invalidationPrice) * 2
     : entryPrice - Math.abs(invalidationPrice - entryPrice) * 2;
   const safeSymbol = symbol.toUpperCase();
-  const slug = kind === "Level breakout" ? "level-breakout" : "structure-break";
+  const slug = kind.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
   return {
     id: `${safeSymbol}-${interval}-${slug}-${last.time}-${Math.round(levelPrice * 1e6)}`,
@@ -251,6 +252,202 @@ export function detectStructureBreak(
     levelPrice: pivot.price,
     detectorVersion: "structure-break/0.1.0",
     description: `Closed candle broke the latest active confirmed ${label} (${pivot.active ? "wick pivot" : "structure"}). This is a swing-structure break, separate from the multi-touch level-cluster detector.`,
+  });
+}
+
+export function detectRetest(
+  candles: Candle[],
+  structure: StructureSnapshot,
+  symbol: string,
+  interval: Interval,
+): FormationEvent | null {
+  if (candles.length < 25) return null;
+  const last = candles.at(-1)!;
+  const previous = candles.at(-2)!;
+  if (!last.closed) return null;
+
+  const atr = Math.max(structure.atr, last.close * 0.0005);
+  const buffer = Math.max(atr * 0.2, last.close * 0.0002);
+  // A pivot is expected to be marked inactive after a breakout wick.
+  // Keep recent inactive pivots here: they are exactly the levels price may retest.
+  const retestCutoff = candles.at(-30)?.time ?? 0;
+  const pivots = (structure.pivots ?? []).filter((pivot) => pivot.time >= retestCutoff);
+
+  // A retest is a post-break return to the broken pivot, followed by a close
+  // back in the breakout direction. A mere touch without prior displacement
+  // is deliberately not labelled as a retest.
+  const candidates: Array<{ pivot: StructurePivot; direction: "long" | "short"; description: string }> = [];
+  for (const pivot of pivots) {
+    if (pivot.side === "resistance") {
+      const brokeAbove = previous.close > pivot.price + buffer;
+      const touchedFromAbove = last.low <= pivot.price + buffer;
+      const reclaimed = last.close > pivot.price + buffer * 0.15 && last.close >= last.open;
+      if (brokeAbove && touchedFromAbove && reclaimed) candidates.push({
+        pivot,
+        direction: "long",
+        description: "Price broke above a confirmed swing high, returned to test the former resistance and closed back above it.",
+      });
+    } else {
+      const brokeBelow = previous.close < pivot.price - buffer;
+      const touchedFromBelow = last.high >= pivot.price - buffer;
+      const rejected = last.close < pivot.price - buffer * 0.15 && last.close <= last.open;
+      if (brokeBelow && touchedFromBelow && rejected) candidates.push({
+        pivot,
+        direction: "short",
+        description: "Price broke below a confirmed swing low, retested the former support from underneath and closed back below it.",
+      });
+    }
+  }
+
+  const selected = candidates.sort((a, b) => Math.abs(last.close - a.pivot.price) - Math.abs(last.close - b.pivot.price))[0];
+  if (!selected) return null;
+  return buildConfirmedEvent({
+    candles, structure, symbol, interval,
+    kind: "Retest",
+    direction: selected.direction,
+    levelPrice: selected.pivot.price,
+    detectorVersion: "retest/0.1.0",
+    description: selected.description,
+  });
+}
+
+export function detectTrendlineReaction(
+  candles: Candle[],
+  structure: StructureSnapshot,
+  symbol: string,
+  interval: Interval,
+): FormationEvent | null {
+  if (candles.length < 30) return null;
+  const last = candles.at(-1)!;
+  if (!last.closed) return null;
+  const atr = Math.max(structure.atr, last.close * 0.0005);
+  const buffer = atr * 0.22;
+  const candidates: Array<{ linePrice: number; direction: "long" | "short"; score: number; description: string }> = [];
+
+  for (const line of structure.trendlines) {
+    const duration = line.endTime - line.startTime;
+    if (duration <= 0 || line.touches < 2) continue;
+    const slope = (line.endPrice - line.startPrice) / duration;
+    const linePrice = line.endPrice + slope * (last.time - line.endTime);
+    if (!Number.isFinite(linePrice) || linePrice <= 0) continue;
+
+    if (line.side === "lower") {
+      const touched = last.low <= linePrice + buffer;
+      const rejected = last.close >= linePrice + buffer * 0.12 && last.close > last.open;
+      if (touched && rejected) candidates.push({
+        linePrice, direction: "long", score: Math.abs(last.close - linePrice),
+        description: `Price tested the rising support trendline (${line.touches} confirmed swing points) and closed back above it.`,
+      });
+    } else {
+      const touched = last.high >= linePrice - buffer;
+      const rejected = last.close <= linePrice - buffer * 0.12 && last.close < last.open;
+      if (touched && rejected) candidates.push({
+        linePrice, direction: "short", score: Math.abs(last.close - linePrice),
+        description: `Price tested the falling resistance trendline (${line.touches} confirmed swing points) and closed back below it.`,
+      });
+    }
+  }
+
+  const selected = candidates.sort((a, b) => a.score - b.score)[0];
+  if (!selected) return null;
+  return buildConfirmedEvent({
+    candles, structure, symbol, interval,
+    kind: "Trendline",
+    direction: selected.direction,
+    levelPrice: selected.linePrice,
+    detectorVersion: "trendline-reaction/0.1.0",
+    description: selected.description,
+  });
+}
+
+export function detectConsolidationBreakout(
+  candles: Candle[],
+  structure: StructureSnapshot,
+  symbol: string,
+  interval: Interval,
+): FormationEvent | null {
+  const windowSize = 24;
+  if (candles.length < windowSize + 2) return null;
+  const last = candles.at(-1)!;
+  if (!last.closed) return null;
+  const range = candles.slice(-(windowSize + 1), -1);
+  const previous = candles.at(-2)!;
+  const rangeHigh = Math.max(...range.map((candle) => candle.high));
+  const rangeLow = Math.min(...range.map((candle) => candle.low));
+  const atr = Math.max(structure.atr, last.close * 0.0005);
+  const height = rangeHigh - rangeLow;
+  // Require a compact range rather than naming any pause a consolidation.
+  if (!(height > 0) || height > atr * 4.5) return null;
+  const averageVolume = range.reduce((sum, candle) => sum + candle.volume, 0) / range.length;
+  const averageTrades = range.reduce((sum, candle) => sum + candle.trades, 0) / range.length;
+  const volumeExpansion = averageVolume > 0 && last.volume >= averageVolume * 1.15;
+  const tradeExpansion = averageTrades > 0 && last.trades >= averageTrades * 1.15;
+  if (!volumeExpansion && !tradeExpansion) return null;
+  const buffer = Math.max(atr * 0.1, last.close * 0.00015);
+
+  if (previous.close <= rangeHigh + buffer && last.close > rangeHigh + buffer) {
+    return buildConfirmedEvent({
+      candles, structure, symbol, interval,
+      kind: "Consolidation",
+      direction: "long",
+      levelPrice: rangeHigh,
+      detectorVersion: "consolidation-breakout/0.1.0",
+      description: `Closed candle broke the top of a ${windowSize}-bar range measuring ${(height / atr).toFixed(1)} ATR, with expanding volume or trade count.`,
+    });
+  }
+  if (previous.close >= rangeLow - buffer && last.close < rangeLow - buffer) {
+    return buildConfirmedEvent({
+      candles, structure, symbol, interval,
+      kind: "Consolidation",
+      direction: "short",
+      levelPrice: rangeLow,
+      detectorVersion: "consolidation-breakout/0.1.0",
+      description: `Closed candle broke the bottom of a ${windowSize}-bar range measuring ${(height / atr).toFixed(1)} ATR, with expanding volume or trade count.`,
+    });
+  }
+  return null;
+}
+
+export function detectDensityReaction(
+  candles: Candle[],
+  structure: StructureSnapshot,
+  walls: DensityWall[],
+  symbol: string,
+  interval: Interval,
+): FormationEvent | null {
+  if (candles.length < 25 || !walls.length) return null;
+  const last = candles.at(-1)!;
+  if (!last.closed) return null;
+  const atr = Math.max(structure.atr, last.close * 0.0005);
+  const proximity = atr * 0.3;
+  const candidates: Array<{ wall: DensityWall; direction: "long" | "short" }> = [];
+  for (const wall of walls) {
+    if (wall.symbol !== symbol.toUpperCase() || wall.notionalUsd < 100_000 || wall.observedForMs < 5_000 || wall.distancePct > 0.6) continue;
+    if (wall.side === "buy") {
+      const approachedFromAbove = last.open >= wall.price - proximity;
+      const touched = last.low <= wall.price + proximity;
+      const bounced = last.close >= wall.price + proximity * 0.35 && last.close > last.open;
+      if (approachedFromAbove && touched && bounced) candidates.push({ wall, direction: "long" });
+    } else {
+      const approachedFromBelow = last.open <= wall.price + proximity;
+      const touched = last.high >= wall.price - proximity;
+      const rejected = last.close <= wall.price - proximity * 0.35 && last.close < last.open;
+      if (approachedFromBelow && touched && rejected) candidates.push({ wall, direction: "short" });
+    }
+  }
+  const selected = candidates.sort((a, b) => b.wall.notionalUsd - a.wall.notionalUsd)[0];
+  if (!selected) return null;
+  const amount = selected.wall.notionalUsd >= 1_000_000
+    ? `$${(selected.wall.notionalUsd / 1_000_000).toFixed(2)}M`
+    : `$${Math.round(selected.wall.notionalUsd / 1_000)}K`;
+  const ageSeconds = Math.max(1, Math.round(selected.wall.observedForMs / 1000));
+  return buildConfirmedEvent({
+    candles, structure, symbol, interval,
+    kind: "Density reaction",
+    direction: selected.direction,
+    levelPrice: selected.wall.price,
+    detectorVersion: "density-reaction/0.1.0",
+    description: `Price reacted to a ${selected.wall.side.toUpperCase()} liquidity wall of approximately ${amount}, observed in Binance top-20 depth for ${ageSeconds}s. Age is measured from FoWi's first observation, not exchange queue time.`,
   });
 }
 

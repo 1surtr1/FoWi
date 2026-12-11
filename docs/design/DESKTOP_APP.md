@@ -27,3 +27,5 @@ Initial builds are not code-signed or notarized. macOS Gatekeeper and Windows Sm
 - Launch packaged app and verify its local `/api/health`, `/`, and cobra image endpoints.
 
 Installer builds explicitly disable electron-builder auto-publishing. CI uploads the DMG/NSIS installer as workflow artifacts; release publishing is a separate, deliberate step.
+
+GitHub Actions uploads only the final installer files (`*.dmg` for macOS and `*.exe` for Windows), not the unpacked application directories. This keeps download artifacts smaller and easier to distribute.

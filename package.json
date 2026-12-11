@@ -92,5 +92,10 @@
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}"
   },
   "description": "FoWi — cross-platform cryptocurrency market structure and formation scanner.",
-  "author": "FoWi"
+  "author": "FoWi",
+  "allowScripts": {
+    "electron-winstaller@5.4.0": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
+  }
 }

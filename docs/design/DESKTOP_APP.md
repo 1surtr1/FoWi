@@ -25,3 +25,5 @@ Initial builds are not code-signed or notarized. macOS Gatekeeper and Windows Sm
 - `npm run build`
 - `npm run build:server`
 - Launch packaged app and verify its local `/api/health`, `/`, and cobra image endpoints.
+
+Installer builds explicitly disable electron-builder auto-publishing. CI uploads the DMG/NSIS installer as workflow artifacts; release publishing is a separate, deliberate step.

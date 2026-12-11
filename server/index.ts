@@ -1,5 +1,6 @@
 import express from "express";
 import { createServer } from "node:http";
+import path from "node:path";
 import type { Request, Response } from "express";
 
 type CacheEntry = { value: unknown; expiresAt: number };
@@ -132,12 +133,28 @@ app.get("/api/klines", async (req: Request, res: Response) => {
   const controller = new AbortController();
   res.on("close", () => { if (!res.writableEnded) controller.abort(); });
   try {
-    const key = `klines:${symbol}:${interval}:${limit}`;
-    const url = new URL("/fapi/v1/klines", BINANCE_FUTURES);
-    url.searchParams.set("symbol", symbol);
-    url.searchParams.set("interval", interval);
-    url.searchParams.set("limit", String(limit));
-    const rows = await cachedBinance<Array<[number, ...unknown[]]>>(key, url, 10 * 60_000, controller.signal);
+    const fetchKlinePage = async (pageLimit: number, endTime?: number) => {
+      const key = `klines:${symbol}:${interval}:${pageLimit}:${endTime ?? "latest"}`;
+      const url = new URL("/fapi/v1/klines", BINANCE_FUTURES);
+      url.searchParams.set("symbol", symbol);
+      url.searchParams.set("interval", interval);
+      url.searchParams.set("limit", String(pageLimit));
+      if (endTime !== undefined) url.searchParams.set("endTime", String(endTime));
+      return cachedBinance<Array<[number, ...unknown[]]>>(key, url, 10 * 60_000, controller.signal);
+    };
+
+    // USD-M Futures accepts at most 1,500 klines per REST call. Larger chart
+    // histories are paginated backwards and merged oldest-to-newest. The shared
+    // upstream queue still spaces the two requests to protect the user's IP.
+    const latestCount = Math.min(limit, 1500);
+    const latestRows = await fetchKlinePage(latestCount);
+    let rows = latestRows;
+    if (limit > latestRows.length && latestRows.length > 0) {
+      const olderCount = Math.min(1500, limit - latestRows.length);
+      const olderRows = await fetchKlinePage(olderCount, Number(latestRows[0][0]) - 1);
+      rows = [...olderRows, ...latestRows].slice(-limit);
+    }
+
     if (res.destroyed) return;
     res.setHeader("Cache-Control", "private, max-age=30");
     res.json(rows);
@@ -178,6 +195,21 @@ app.get("/api/exchange-info", async (_req: Request, res: Response) => {
   }
 });
 
+const webDist = process.env.FOWI_WEB_DIST;
+if (webDist) {
+  app.use(express.static(webDist, { index: false, maxAge: "1h" }));
+  // SPA fallback for packaged desktop routes, while leaving /api/* to Express.
+  app.use((req: Request, res: Response, next) => {
+    if (req.method === "GET" && !req.path.startsWith("/api/")) {
+      res.sendFile(path.join(webDist, "index.html"));
+      return;
+    }
+    next();
+  });
+}
+
 server.listen(PORT, "127.0.0.1", () => {
   console.log(`FoWi data gateway listening on http://127.0.0.1:${PORT}`);
 });
+
+export { server };

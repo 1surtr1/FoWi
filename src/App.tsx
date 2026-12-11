@@ -76,7 +76,7 @@ function DigashTopbar({ activePage, onNavigate, connection, onOpenChartSettings,
   return (
     <header className="digash-topbar">
       <button className="digash-brand" onClick={() => onNavigate("Screener")} aria-label="FoWi — на главный экран">
-        <img src="/fowi-ouroboros-logo.webp" alt="FoWi — змея с глазом" />
+        <img src="/fowi-cobra-logo.png" alt="FoWi — агрессивная кобра" />
         <span>FoWi<small>MARKET LAB</small></span>
       </button>
       <div className="digash-navigation">

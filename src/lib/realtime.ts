@@ -25,6 +25,8 @@ interface RawKlineMessage {
     l: string;
     v: string;
     q: string;
+    V?: string;
+    Q?: string;
     n: number;
     x: boolean;
   };
@@ -40,6 +42,7 @@ interface RawTickerMessage {
   h: string;
   l: string;
   v: string;
+  n?: number;
 }
 
 interface RawLiquidationMessage {
@@ -312,6 +315,8 @@ class BinanceMarketStream {
       volume: Number(k.v),
       quoteVolume: Number(k.q),
       trades: k.n,
+      takerBuyVolume: Number(k.V ?? 0),
+      takerBuyQuoteVolume: Number(k.Q ?? 0),
       closed: k.x,
     };
   }
@@ -325,6 +330,7 @@ class BinanceMarketStream {
       high: Number(row.h),
       low: Number(row.l),
       baseVolume: Number(row.v),
+      trades24h: Number(row.n ?? 0),
       updatedAt: row.E,
     };
   }

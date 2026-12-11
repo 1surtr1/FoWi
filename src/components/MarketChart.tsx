@@ -20,16 +20,22 @@ import type { PriceAlert } from "../lib/priceAlerts";
 import { calculateStructure } from "../lib/structure";
 import { publishStructure } from "../lib/structureStore";
 import { getStructureSettings, subscribeStructureSettings } from "../lib/structureSettings";
+import { addFormationEvent, updateFormationOutcome } from "../lib/formations";
 import {
-  addFormationEvent,
   detectConsolidationBreakout,
   detectDensityReaction,
+  detectFallingKnife,
+  detectImpulseContext,
+  detectLimitOrderBounce,
+  detectLevelBounce,
   detectLevelBreakout,
+  detectLevelFakeout,
+  detectMarketStructure,
   detectRetest,
   detectStructureBreak,
   detectTrendlineReaction,
-  updateFormationOutcome,
-} from "../lib/formations";
+  detectVolumeSplash,
+} from "../lib/formationDetectors";
 import { BinanceDensityRadar, type DensityWall } from "../lib/depthRadar";
 
 interface MarketChartProps {
@@ -58,6 +64,7 @@ interface MarketChartProps {
   priceAlerts?: PriceAlert[];
   onCreatePriceAlert?: (symbol: string, price: number) => void;
   marketVolume24h?: number | null;
+  marketTrades24h?: number | null;
   marketChangePercent?: number | null;
 }
 
@@ -158,6 +165,7 @@ export function MarketChart({
   priceAlerts = [],
   onCreatePriceAlert,
   marketVolume24h = null,
+  marketTrades24h = null,
   marketChangePercent = null,
 }: MarketChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -171,6 +179,11 @@ export function MarketChart({
   const dailyPriceLinesRef = useRef<IPriceLine[]>([]);
   const pendingTrendPointRef = useRef<{ time: number; price: number } | null>(null);
   const densityWallsRef = useRef<DensityWall[]>([]);
+  const marketActivityRef = useRef({
+    quoteVolume: marketVolume24h,
+    trades24h: marketTrades24h,
+    changePercent: marketChangePercent,
+  });
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null);
@@ -204,6 +217,14 @@ export function MarketChart({
   const precision = useMemo(() => pricePrecision(currentPrice ?? 100), [currentPrice]);
   const displayedVolume24h = marketVolume24h ?? volume24h;
   const displayedChangePercent = marketChangePercent ?? changePercent;
+
+  useEffect(() => {
+    marketActivityRef.current = {
+      quoteVolume: marketVolume24h,
+      trades24h: marketTrades24h,
+      changePercent: marketChangePercent,
+    };
+  }, [marketVolume24h, marketTrades24h, marketChangePercent]);
 
   const syncPrice = useCallback((price: number) => {
     pendingPriceRef.current = price;
@@ -576,13 +597,30 @@ export function MarketChart({
     if (candle.closed) {
       const previousStructure = calculateStructure(current.slice(0, -1), structureSettingsRef.current);
       updateFormationOutcome(symbol, interval, candle);
+      const marketActivity = marketActivityRef.current;
+      const context = {
+        activity: marketActivity.quoteVolume !== null
+          ? {
+            quoteVolume: marketActivity.quoteVolume,
+            trades24h: marketActivity.trades24h ?? undefined,
+            changePercent: marketActivity.changePercent ?? undefined,
+          }
+          : undefined,
+      };
       const detectedEvents = [
-        detectLevelBreakout(current, previousStructure, symbol, interval),
-        detectStructureBreak(current, previousStructure, symbol, interval),
-        detectRetest(current, previousStructure, symbol, interval),
-        detectTrendlineReaction(current, previousStructure, symbol, interval),
-        detectConsolidationBreakout(current, previousStructure, symbol, interval),
-        detectDensityReaction(current, previousStructure, densityWallsRef.current, symbol, interval),
+        detectLevelBreakout(current, previousStructure, symbol, interval, context),
+        detectLevelBounce(current, previousStructure, symbol, interval, context),
+        detectLevelFakeout(current, previousStructure, symbol, interval, context),
+        detectRetest(current, previousStructure, symbol, interval, context),
+        detectStructureBreak(current, previousStructure, symbol, interval, context),
+        detectMarketStructure(current, previousStructure, symbol, interval, context),
+        detectTrendlineReaction(current, previousStructure, symbol, interval, context),
+        detectConsolidationBreakout(current, previousStructure, symbol, interval, context),
+        detectDensityReaction(current, previousStructure, densityWallsRef.current, symbol, interval, context),
+        detectFallingKnife(current, previousStructure, densityWallsRef.current, symbol, interval, context),
+        detectLimitOrderBounce(current, previousStructure, densityWallsRef.current, symbol, interval, context),
+        detectImpulseContext(current, previousStructure, symbol, interval, context),
+        detectVolumeSplash(current, previousStructure, symbol, interval, context),
       ];
       for (const event of detectedEvents) {
         if (event) addFormationEvent(event);

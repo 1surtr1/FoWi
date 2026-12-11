@@ -143,7 +143,8 @@ function clusterPivots(
       // not on the average of all touches in the cluster.
       const levelPrice = anchor.price;
       const distancePercent = ((levelPrice - price) / price) * 100;
-      const age = Math.max(0, (Date.now() / 1000 - anchor.time) / 86400);
+      const referenceTime = candles.at(-1)?.time ?? anchor.time;
+      const age = Math.max(0, (referenceTime - anchor.time) / 86400);
       const freshness = Math.max(0, 1 - age / 30);
       const strength = cluster.count * 0.72 + freshness * 0.8;
       return {

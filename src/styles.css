@@ -430,6 +430,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .formation-detail-plan span { color: #707b8b; font-size: 8px; letter-spacing: .55px; }
 .formation-detail-plan strong { color: #d7dce5; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 .formation-detail-description { margin: 10px 1px 1px; color: #8490a0; font-size: 9px; line-height: 1.55; }
+.formation-context-levels { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.formation-context-levels strong { color: #9da8ba; }
+.formation-context-plan { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.formation-context-plan strong { color: #9da8ba; }
+.formation-quality-reasons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 1px 1px; }
+.formation-quality-reasons strong { width: 100%; color: #aab4c3; font-size: 9px; font-weight: 600; }
+.formation-quality-reasons span { border: 1px solid rgba(123,143,170,.18); border-radius: 4px; background: rgba(123,143,170,.055); color: #8e9aab; padding: 4px 7px; font-size: 8px; line-height: 1.35; }
+.formation-event-card .formation-context-levels { grid-template-columns: repeat(3,minmax(0,1fr)); }
+@media (max-width: 700px) {
+  .formation-context-plan { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .formation-context-levels { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 @media (max-width: 740px) {
   .formation-detail-backdrop { padding: 6px; align-items: stretch; }
   .formation-detail-modal { max-height: 100%; padding: 9px; }

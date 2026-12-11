@@ -123,10 +123,10 @@ assert.ok(afterNewHigh.rays?.every((ray) => ray.rayStartTime !== swingHigh!.time
 
 const targetOutcome: Candle = {
   time: breakoutTime + 60,
-  open: event!.targetPrice - 0.5,
-  high: event!.targetPrice + 0.5,
-  low: event!.targetPrice - 0.7,
-  close: event!.targetPrice,
+  open: event!.targetPrice! - 0.5,
+  high: event!.targetPrice! + 0.5,
+  low: event!.targetPrice! - 0.7,
+  close: event!.targetPrice!,
   volume: 200,
   quoteVolume: 20000,
   trades: 90,
@@ -185,7 +185,7 @@ assert.equal(consolidationEvent?.kind, "Consolidation");
 // Density reaction: an aged, meaningful bid wall is touched and price bounces.
 const walls: DensityWall[] = [{
   id: "DENSITYTEST:buy:100", symbol: "DENSITYTEST", side: "buy", price: 100,
-  quantity: 6000, notionalUsd: 600000, distancePct: 0.1, observedForMs: 12000,
+  quantity: 6000, notionalUsd: 600000, distancePct: 0.1, observedForMs: 6 * 60_000,
   midPrice: 100.1, updatedAt: Date.now(),
 }];
 const densityEvent = detectDensityReaction(retestHistory, structure, walls, "DENSITYTEST", "1m");
@@ -195,7 +195,7 @@ assert.equal(densityEvent?.kind, "Density reaction");
 assert.ok(densityEvent?.description.includes("$600K"), "Density reaction description must include the observed wall size");
 
 const kindsCount = getFormationStats([]).length;
-assert.equal(kindsCount, 6, "Formation Browser should expose all six planned detector categories");
+assert.equal(kindsCount, 13, "Formation Browser should expose ten YouTube categories plus three separately classified strategies/contexts");
 
 console.log("STRUCTURE_SMOKE_OK", JSON.stringify({
   atr: structure.atr,

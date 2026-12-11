@@ -9,6 +9,8 @@ export interface Candle {
   volume: number;
   quoteVolume: number;
   trades: number;
+  takerBuyVolume?: number;
+  takerBuyQuoteVolume?: number;
   closed: boolean;
 }
 
@@ -22,6 +24,7 @@ export interface MarketTicker {
   high: number;
   low: number;
   baseVolume: number;
+  trades24h?: number;
   updatedAt: number;
 }
 
@@ -83,7 +86,14 @@ export type FormationKind =
   | "Retest"
   | "Trendline"
   | "Consolidation"
-  | "Density reaction";
+  | "Density reaction"
+  | "Level bounce"
+  | "Level fakeout"
+  | "Volume splash"
+  | "Market structure"
+  | "Falling knife"
+  | "Limit order bounce"
+  | "Impulse";
 
 export type FormationStatus = "forming" | "confirmed" | "target_reached" | "invalidated" | "expired";
 
@@ -98,9 +108,15 @@ export interface FormationEvent {
   triggerTime: number;
   levelPrice: number;
   entryPrice: number;
-  invalidationPrice: number;
-  targetPrice: number;
-  riskReward: number;
+  invalidationPrice?: number;
+  targetPrice?: number;
+  riskReward?: number;
+  isContextOnly?: boolean;
+  marketStructureBias?: "bullish" | "bearish" | "range";
+  qualityScore?: number;
+  qualityGrade?: "A" | "B" | "C" | "D";
+  qualityReasons?: string[];
+  targetReason?: string;
   status: FormationStatus;
   detectorVersion: string;
   description: string;
@@ -116,6 +132,7 @@ export interface FormationStats {
   wins: number;
   losses: number;
   pending: number;
+  contextAlerts: number;
   winRate: number | null;
   averageR: number | null;
 }

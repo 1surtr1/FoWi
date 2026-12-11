@@ -1,47 +1,71 @@
-# FoWi formation detector requirements
+# FoWi formation detector research requirements
 
-This is the initial detector catalogue derived from the public Formation walkthrough and the user-provided session. It separates directly observed formation labels from FoWi's proposed, testable implementation rules.
+Updated: 12 December 2026
 
-## Common event contract
+This document records the externally visible formation taxonomy, evidence quality and research-derived design constraints. The YouTube study and the public-site taxonomy comparison are in docs/research/digash-youtube-study-2026-12.md; concrete code rules and thresholds are specified in docs/design/FORMATION_DETECTORS.md.
 
-Every detected formation should produce a persistent event with:
+## Taxonomy and evidence boundary
 
-- `event_id`, detector name/version, exchange, market type, symbol, timeframe and strategy preset;
-- `detected_at`, source candle range, last confirmed candle and current lifecycle state;
-- geometry: horizontal levels, trendline endpoints, range boundaries, breakout/retest zone and invalidation boundary as applicable;
-- context snapshot: price/volume, relative volume, volatility/NATR, trades/turnover, BTC correlation, order-book/density evidence and data timestamps;
-- an immutable serialized annotation snapshot used by the chart and notification;
-- outcome tracking: target/invalidated/expired, max favourable/adverse excursion, time to outcome and realised R multiple for a simulated entry model.
+The public Digash YouTube tutorial explains ten core labels:
+1. Level breakout — confirmed close outside a repeatedly defended horizontal level.
+2. Level bounce — wick interaction and rejection from a horizontal level or confirmed swing.
+3. Level fakeout — sweep beyond a level followed by reclaim/close back through it.
+4. Retest — previously broken level holds in its new role and rejects price.
+5. Structure break / MSS — prior trend, countertrend correction and confirmed break of the last corrective swing.
+6. Market structure — HH/HL or LH/LL market state.
+7. Trendline — reaction from a pivot-built rising support or falling resistance line.
+8. Consolidation — ATR-compressed box followed by confirmed close and participation expansion.
+9. Density bounce/reaction — meaningful wall in the order book and reaction at/around that wall.
+10. Volume splash — abnormal activity / relative-volume expansion, not a directional entry.
 
-## Initial detectors
+The public Digash landing page exposes a different 13-label taxonomy: Breakout, LimitOrderBounce, StructureBreak, MarketStructure, TrendLine, LevelBounce, LevelBreak, LevelRetest, Impulse, VolumeSplash, SmartMoney, FallingKnife and Consolidation. The two lists do not line up exactly: LevelFakeout appears in the video tutorial but not in the landing-page list; SmartMoney and generic Breakout appear on the page but their exact standalone server-side detection criteria have not been found in the reviewed public material.
 
-| Detector | Observable output | FoWi v1 detection hypothesis |
-|---|---|---|
-| Level breakout | Horizontal level, consolidation/approach and breakout | Cluster prior swing highs/lows into a level zone; require a close outside tolerance and a configurable relative-volume/volatility filter; record the broken level and candle |
-| Level sweep / false breakout | Wick beyond a level followed by a close back inside | Detect penetration beyond a clustered level followed by close back through it; keep separate from confirmed breakout |
-| Level retest | Return to a recently broken level | Require a prior confirmed breakout, touch/approach within ATR-based tolerance and a reaction/close consistent with the new role of the level |
-| Structure break | Several horizontal levels/cascade around prior structure | Build swing-point sequence and structural levels; signal on confirmed break of the relevant swing/level; preserve all contributing levels in the event |
-| Market structure | HH/HL or LH/LL sequence | Maintain a swing-state model; expose trend direction and latest confirmed structural pivot |
-| Trendline | Sloping line through repeated extrema/touches | Fit candidate line to confirmed pivot highs or lows; score touches, residual error, angle and age; require no look-ahead pivots in live mode |
-| Consolidation / protorgovka | Bounded sideways range after movement | Detect contraction in true range/ATR and repeated containment within upper/lower boundaries; annotate the full box and duration |
-| Volume spike | Abnormal volume candle and price reaction | Compare current volume with a rolling baseline by timeframe; classify expansion, absorption or no follow-through rather than volume alone |
-| Density reaction | Price reaction near a displayed order-book/liquidation density | Require density size above threshold, distance below threshold and persistence/refresh; score observed price response. Treat walls as transient, not guaranteed support/resistance |
+FoWi currently exposes 13 categories: the ten core YouTube-guide categories plus Falling knife, Limit order bounce and Impulse. Limit order bounce is modeled as a pre-touch wall watch; Density reaction is the later candle-confirmed rejection. Impulse is active-coin/price-momentum context. This is an evidence-led practical mapping, not a claim of 1:1 parity with Digash's private source code. SmartMoney remains unresolved rather than guessed.
 
-## Shared structural engine
+## Candidate and context categories
 
-- Aggregate pivot highs/lows into horizontal zones using tick size and volatility-normalised tolerance.
-- Track touches, rejection strength, level age, approach speed and whether the level has been broken/retested.
-- Produce both horizontal levels and trendline candidates from the same pivot stream.
-- Preserve the exact source pivots and algorithm parameters that generated each annotation.
-- Expose per-workspace parameters: lookback bars, minimum touches, deviation tolerance, age/extension, timeframes to include and show/hide rules.
+Nine types may emit trade-plan candidates:
+- Level breakout, Level bounce, Level fakeout, Retest, Structure break, Trendline, Consolidation, Density reaction and Falling knife.
 
-## Ranking and lifecycle
+Four are context-only and must never be treated as trades or included in win-rate denominators:
+- Market structure — HH/HL or LH/LL directional market state.
+- Volume splash — abnormal quote-volume activity.
+- Limit order bounce — an ahead-of-price wall watch; no limit order is submitted and no fill is assumed.
+- Impulse — active-coin and short-term momentum context for a later slope break, level breakout or retest.
 
-Do not collapse all detectors into one opaque confidence number. Store component scores separately (structure quality, volume confirmation, liquidity proximity, volatility regime, market correlation, data freshness). Lifecycle states should be explicit: `forming`, `detected`, `confirmed`, `retested`, `target_reached`, `invalidated`, `expired`.
+## Shared event contract
 
-## Safety and data integrity
+Trade-plan events store:
+- stable event ID, detector/version, exchange, market type, symbol, timeframe and direction;
+- trigger/confirmation timestamp and closed-candle source;
+- geometry: level, range, line, sweep, retest zone, entry, invalidation and target;
+- component scores/reasons: level quality, volume, trade count, candle body/close location, taker delta, short-term trend, ATR regime, 24-hour turnover, structure/density confluence and reward space;
+- immutable source-candle and structure snapshots;
+- lifecycle and outcome: target, invalidation, expiration, outcome in R.
 
-- A visible wall is not proof of a stop cluster and may be cancelled; label it as observed liquidity, not a confirmed stop order.
-- Use exchange-native timestamps and retain source timestamps for order-book snapshots.
-- Never use future pivots to create a live signal earlier than the pivot could be confirmed.
-- Backtest on point-in-time data with fees, spread and slippage assumptions; keep detector statistics separate by exchange, instrument type and timeframe.
+Context-only events have no entry, stop or target and are excluded from simulated trade outcomes.
+
+## Market-data integrity
+
+- Binance USD-M REST and kline WebSocket fields preserve quote volume, trade count and taker-buy quote volume.
+- Candle taker delta is only an aggregated approximation; it is not true transaction-by-transaction signed flow.
+- Public top-20 depth does not expose the complete book or exact queue/cancellation history. Wall age in FoWi is local observation age, not exchange queue age.
+- A wall is not proof of stop clusters; do not describe inferred liquidity as confirmed hidden stop orders.
+- Confirm pivots only after required right-side bars; never use future pivots to label earlier entries.
+- Detect only on closed candles. Preserve prior structural snapshot separately from the trigger candle.
+- When a single OHLC bar touches target and stop, choose the adverse outcome because intrabar ordering is unavailable.
+- History of candles cannot reconstruct order-book walls after the fact. Wall-based historical performance requires captured point-in-time L2/depth and cancellation data.
+
+## Independent research references
+
+- Kavajecz and Odders-White, Review of Financial Studies (2004), found that support/resistance levels in their studied markets coincide with peaks in limit-order-book depth. This gives a microstructure explanation for why some levels matter, but does not validate any FoWi threshold or prove a crypto strategy profitable: https://doi.org/10.1093/rfs/hhg057
+- Carol Osler, Federal Reserve Bank of New York Staff Report 125, links clustered take-profit and stop-loss orders around predictable levels to reversals and momentum after breaks. The evidence is from FX, not Binance Futures: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=923370
+- Do and Putnins (2023), on detecting layering and spoofing, identify order-book imbalance, order activity and abnormal cancellations as useful spoof indicators. This supports treating large walls as potentially deceptive, not as guaranteed support/resistance: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4525036
+
+## Evaluation and statistics
+
+Do not collapse all evidence into a probability. Keep score components visible and label the aggregate rating as heuristic until calibrated. Report results by formation, market, timeframe, long/short, volatility regime and liquidity cohort.
+
+Historical tests must include commissions/fees, funding, spread, slippage, latency/market-impact assumptions and conservative limit fills. Use point-in-time signal time, rolling out-of-sample and walk-forward splits. Include expectancy in R, profit factor, drawdown, losing streak, MAE/MFE, sample size and time-in-trade.
+
+The present OHLC tracker and first-pass replay are not a validated execution-grade backtest. The current replay adds independent strategy-symbol-timeframe R streams; aggregate R/drawdown is not an account-equity curve. It cannot establish a profitable edge or guarantee a prop challenge outcome.

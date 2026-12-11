@@ -13,6 +13,7 @@ interface RawTicker {
   highPrice: string;
   lowPrice: string;
   volume: string;
+  count?: string;
 }
 
 export function toCandle(row: RawKline): Candle {
@@ -25,6 +26,8 @@ export function toCandle(row: RawKline): Candle {
     volume: Number(row[5]),
     quoteVolume: Number(row[7]),
     trades: Number(row[8]),
+    takerBuyVolume: Number(row[9]),
+    takerBuyQuoteVolume: Number(row[10]),
     closed: row[6] < Date.now(),
   };
 }
@@ -70,6 +73,7 @@ export async function fetchTopTickers(limit = 80, signal?: AbortSignal): Promise
     high: Number(row.highPrice),
     low: Number(row.lowPrice),
     baseVolume: Number(row.volume),
+    trades24h: Number(row.count ?? 0),
     updatedAt: Date.now(),
   }));
 }

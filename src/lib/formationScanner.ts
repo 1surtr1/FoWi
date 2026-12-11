@@ -1,18 +1,24 @@
-import type { Candle, Interval } from "../types";
+import type { Candle, Interval, MarketTicker } from "../types";
 import { fetchKlines } from "./api";
 import { marketStream } from "./realtime";
 import { calculateStructure } from "./structure";
 import { getStructureSettings } from "./structureSettings";
+import { addFormationEvent, updateFormationOutcome } from "./formations";
 import {
-  addFormationEvent,
   detectConsolidationBreakout,
   detectDensityReaction,
+  detectFallingKnife,
+  detectImpulseContext,
+  detectLimitOrderBounce,
+  detectLevelBounce,
   detectLevelBreakout,
+  detectLevelFakeout,
+  detectMarketStructure,
   detectRetest,
   detectStructureBreak,
   detectTrendlineReaction,
-  updateFormationOutcome,
-} from "./formations";
+  detectVolumeSplash,
+} from "./formationDetectors";
 import { BinanceDensityRadar, type DensityConnectionState, type DensityWall } from "./depthRadar";
 
 export interface FormationScannerStatus {
@@ -51,6 +57,7 @@ class FormationScanner {
   private pairs = new Map<string, PairScan>();
   private densityRadar = new BinanceDensityRadar();
   private walls: DensityWall[] = [];
+  private marketActivity = new Map<string, MarketTicker>();
   private marketUnsubscribe: (() => void) | null = null;
   private klineUnsubscribe: (() => void) | null = null;
   private onStatus: ((status: FormationScannerStatus) => void) | null = null;
@@ -68,6 +75,10 @@ class FormationScanner {
 
   getStatus(): FormationScannerStatus {
     return { ...this.status };
+  }
+
+  setMarketTickers(tickers: MarketTicker[]) {
+    this.marketActivity = new Map(tickers.map((ticker) => [ticker.symbol.toUpperCase(), ticker]));
   }
 
   private publish(patch: Partial<FormationScannerStatus>) {
@@ -216,13 +227,21 @@ class FormationScanner {
     pair.lastProcessedClosedTime = candle.time;
     const previousStructure = calculateStructure(pair.candles.slice(0, -1), getStructureSettings());
     updateFormationOutcome(pair.symbol, pair.interval, candle);
+    const context = { activity: this.marketActivity.get(pair.symbol) };
     const events = [
-      detectLevelBreakout(pair.candles, previousStructure, pair.symbol, pair.interval),
-      detectStructureBreak(pair.candles, previousStructure, pair.symbol, pair.interval),
-      detectRetest(pair.candles, previousStructure, pair.symbol, pair.interval),
-      detectTrendlineReaction(pair.candles, previousStructure, pair.symbol, pair.interval),
-      detectConsolidationBreakout(pair.candles, previousStructure, pair.symbol, pair.interval),
-      detectDensityReaction(pair.candles, previousStructure, this.walls, pair.symbol, pair.interval),
+      detectLevelBreakout(pair.candles, previousStructure, pair.symbol, pair.interval, context),
+      detectLevelBounce(pair.candles, previousStructure, pair.symbol, pair.interval, context),
+      detectLevelFakeout(pair.candles, previousStructure, pair.symbol, pair.interval, context),
+      detectRetest(pair.candles, previousStructure, pair.symbol, pair.interval, context),
+      detectStructureBreak(pair.candles, previousStructure, pair.symbol, pair.interval, context),
+      detectMarketStructure(pair.candles, previousStructure, pair.symbol, pair.interval, context),
+      detectTrendlineReaction(pair.candles, previousStructure, pair.symbol, pair.interval, context),
+      detectConsolidationBreakout(pair.candles, previousStructure, pair.symbol, pair.interval, context),
+      detectDensityReaction(pair.candles, previousStructure, this.walls, pair.symbol, pair.interval, context),
+      detectFallingKnife(pair.candles, previousStructure, this.walls, pair.symbol, pair.interval, context),
+      detectLimitOrderBounce(pair.candles, previousStructure, this.walls, pair.symbol, pair.interval, context),
+      detectImpulseContext(pair.candles, previousStructure, pair.symbol, pair.interval, context),
+      detectVolumeSplash(pair.candles, previousStructure, pair.symbol, pair.interval, context),
     ];
     for (const event of events) if (event) addFormationEvent(event);
   }

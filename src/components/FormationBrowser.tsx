@@ -29,11 +29,18 @@ import { formationScanner, type FormationScannerStatus } from "../lib/formationS
 const kinds: Array<"All" | FormationKind> = [
   "All",
   "Level breakout",
-  "Structure break",
+  "Level bounce",
+  "Level fakeout",
   "Retest",
+  "Structure break",
+  "Market structure",
   "Trendline",
   "Consolidation",
   "Density reaction",
+  "Volume splash",
+  "Falling knife",
+  "Limit order bounce",
+  "Impulse",
 ];
 
 const statusLabel: Record<FormationStatus, string> = {
@@ -97,12 +104,22 @@ function MiniChart({ candles, direction }: { candles: Candle[]; direction: "long
 }
 
 function EventDetails({ event }: { event: FormationEvent }) {
+  if (event.isContextOnly) {
+    return (
+      <div className="formation-levels formation-context-levels">
+        <div><span>REFERENCE</span><strong>{formatPrice(event.levelPrice)}</strong></div>
+        <div><span>TYPE</span><strong>CONTEXT ONLY</strong></div>
+        {event.qualityScore !== undefined && <div><span>ACTIVITY / QUALITY</span><strong>{event.qualityScore}/100 · {event.qualityGrade}</strong></div>}
+      </div>
+    );
+  }
   return (
     <div className="formation-levels">
       <div><span>LEVEL</span><strong>{formatPrice(event.levelPrice)}</strong></div>
       <div><span>ENTRY</span><strong>{formatPrice(event.entryPrice)}</strong></div>
-      <div><span>INVALIDATION</span><strong>{formatPrice(event.invalidationPrice)}</strong></div>
-      <div><span>TARGET · 2R</span><strong>{formatPrice(event.targetPrice)}</strong></div>
+      <div><span>INVALIDATION</span><strong>{event.invalidationPrice === undefined ? "—" : formatPrice(event.invalidationPrice)}</strong></div>
+      <div><span>TARGET · {event.riskReward === undefined ? "—" : event.riskReward.toFixed(1) + "R"}</span><strong>{event.targetPrice === undefined ? "—" : formatPrice(event.targetPrice)}</strong></div>
+      {event.qualityScore !== undefined && <div><span>QUALITY</span><strong>{event.qualityScore}/100 · {event.qualityGrade}</strong></div>}
     </div>
   );
 }
@@ -318,9 +335,9 @@ function FormationDetailChart({ event }: { event: FormationEvent }) {
       lineWidth: 1,
       lineStyle: 2,
       axisLabelVisible: true,
-      title: "ENTRY",
+      title: event.isContextOnly ? "REFERENCE" : "ENTRY",
     });
-    candleSeries.createPriceLine({
+    if (event.invalidationPrice !== undefined) candleSeries.createPriceLine({
       price: event.invalidationPrice,
       color: "rgba(224,107,125,.9)",
       lineWidth: 1,
@@ -328,13 +345,13 @@ function FormationDetailChart({ event }: { event: FormationEvent }) {
       axisLabelVisible: true,
       title: "INVALIDATION",
     });
-    candleSeries.createPriceLine({
+    if (event.targetPrice !== undefined) candleSeries.createPriceLine({
       price: event.targetPrice,
       color: "rgba(56,185,140,.9)",
       lineWidth: 1,
       lineStyle: 2,
       axisLabelVisible: true,
-      title: "TARGET 2R",
+      title: event.riskReward === undefined ? "TARGET" : `TARGET ${event.riskReward.toFixed(1)}R`,
     });
 
     chart.timeScale().fitContent();
@@ -415,13 +432,23 @@ function FormationDetailModal({ event, onClose }: { event: FormationEvent; onClo
           <span>{event.detectorVersion}</span>
         </div>
         <FormationDetailChart event={event} />
-        <div className="formation-detail-plan">
-          <div><span>LEVEL</span><strong>{formatPrice(event.levelPrice)}</strong></div>
-          <div><span>ENTRY</span><strong>{formatPrice(event.entryPrice)}</strong></div>
-          <div><span>INVALIDATION · −1R</span><strong>{formatPrice(event.invalidationPrice)}</strong></div>
-          <div><span>TARGET · +2R</span><strong>{formatPrice(event.targetPrice)}</strong></div>
-        </div>
+        {event.isContextOnly ? (
+          <div className="formation-detail-plan formation-context-plan">
+            <div><span>CONTEXT / REFERENCE</span><strong>{formatPrice(event.levelPrice)}</strong></div>
+            <div><span>QUALITY</span><strong>{event.qualityScore ?? "—"}/100 · {event.qualityGrade ?? "—"}</strong></div>
+            <div><span>TRADE PLAN</span><strong>NOT GENERATED</strong></div>
+          </div>
+        ) : (
+          <div className="formation-detail-plan">
+            <div><span>LEVEL</span><strong>{formatPrice(event.levelPrice)}</strong></div>
+            <div><span>ENTRY</span><strong>{formatPrice(event.entryPrice)}</strong></div>
+            <div><span>INVALIDATION · −1R</span><strong>{event.invalidationPrice === undefined ? "—" : formatPrice(event.invalidationPrice)}</strong></div>
+            <div><span>TARGET · +{event.riskReward?.toFixed(1) ?? "—"}R</span><strong>{event.targetPrice === undefined ? "—" : formatPrice(event.targetPrice)}</strong></div>
+            <div><span>QUALITY</span><strong>{event.qualityScore ?? "—"}/100 · {event.qualityGrade ?? "—"}</strong></div>
+          </div>
+        )}
         <p className="formation-detail-description">{event.description}</p>
+        {!!event.qualityReasons?.length && <div className="formation-quality-reasons"><strong>Почему такой рейтинг</strong>{event.qualityReasons.map((reason) => <span key={reason}>{reason}</span>)}</div>}
       </section>
     </div>
   );
@@ -496,6 +523,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
     .slice(0, 80), [sortedTickers, symbolQuery]);
 
   useEffect(() => subscribeFormationEvents(() => setEvents([...getFormationEvents()])), []);
+  useEffect(() => formationScanner.setMarketTickers(sortedTickers), [sortedTickers]);
 
   // Seed the first run with a manageable liquid universe. It can be changed to
   // favourites or a hand-picked list in the selector; the preference is saved.
@@ -696,7 +724,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
         <div className="detector-stats">
           <div className="detector-stats-head">
             <div><span className="eyebrow"><Target size={12} /> PERFORMANCE</span><h3>Detector statistics</h3></div>
-            <span className="stats-note">Price-only outcomes · fixed 2R target / 1R invalidation · no fills or fees</span>
+            <span className="stats-note">OHLC touch outcomes · structural stop / nearest target · excludes fees, spread and slippage</span>
           </div>
           <div className="detector-stats-grid">
             {stats.map((item) => (
@@ -704,12 +732,13 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
                 <span>{item.kind}</span>
                 <strong>{item.total}</strong>
                 <small>
+                  {item.contextAlerts > 0 ? item.contextAlerts + " context alerts · " : ""}
                   {item.winRate === null
                     ? item.pending > 0
-                      ? item.pending + " active · no resolved outcomes yet"
+                      ? item.pending + " active · no resolved trade outcomes yet"
                       : item.total > 0
-                        ? "No resolved outcomes yet"
-                        : "No events captured yet"
+                        ? "No resolved trade outcomes yet"
+                        : item.contextAlerts > 0 ? "not trade entries" : "No trade candidates captured yet"
                     : item.winRate.toFixed(0) + "% target hit · " + item.averageR?.toFixed(2) + "R average"}
                 </small>
               </div>

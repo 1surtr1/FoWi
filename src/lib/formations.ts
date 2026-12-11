@@ -145,6 +145,9 @@ export function updateFormationOutcome(
       event.symbol !== symbol ||
       event.interval !== interval ||
       event.status !== "confirmed" ||
+      event.isContextOnly ||
+      event.targetPrice === undefined ||
+      event.invalidationPrice === undefined ||
       candle.time <= event.triggerTime
     ) return event;
 
@@ -454,26 +457,36 @@ export function detectDensityReaction(
 export function getFormationStats(rows: FormationEvent[]): FormationStats[] {
   const kinds: FormationKind[] = [
     "Level breakout",
-    "Structure break",
+    "Level bounce",
+    "Level fakeout",
     "Retest",
+    "Structure break",
+    "Market structure",
     "Trendline",
     "Consolidation",
     "Density reaction",
+    "Volume splash",
+    "Falling knife",
+    "Limit order bounce",
+    "Impulse",
   ];
   return kinds.map((kind) => {
     const selected = rows.filter((row) => row.kind === kind);
-    const wins = selected.filter((row) => row.status === "target_reached");
-    const losses = selected.filter((row) => row.status === "invalidated");
+    const contextAlerts = selected.filter((row) => row.isContextOnly).length;
+    const tradeEvents = selected.filter((row) => !row.isContextOnly);
+    const wins = tradeEvents.filter((row) => row.status === "target_reached");
+    const losses = tradeEvents.filter((row) => row.status === "invalidated");
     const resolved = [...wins, ...losses];
     const averageR = resolved.length
       ? resolved.reduce((sum, row) => sum + (row.outcomeR ?? 0), 0) / resolved.length
       : null;
     return {
       kind,
-      total: selected.length,
+      total: tradeEvents.length,
       wins: wins.length,
       losses: losses.length,
-      pending: selected.filter((row) => row.status === "confirmed").length,
+      pending: tradeEvents.filter((row) => row.status === "confirmed").length,
+      contextAlerts,
       winRate: resolved.length ? wins.length / resolved.length : null,
       averageR,
     };

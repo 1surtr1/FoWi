@@ -421,6 +421,7 @@ function FormationsPage({ tickers, favoriteSymbols }: { tickers: MarketTicker[];
 }
 
 export default function App() {
+  const isElectronMac = typeof navigator !== "undefined" && /Electron/i.test(navigator.userAgent) && /Macintosh/i.test(navigator.userAgent);
   const [activePage, setActivePage] = useState<Page>("Screener");
   const [symbol, setSymbol] = useState("BTCUSDT");
   const [interval, setInterval] = useState<Interval>("1m");
@@ -533,7 +534,7 @@ export default function App() {
   const onNav = (page: Page) => setActivePage(page);
 
   return (
-    <div className="app-shell digash-fowi-shell">
+    <div className={`app-shell digash-fowi-shell ${isElectronMac ? "electron-mac" : ""}`}>
       <DigashTopbar activePage={activePage} onNavigate={onNav} connection={connection} onOpenChartSettings={() => setShowChartSettings(true)} onToggleLayout={() => setLayout((value) => value === 1 ? 4 : 1)} alertCount={alertSymbols.size} onOpenWatchSettings={() => setShowWatchSettings(true)} />
       {activePage === "Screener" && (
         <>

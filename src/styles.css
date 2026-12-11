@@ -1226,3 +1226,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .digash-chart-feature-note strong { color:#f3f3f3; font-size:12px; }
 .digash-chart-feature-note button { align-self:flex-start; margin-top:3px; padding:5px 8px; border:1px solid #795ceb; border-radius:5px; background:#28213f; color:#e4dcff; font-size:10px; cursor:pointer; pointer-events:auto; }
 .digash-chart-feature-note button:hover { background:#382c5b; }
+
+/* Native macOS traffic lights sit inside the inset titlebar; keep the cobra clear of them. */
+.electron-mac .digash-topbar { padding-left: 96px; }

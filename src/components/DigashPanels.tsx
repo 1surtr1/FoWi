@@ -79,13 +79,13 @@ export function ChartAppearanceModal({ appearance, onClose, onSave, onReset }: C
 }
 
 const indicatorItems = [
-  { id: "trades", title: "Мои сделки", description: "История ваших сделок будет отображаться на графике. Подключение API ключа в профиле.", available: false, icon: "◈" },
+  { id: "trades", title: "Мои сделки", description: "Показывает состояние слоя истории сделок. История появится после подключения или импорта.", available: true, icon: "◈" },
   { id: "technical", title: "Технические данные по монете", description: "Объём, волатильность, корреляция и изменение цены за выбранный период.", available: true, icon: "◉" },
   { id: "oi", title: "Открытый интерес (OI)", description: "Общее количество открытых деривативных контрактов.", available: false, icon: "◌" },
   { id: "rsi", title: "Индекс относительной силы (RSI)", description: "RSI определяет силу движения и вероятность его разворота.", available: true, icon: "⌁" },
   { id: "adx", title: "Средний направленный индекс (ADX)", description: "Показывает силу текущего направления движения цены.", available: false, icon: "⌇" },
   { id: "atr", title: "Средний истинный диапазон (ATR)", description: "Оценивает волатильность с учётом разрывов в движении цены.", available: false, icon: "⌖" },
-  { id: "alerts", title: "Оповещения", description: "Показывает активные ценовые и событийные оповещения.", available: false, icon: "♧" },
+  { id: "alerts", title: "Оповещения", description: "Показывает активные ценовые уведомления и быстрый переход к их настройке.", available: true, icon: "♧" },
   { id: "liquidations", title: "Ликвидации", description: "Пузырьки принудительных закрытий по публичному потоку Binance USD-M. Поток показывает крупнейший снимок по символу за интервал 1 секунду.", available: true, icon: "◉" },
   { id: "sessions", title: "Торговые сессии", description: "Временные зоны основных торговых сессий.", available: false, icon: "◷" },
   { id: "volume-profile", title: "Профиль объёма видимого диапазона", description: "Приближённое распределение свечного объёма по ценовым диапазонам видимой области (OHLCV).", available: true, icon: "▤" },

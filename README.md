@@ -59,3 +59,12 @@ npm run dist:win   # Windows x64 NSIS installer
 ```
 
 The macOS DMG is unsigned until a Developer ID Application certificate and notarization credentials are configured. The Windows NSIS installer is also unsigned in this initial stage. Release artifacts are built by `.github/workflows/desktop-build.yml` on native macOS and Windows runners.
+
+
+## Cobra assets
+
+Regenerate the transparent header PNG and opaque-black macOS/Windows app icons from the approved original artwork:
+
+```bash
+python3 scripts/prepare-cobra-assets.py
+```

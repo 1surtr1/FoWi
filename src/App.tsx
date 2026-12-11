@@ -235,13 +235,13 @@ function MarketWatchTable({
 function DigashChartWorkspace({
   symbol, setSymbol, interval, setInterval, tickers, layout, appearance,
   chartHistory, chartOffset, refreshKey, levelsEnabled, trendlinesEnabled, showRsi, drawingTool,
-  columns, search, preset, favoriteSymbols, onToggleFavorite, watchFilters, alertSymbols, onToggleAlert, dailyHighLow, showTechnical, magnetEnabled, onMagnetToggle, showVolumeProfile, onVolumeProfileToggle, showLiquidations, priceAlerts, onCreatePriceAlert,
+  columns, search, preset, favoriteSymbols, onToggleFavorite, watchFilters, alertSymbols, onToggleAlert, dailyHighLow, showTechnical, showMyTrades, showNotifications, magnetEnabled, onMagnetToggle, showVolumeProfile, onVolumeProfileToggle, showLiquidations, priceAlerts, onCreatePriceAlert,
 }: {
   symbol: string; setSymbol: (value: string) => void; interval: Interval; setInterval: (value: Interval) => void;
   tickers: MarketTicker[]; layout: number; appearance: ChartAppearance;
   chartHistory: number; chartOffset: number; refreshKey: number; levelsEnabled: boolean; trendlinesEnabled: boolean; showRsi: boolean; drawingTool: DrawingTool;
   columns: string[]; search: string; preset: string; favoriteSymbols: Set<string>; onToggleFavorite: (symbol: string) => void;
-  watchFilters: { blacklist: string; onlyFavorites: boolean; onlyActive: boolean; showHints: boolean }; alertSymbols: Set<string>; onToggleAlert: (symbol: string) => void; dailyHighLow: boolean; showTechnical: boolean;
+  watchFilters: { blacklist: string; onlyFavorites: boolean; onlyActive: boolean; showHints: boolean }; alertSymbols: Set<string>; onToggleAlert: (symbol: string) => void; dailyHighLow: boolean; showTechnical: boolean; showMyTrades: boolean; showNotifications: boolean;
   magnetEnabled: boolean; onMagnetToggle: () => void; showVolumeProfile: boolean; onVolumeProfileToggle: () => void;
   showLiquidations: boolean; priceAlerts: PriceAlert[]; onCreatePriceAlert: (symbol: string, price: number) => void;
 }) {
@@ -290,7 +290,7 @@ function DigashChartWorkspace({
           <button className="digash-floating-fullscreen" title="Полноэкранный график" aria-label="Полноэкранный график" onClick={() => { setFullScreen(!fullScreen); setShowWatchlist(fullScreen); }}><Maximize2 size={16} /></button>
           <DrawingToolbar active={drawingTool} onChange={(tool) => window.dispatchEvent(new CustomEvent("fowi-drawing-tool", { detail: tool }))} magnetEnabled={magnetEnabled} onMagnetToggle={onMagnetToggle} volumeProfileEnabled={showVolumeProfile} onVolumeProfileToggle={onVolumeProfileToggle} />
           <div className={`digash-chart-container layout-${layout}`}>
-            {configs.map((chartSymbol, index) => <MarketChart key={`${chartSymbol}:${interval}:${index}`} symbol={chartSymbol} interval={interval} compact={layout > 1} levelsEnabled={levelsEnabled} trendlinesEnabled={trendlinesEnabled} digashMode appearance={appearance} chartHistory={layout > 1 ? 300 : chartHistory} chartOffset={layout > 1 ? 20 : chartOffset} refreshKey={refreshKey} showRsi={layout === 1 && showRsi} drawingTool={drawingTool} magnetEnabled={magnetEnabled} dailyHighLow={dailyHighLow && layout === 1} showTechnical={showTechnical} showVolumeProfile={showVolumeProfile} showLiquidations={showLiquidations} priceAlerts={priceAlerts} onCreatePriceAlert={onCreatePriceAlert} marketVolume24h={tickers.find((ticker) => ticker.symbol === chartSymbol)?.quoteVolume ?? null} marketChangePercent={tickers.find((ticker) => ticker.symbol === chartSymbol)?.changePercent ?? null} dailyRange={(() => { const item = tickers.find((ticker) => ticker.symbol === chartSymbol); return item ? { high: item.high, low: item.low } : null; })()} onIntervalChange={setInterval} />)}
+            {configs.map((chartSymbol, index) => <MarketChart key={`${chartSymbol}:${interval}:${index}`} symbol={chartSymbol} interval={interval} compact={layout > 1} levelsEnabled={levelsEnabled} trendlinesEnabled={trendlinesEnabled} digashMode appearance={appearance} chartHistory={layout > 1 ? 300 : chartHistory} chartOffset={layout > 1 ? 20 : chartOffset} refreshKey={refreshKey} showRsi={layout === 1 && showRsi} drawingTool={drawingTool} magnetEnabled={magnetEnabled} dailyHighLow={dailyHighLow && layout === 1} showTechnical={showTechnical} showMyTrades={showMyTrades} showNotifications={showNotifications} showVolumeProfile={showVolumeProfile} showLiquidations={showLiquidations} priceAlerts={priceAlerts} onCreatePriceAlert={onCreatePriceAlert} marketVolume24h={tickers.find((ticker) => ticker.symbol === chartSymbol)?.quoteVolume ?? null} marketChangePercent={tickers.find((ticker) => ticker.symbol === chartSymbol)?.changePercent ?? null} dailyRange={(() => { const item = tickers.find((ticker) => ticker.symbol === chartSymbol); return item ? { high: item.high, low: item.low } : null; })()} onIntervalChange={setInterval} />)}
           </div>
         </div>
       </div>
@@ -456,6 +456,8 @@ export default function App() {
   const showRsi = activeIndicators.includes("rsi");
   const showVolumeProfile = activeIndicators.includes("volume-profile");
   const showLiquidations = activeIndicators.includes("liquidations");
+  const showMyTrades = activeIndicators.includes("trades");
+  const showNotifications = activeIndicators.includes("alerts");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -494,13 +496,25 @@ export default function App() {
       const enabled = (event as CustomEvent<boolean>).detail;
       setActiveIndicators((current) => enabled ? (current.includes("liquidations") ? current : [...current, "liquidations"]) : current.filter((value) => value !== "liquidations"));
     };
+    const trades = (event: Event) => {
+      const enabled = (event as CustomEvent<boolean>).detail;
+      setActiveIndicators((current) => enabled ? (current.includes("trades") ? current : [...current, "trades"]) : current.filter((value) => value !== "trades"));
+    };
+    const notifications = (event: Event) => {
+      const enabled = (event as CustomEvent<boolean>).detail;
+      setActiveIndicators((current) => enabled ? (current.includes("alerts") ? current : [...current, "alerts"]) : current.filter((value) => value !== "alerts"));
+    };
+    const openAlerts = () => setActivePage("Alerts");
     window.addEventListener("fowi-levels", level);
     window.addEventListener("fowi-trendlines", trend);
     window.addEventListener("fowi-drawing-tool", drawing);
     window.addEventListener("fowi-magnet-toggle", magnet);
     window.addEventListener("fowi-technical-toggle", technical);
     window.addEventListener("fowi-liquidations-toggle", liquidations);
-    return () => { window.removeEventListener("fowi-levels", level); window.removeEventListener("fowi-trendlines", trend); window.removeEventListener("fowi-drawing-tool", drawing); window.removeEventListener("fowi-magnet-toggle", magnet); window.removeEventListener("fowi-technical-toggle", technical); window.removeEventListener("fowi-liquidations-toggle", liquidations); };
+    window.addEventListener("fowi-trades-toggle", trades);
+    window.addEventListener("fowi-notifications-toggle", notifications);
+    window.addEventListener("fowi-open-alerts", openAlerts);
+    return () => { window.removeEventListener("fowi-levels", level); window.removeEventListener("fowi-trendlines", trend); window.removeEventListener("fowi-drawing-tool", drawing); window.removeEventListener("fowi-magnet-toggle", magnet); window.removeEventListener("fowi-technical-toggle", technical); window.removeEventListener("fowi-liquidations-toggle", liquidations); window.removeEventListener("fowi-trades-toggle", trades); window.removeEventListener("fowi-notifications-toggle", notifications); window.removeEventListener("fowi-open-alerts", openAlerts); };
   }, []);
 
   const onPickSymbol = useCallback((value: string) => { setSymbol(value); setActivePage("Screener"); }, []);
@@ -538,7 +552,7 @@ export default function App() {
             layout={layout} appearance={appearance} chartHistory={chartHistory} chartOffset={chartOffset} refreshKey={refreshKey}
             levelsEnabled={levelsEnabled} trendlinesEnabled={trendlinesEnabled} showRsi={showRsi} drawingTool={drawingTool}
             columns={columns} search={watchSearch} preset={preset} favoriteSymbols={favoriteSymbols} onToggleFavorite={toggleFavorite}
-            watchFilters={watchFilters} alertSymbols={alertSymbols} onToggleAlert={toggleAlert} dailyHighLow={dailyHighLow} showTechnical={activeIndicators.includes("technical")} magnetEnabled={magnetEnabled} onMagnetToggle={() => setMagnetEnabled((value) => !value)} showVolumeProfile={showVolumeProfile} onVolumeProfileToggle={() => toggleIndicator("volume-profile")}
+            watchFilters={watchFilters} alertSymbols={alertSymbols} onToggleAlert={toggleAlert} dailyHighLow={dailyHighLow} showTechnical={activeIndicators.includes("technical")} showMyTrades={showMyTrades} showNotifications={showNotifications} magnetEnabled={magnetEnabled} onMagnetToggle={() => setMagnetEnabled((value) => !value)} showVolumeProfile={showVolumeProfile} onVolumeProfileToggle={() => toggleIndicator("volume-profile")}
             showLiquidations={showLiquidations} priceAlerts={priceAlerts} onCreatePriceAlert={addPriceAlert}
           />
         </>

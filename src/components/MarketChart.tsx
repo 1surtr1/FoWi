@@ -50,6 +50,8 @@ interface MarketChartProps {
   dailyHighLow?: boolean;
   dailyRange?: { high: number; low: number } | null;
   showTechnical?: boolean;
+  showMyTrades?: boolean;
+  showNotifications?: boolean;
   magnetEnabled?: boolean;
   showVolumeProfile?: boolean;
   showLiquidations?: boolean;
@@ -148,6 +150,8 @@ export function MarketChart({
   dailyHighLow = false,
   dailyRange = null,
   showTechnical = true,
+  showMyTrades = false,
+  showNotifications = false,
   magnetEnabled = false,
   showVolumeProfile = false,
   showLiquidations = false,
@@ -1321,15 +1325,26 @@ export function MarketChart({
           <div className="digash-chart-readouts">
             <div className="digash-chart-ohlc">{symbol} - {interval}</div>
             <div className="digash-chart-indicator-switches">
-              <label className="unavailable" title="Источник данных сделок не подключён"><input type="checkbox" disabled />Мои сделки</label>
-              <label className="unavailable" title="Серверные уведомления ещё не подключены"><input type="checkbox" disabled />Уведомления</label>
+              <label title="Показывает состояние слоя ваших сделок"><input type="checkbox" checked={showMyTrades} onChange={(event) => window.dispatchEvent(new CustomEvent("fowi-trades-toggle", { detail: event.target.checked }))} />Мои сделки</label>
+              <label title="Активные ценовые уведомления и переход к их настройке"><input type="checkbox" checked={showNotifications} onChange={(event) => window.dispatchEvent(new CustomEvent("fowi-notifications-toggle", { detail: event.target.checked }))} />Уведомления</label>
               <label title="Крупнейшие публичные force-order snapshots Binance USD-M за секунду"><input type="checkbox" checked={showLiquidations} onChange={(event) => window.dispatchEvent(new CustomEvent("fowi-liquidations-toggle", { detail: event.target.checked }))} />Ликвидации</label>
-              <label><input type="checkbox" checked={showTechnical} onChange={(event) => window.dispatchEvent(new CustomEvent("fowi-technical-toggle", { detail: event.target.checked }))} />Тех. данные о монете</label>
+              <label title="Объём, изменение цены и корреляционные показатели"><input type="checkbox" checked={showTechnical} onChange={(event) => window.dispatchEvent(new CustomEvent("fowi-technical-toggle", { detail: event.target.checked }))} />Тех. данные о монете</label>
             </div>
             {showTechnical && <div className="digash-chart-data">
               {displayedVolume24h !== null && <span>Объём (24ч): <b>{compactNumber(displayedVolume24h)}</b></span>}
               {displayedChangePercent !== null && <span>Изм цены (24ч): <b className={displayedChangePercent >= 0 ? "positive" : "negative"}>{displayedChangePercent.toFixed(2)}%</b></span>}
               <span>Корреляция (24ч): <b>—</b></span>
+            </div>}
+            {showMyTrades && <div className="digash-chart-feature-note">
+              <strong>Мои сделки</strong>
+              <span>История сделок пока не подключена.</span>
+              <span>FoWi не запрашивает торговые API-ключи. Данные появятся после отдельной настройки безопасного read-only источника.</span>
+            </div>}
+            {showNotifications && <div className="digash-chart-feature-note">
+              <strong>Уведомления</strong>
+              <span>{priceAlerts.filter((alert) => alert.symbol === symbol && alert.triggeredAt === null).length} активных ценовых уведомлений для {symbol}</span>
+              {priceAlerts.filter((alert) => alert.symbol === symbol && alert.triggeredAt === null).slice(0, 3).map((alert) => <span key={alert.id}>{alert.direction === "above" ? "выше" : "ниже"} {alert.price.toLocaleString("en-US", { maximumFractionDigits: 8 })}</span>)}
+              <button type="button" onClick={() => window.dispatchEvent(new Event("fowi-open-alerts"))}>Управлять уведомлениями</button>
             </div>}
           </div>
         )}

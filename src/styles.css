@@ -1217,3 +1217,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .formation-timeframes-row { align-items:flex-start; }
   .formation-scan-cap { margin-left:0; width:100%; }
 }
+
+/* Chart readout controls stay clickable without blocking candle pan/zoom elsewhere. */
+.digash-chart-indicator-switches, .digash-chart-indicator-switches * { pointer-events: auto; }
+.digash-chart-indicator-switches label { cursor: pointer; }
+.digash-chart-indicator-switches input { cursor: pointer; }
+.digash-chart-feature-note { display:flex; flex-direction:column; gap:5px; margin-top:8px; padding:8px 9px; border:1px solid rgba(121,92,235,.35); border-radius:6px; background:rgba(20,20,29,.96); color:#c9c5d2; font-size:11px; line-height:1.35; pointer-events:auto; }
+.digash-chart-feature-note strong { color:#f3f3f3; font-size:12px; }
+.digash-chart-feature-note button { align-self:flex-start; margin-top:3px; padding:5px 8px; border:1px solid #795ceb; border-radius:5px; background:#28213f; color:#e4dcff; font-size:10px; cursor:pointer; pointer-events:auto; }
+.digash-chart-feature-note button:hover { background:#382c5b; }

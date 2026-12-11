@@ -29,3 +29,11 @@ Initial builds are not code-signed or notarized. macOS Gatekeeper and Windows Sm
 Installer builds explicitly disable electron-builder auto-publishing. CI uploads the DMG/NSIS installer as workflow artifacts; release publishing is a separate, deliberate step.
 
 GitHub Actions uploads only the final installer files (`*.dmg` for macOS and `*.exe` for Windows), not the unpacked application directories. This keeps download artifacts smaller and easier to distribute.
+
+## Cobra artwork
+
+The application header uses a white cobra PNG with a transparent alpha background (no black rectangle). The macOS ICNS and Windows ICO use the same cobra centered on a fully opaque black square. Both are derived reproducibly from `assets/brand/cobra-source.png` with `python3 scripts/prepare-cobra-assets.py`.
+
+## Chart controls
+
+The on-chart switches for My Trades, Coin Technical Data, Liquidations and Notifications are interactive and share state with the Indicator Catalog. Notifications reveal active price alerts for the selected symbol and link to the alert management page. My Trades currently exposes a working visibility toggle and a clear no-source state; private account history is not fabricated or requested until a read-only source is configured.

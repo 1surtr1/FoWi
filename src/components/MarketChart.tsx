@@ -21,6 +21,7 @@ import { calculateStructure } from "../lib/structure";
 import { publishStructure } from "../lib/structureStore";
 import { getStructureSettings, subscribeStructureSettings } from "../lib/structureSettings";
 import { addFormationEvent, updateFormationOutcome } from "../lib/formations";
+import { isFormationSymbolAllowed } from "../lib/formationPolicy";
 import {
   detectConsolidationBreakout,
   detectDensityReaction,
@@ -595,6 +596,7 @@ export function MarketChart({
     setLastUpdate(Date.now());
 
     if (candle.closed) {
+      if (isFormationSymbolAllowed(symbol)) {
       const previousStructure = calculateStructure(current.slice(0, -1), structureSettingsRef.current);
       updateFormationOutcome(symbol, interval, candle);
       const marketActivity = marketActivityRef.current;
@@ -624,6 +626,7 @@ export function MarketChart({
       ];
       for (const event of detectedEvents) {
         if (event) addFormationEvent(event);
+      }
       }
       drawStructure(calculateStructure(current, structureSettingsRef.current));
     }

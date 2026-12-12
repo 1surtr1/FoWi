@@ -20,6 +20,7 @@ import {
   detectVolumeSplash,
 } from "./formationDetectors";
 import { BinanceDensityRadar, type DensityConnectionState, type DensityWall } from "./depthRadar";
+import { isFormationSymbolAllowed } from "./formationPolicy";
 
 export interface FormationScannerStatus {
   marketConnection: "connecting" | "live" | "reconnecting" | "offline";
@@ -96,7 +97,7 @@ class FormationScanner {
     const runId = ++this.runId;
     this.onStatus = onStatus;
 
-    const symbols = [...new Set(symbolsInput.map((value) => value.toUpperCase()).filter((value) => /^[A-Z0-9]{2,30}USDT$/.test(value)))].slice(0, MAX_SYMBOLS);
+    const symbols = [...new Set(symbolsInput.map((value) => value.toUpperCase()).filter((value) => /^[A-Z0-9]{2,30}USDT$/.test(value) && isFormationSymbolAllowed(value)))].slice(0, MAX_SYMBOLS);
     const intervals = [...new Set(intervalsInput)];
     const cappedIntervals = intervals.slice(0, Math.max(1, Math.floor(MAX_STREAMS / Math.max(1, symbols.length))));
     const combinations = symbols.flatMap((symbol) => cappedIntervals.map((interval) => ({ symbol, interval })));

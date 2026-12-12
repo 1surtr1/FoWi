@@ -25,6 +25,7 @@ import {
 import type { Candle, FormationEvent, FormationKind, FormationStatus, Interval, MarketTicker, StructureLevel } from "../types";
 import { getFormationEvents, getFormationStats, subscribeFormationEvents } from "../lib/formations";
 import { formationScanner, type FormationScannerStatus } from "../lib/formationScanner";
+import { isFormationSymbolAllowed } from "../lib/formationPolicy";
 
 const kinds: Array<"All" | FormationKind> = [
   "All",
@@ -486,7 +487,9 @@ function loadFormationFilters(): SavedFormationFilters {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(SCAN_FILTER_KEY) ?? "null") as Partial<SavedFormationFilters> | null;
     return {
-      symbols: Array.isArray(parsed?.symbols) ? parsed!.symbols.filter((item): item is string => typeof item === "string").slice(0, 50) : [],
+      symbols: Array.isArray(parsed?.symbols)
+        ? parsed!.symbols.filter((item): item is string => typeof item === "string" && isFormationSymbolAllowed(item)).slice(0, 50)
+        : [],
       intervals: Array.isArray(parsed?.intervals)
         ? parsed!.intervals.filter((item): item is Interval => allIntervals.includes(item as Interval))
         : ["1m", "5m", "15m"],
@@ -517,7 +520,9 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
 
   const selectedSymbols = savedFilters.symbols;
   const selectedIntervals = savedFilters.intervals;
-  const sortedTickers = useMemo(() => [...tickers].sort((a, b) => b.quoteVolume - a.quoteVolume), [tickers]);
+  const sortedTickers = useMemo(() => tickers
+    .filter((ticker) => isFormationSymbolAllowed(ticker.symbol))
+    .sort((a, b) => b.quoteVolume - a.quoteVolume), [tickers]);
   const visibleSymbols = useMemo(() => sortedTickers
     .filter((ticker) => ticker.symbol.toLowerCase().includes(symbolQuery.trim().toLowerCase()))
     .slice(0, 80), [sortedTickers, symbolQuery]);
@@ -554,7 +559,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
 
   const updateSymbols = (symbols: string[]) => setSavedFilters((current) => ({
     ...current,
-    symbols: [...new Set(symbols)].slice(0, 50),
+    symbols: [...new Set(symbols.filter(isFormationSymbolAllowed))].slice(0, 50),
   }));
   const toggleSymbol = (symbol: string) => updateSymbols(
     selectedSymbols.includes(symbol) ? selectedSymbols.filter((item) => item !== symbol) : [...selectedSymbols, symbol],
@@ -608,7 +613,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
         <div>
           <div className="eyebrow"><Layers3 size={12} /> DETECTION FEED</div>
           <h2>Formation Browser</h2>
-          <p>Сканируются только выбранные монеты и таймфреймы; формация фиксируется после закрытия свечи</p>
+          <p>Сканируются выбранные монеты и ТФ после закрытия свечи. BTC, ETH и SOL исключены из формаций.</p>
         </div>
         {!compact && (
           <div className="formation-summary-stats">

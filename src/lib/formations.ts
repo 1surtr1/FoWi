@@ -9,6 +9,7 @@ import type {
 } from "../types";
 import type { DensityWall } from "./depthRadar";
 import { getLatestActivePivot } from "./structure";
+import { isFormationSymbolAllowed } from "./formationPolicy";
 
 const STORAGE_KEY = "fowi.formation-events.v1";
 const listeners = new Set<() => void>();
@@ -18,7 +19,13 @@ function hydrate() {
   if (typeof window === "undefined" || events.length) return;
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored) events = JSON.parse(stored) as FormationEvent[];
+    if (stored) {
+      const previous = JSON.parse(stored) as FormationEvent[];
+      events = previous.filter((event) => isFormationSymbolAllowed(event.symbol));
+      if (events.length !== previous.length) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(events.slice(0, 300)));
+      }
+    }
   } catch {
     events = [];
   }
@@ -111,7 +118,7 @@ function buildConfirmedEvent(args: {
 
 export function getFormationEvents(): FormationEvent[] {
   hydrate();
-  return events;
+  return events.filter((event) => isFormationSymbolAllowed(event.symbol));
 }
 
 export function subscribeFormationEvents(listener: () => void): () => void {
@@ -122,6 +129,7 @@ export function subscribeFormationEvents(listener: () => void): () => void {
 
 export function addFormationEvent(event: FormationEvent): boolean {
   hydrate();
+  if (!isFormationSymbolAllowed(event.symbol)) return false;
   if (events.some((existing) => existing.id === event.id)) return false;
   events = [event, ...events].slice(0, 300);
   publish();
@@ -139,6 +147,7 @@ export function updateFormationOutcome(
   candle: Candle,
 ) {
   hydrate();
+  if (!isFormationSymbolAllowed(symbol)) return;
   let changed = false;
   events = events.map((event) => {
     if (
@@ -181,6 +190,7 @@ export function detectLevelBreakout(
   symbol: string,
   interval: Interval,
 ): FormationEvent | null {
+  if (!isFormationSymbolAllowed(symbol)) return null;
   if (candles.length < 25) return null;
   const last = candles.at(-1)!;
   const previous = candles.at(-2)!;
@@ -219,6 +229,7 @@ export function detectStructureBreak(
   symbol: string,
   interval: Interval,
 ): FormationEvent | null {
+  if (!isFormationSymbolAllowed(symbol)) return null;
   if (candles.length < 25) return null;
   const last = candles.at(-1)!;
   const previous = candles.at(-2)!;
@@ -264,6 +275,7 @@ export function detectRetest(
   symbol: string,
   interval: Interval,
 ): FormationEvent | null {
+  if (!isFormationSymbolAllowed(symbol)) return null;
   if (candles.length < 25) return null;
   const last = candles.at(-1)!;
   const previous = candles.at(-2)!;
@@ -320,6 +332,7 @@ export function detectTrendlineReaction(
   symbol: string,
   interval: Interval,
 ): FormationEvent | null {
+  if (!isFormationSymbolAllowed(symbol)) return null;
   if (candles.length < 30) return null;
   const last = candles.at(-1)!;
   if (!last.closed) return null;
@@ -369,6 +382,7 @@ export function detectConsolidationBreakout(
   symbol: string,
   interval: Interval,
 ): FormationEvent | null {
+  if (!isFormationSymbolAllowed(symbol)) return null;
   const windowSize = 24;
   if (candles.length < windowSize + 2) return null;
   const last = candles.at(-1)!;
@@ -418,6 +432,7 @@ export function detectDensityReaction(
   symbol: string,
   interval: Interval,
 ): FormationEvent | null {
+  if (!isFormationSymbolAllowed(symbol)) return null;
   if (candles.length < 25 || !walls.length) return null;
   const last = candles.at(-1)!;
   if (!last.closed) return null;

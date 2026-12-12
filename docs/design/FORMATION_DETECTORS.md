@@ -90,20 +90,22 @@ Use active-coin context (creator examples include at least 2% daily movement and
 
 ## Universe and live scan
 
-Formation Browser scans selected Binance USD-M USDT perpetual contracts. It loads 240 history bars, listens to closed kline WebSocket candles and keeps the max 50 symbols × 9 timeframes. Current ticker quote turnover, change and trade count are passed to quality scoring and activity filters. Candle taker delta is derived from Binance kline taker-buy quote volume; it is an aggregate proxy, not tick-by-tick signed flow. The density radar is still a partial top-20 public feed.
+**Hard exclusion policy:** BTCUSDT, ETHUSDT and SOLUSDT are never passed to any FoWi formation detector, regardless of trade count, correlation or current user selection. They are filtered from Formation Browser's selectable universe, excluded before scanner WebSocket subscriptions/history loads, skipped by the main chart's formation-detection path, rejected by the event store, and removed from previously persisted formation history. The ordinary chart remains available for these three instruments; this restriction applies to formations only.
+
+Formation Browser scans selected Binance USD-M USDT perpetual contracts outside that exclusion list. It loads 240 history bars, listens to closed kline WebSocket candles and keeps the max 50 symbols × 9 timeframes. Current ticker quote turnover, change and trade count are passed to quality scoring and activity filters. Candle taker delta is derived from Binance kline taker-buy quote volume; it is an aggregate proxy, not tick-by-tick signed flow. The density radar is still a partial top-20 public feed.
 
 ## Outcome tracking and replay
 
 Trade-plan events are followed candle by candle. If one OHLC candle touches both target and invalidation, the tracker assumes the adverse outcome (invalidation) because intrabar ordering is unknown. Context-only events are not outcome-tracked.
 
-The first-pass historical replay tests seven trade-plan detectors (level breakout, level bounce, level fakeout, retest, structure break, trendline, consolidation) on BTC/ETH/SOL 5m and 15m candles. It excludes Density reaction and Falling knife because historical L2 wall data is unavailable, and excludes context-only events. It uses point-in-time 24h turnover/trade-count/change reconstructed from preceding klines, a structural stop/target, adverse same-candle resolution, and explicit fee/slippage assumptions. Independent strategy-symbol-timeframe lanes may overlap: aggregate R and max drawdown are not a single account-equity curve or Hash Hedge risk simulation.
+The Hash Hedge-filtered replay tests seven trade-plan detectors (level breakout, level bounce, level fakeout, retest, structure break, trendline, consolidation) on STRK/RIVER/WOO 5m and 15m candles. BTC/ETH/SOL are excluded before data retrieval and detector invocation. It excludes Density reaction and Falling knife because historical L2 wall data is unavailable, and excludes context-only events. It uses point-in-time 24h trade-count reconstructed from preceding klines (strictly >1m at each signal), a 30d hourly return-correlation universe filter, structural stop/target, adverse same-candle resolution, and explicit fee/slippage assumptions. A separate STRK-only replay is also recorded. Independent strategy-symbol-timeframe lanes may overlap: aggregate R and max drawdown are not a single account-equity curve or Hash Hedge risk simulation. See docs/research/hashhedge-universe-2026-12-12.md and the two Hash Hedge-filtered backtest reports.
 
 This replay does not model actual order fills, maker/taker fees at the user's tier, funding, spread variations, order queue position, latency, market impact, tick/lot rounding or liquidation constraints. A close-price signal is assumed to fill, which can be optimistic. No current result establishes a profitable edge.
 
 ## Verification
 
 - scripts/structure-smoke.ts preserves pivot, ray, event snapshot and legacy outcome regression checks.
-- scripts/formation-v2-smoke.ts tests all 13 event categories with deterministic fixtures, including context-only behaviour and structural reward/risk rejection.
+- scripts/formation-v2-smoke.ts tests all 13 event categories with deterministic fixtures, context-only/statistics behaviour, structural reward/risk rejection and the hard BTC/ETH/SOL formation exclusion.
 - scripts/formation-backtest.ts runs the point-in-time candle replay.
 - npm run typecheck
 - npm run test:structure

@@ -22,6 +22,10 @@ The public Digash landing page exposes a different 13-label taxonomy: Breakout, 
 
 FoWi currently exposes 13 categories: the ten core YouTube-guide categories plus Falling knife, Limit order bounce and Impulse. Limit order bounce is modeled as a pre-touch wall watch; Density reaction is the later candle-confirmed rejection. Impulse is active-coin/price-momentum context. This is an evidence-led practical mapping, not a claim of 1:1 parity with Digash's private source code. SmartMoney remains unresolved rather than guessed.
 
+## Hard formation exclusions
+
+BTCUSDT, ETHUSDT and SOLUSDT are unconditionally excluded from FoWi formation scanning. The coin selector hides them, the scanner removes them before creating WebSocket subscriptions or loading history, the main chart skips formation detection for these symbols, and the event store refuses their events and purges old persisted formation entries. Their normal price charts remain available. This restriction is separate from the dynamic activity/correlation universe used in a particular research run.
+
 ## Candidate and context categories
 
 Nine types may emit trade-plan candidates:
@@ -68,4 +72,4 @@ Do not collapse all evidence into a probability. Keep score components visible a
 
 Historical tests must include commissions/fees, funding, spread, slippage, latency/market-impact assumptions and conservative limit fills. Use point-in-time signal time, rolling out-of-sample and walk-forward splits. Include expectancy in R, profit factor, drawdown, losing streak, MAE/MFE, sample size and time-in-trade.
 
-The present OHLC tracker and first-pass replay are not a validated execution-grade backtest. The current replay adds independent strategy-symbol-timeframe R streams; aggregate R/drawdown is not an account-equity curve. It cannot establish a profitable edge or guarantee a prop challenge outcome.
+The present OHLC tracker and first-pass replay are not a validated execution-grade backtest. The Hash Hedge research universe, correlation horizon sensitivity and filtered backtests are documented in docs/research/hashhedge-universe-2026-12-12.md, docs/research/backtest-hh-filtered-2026-12-12.md and docs/research/backtest-hh-strk-robust-2026-12-12.md. The replay adds independent strategy-symbol-timeframe R streams; aggregate R/drawdown is not an account-equity curve. It cannot establish a profitable edge or guarantee a prop challenge outcome.

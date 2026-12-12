@@ -98,3 +98,7 @@ The Digash public client bundle also exposes configurable wall filters for size,
 - Volume splash: abnormal quote-volume context; remains separate from price impulse.
 
 All extra numeric gates are FoWi hypotheses informed by examples and client-side metadata. They are not represented as exact Digash thresholds.
+
+## FoWi instrument exclusion rule
+
+For the user's Digash-style formation universe, BTCUSDT, ETHUSDT and SOLUSDT are hard excluded: no chart formation, context alert or saved formation event is produced for these contracts. The FoWi chart can still display their ordinary candles/indicators. The rule is implemented in the app's selection, scan subscription, chart detection and event-store paths.

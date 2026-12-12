@@ -1,6 +1,7 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import type { Candle, FormationEvent, FormationKind, Interval } from "../src/types";
 import type { FormationMarketContext } from "../src/lib/formationDetectors";
+import { isFormationSymbolAllowed } from "../src/lib/formationPolicy";
 import { calculateStructure } from "../src/lib/structure";
 import { DEFAULT_STRUCTURE_SETTINGS } from "../src/lib/structureSettings";
 import {
@@ -30,13 +31,27 @@ type TradeResult = {
   barsHeld: number;
 };
 
-const symbols = (process.env.SYMBOLS ?? "BTCUSDT,ETHUSDT,SOLUSDT").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+const universePath = process.env.UNIVERSE_FILE ?? "docs/research/hashhedge-eligible-universe-2026-12-12.json";
+const universeSnapshot = JSON.parse(await readFile(universePath, "utf8")) as {
+  eligible?: Array<{ symbol?: string }>;
+};
+const allowedUniverse = new Set((universeSnapshot.eligible ?? [])
+  .map((row) => row.symbol?.toUpperCase())
+  .filter((symbol): symbol is string => Boolean(symbol) && isFormationSymbolAllowed(symbol!)));
+const requestedSymbols = (process.env.SYMBOLS ?? [...allowedUniverse].join(",")).split(",")
+  .map((s) => s.trim().toUpperCase()).filter(Boolean);
+const rejectedSymbols = requestedSymbols.filter((symbol) => !allowedUniverse.has(symbol) || !isFormationSymbolAllowed(symbol));
+const symbols = [...new Set(requestedSymbols.filter((symbol) => allowedUniverse.has(symbol) && isFormationSymbolAllowed(symbol)))];
+if (rejectedSymbols.length) process.stdout.write("REJECTED_SYMBOLS " + rejectedSymbols.join(",") + " (not in the saved Hash Hedge activity/correlation universe or hard-excluded)\n");
+if (!symbols.length) throw new Error("No eligible symbols remain after applying the saved Hash Hedge correlation/activity universe and BTC/ETH/SOL exclusions.");
 const configs: Array<{ interval: Interval; days: number; horizon: number }> = [
   { interval: "5m", days: Number(process.env.DAYS_5M ?? 7), horizon: Number(process.env.HORIZON_5M ?? 72) },
   { interval: "15m", days: Number(process.env.DAYS_15M ?? 30), horizon: Number(process.env.HORIZON_15M ?? 48) },
 ];
 const feeBps = Number(process.env.FEE_BPS ?? 5);
 const slippageBps = Number(process.env.SLIPPAGE_BPS ?? 2);
+const minTrades24h = Number(process.env.MIN_TRADES_24H ?? 1_000_000);
+let skippedForActivity = 0;
 const maxBars = Number(process.env.MAX_BARS ?? 240);
 const minWarmup = Math.max(80, Math.min(240, maxBars));
 const outputPath = process.env.OUTPUT ?? "docs/research/backtest-baseline-2026-12-12.md";
@@ -285,6 +300,10 @@ async function main() {
         const window = candles.slice(first, index + 1);
         const structure = calculateStructure(window.slice(0, -1), DEFAULT_STRUCTURE_SETTINGS);
         const context = pointInTimeMarketContext(candles, index, config.interval);
+        if (!context?.activity || (context.activity.trades24h ?? 0) <= minTrades24h) {
+          skippedForActivity += 1;
+          continue;
+        }
 
         for (const detector of detectors) {
           if (index <= (nextAllowed.get(detector.kind) ?? -1)) continue;
@@ -313,6 +332,12 @@ async function main() {
     const selected = allTrades.filter((trade) => trade.interval === config.interval);
     return { interval: config.interval, ...summarize(selected) };
   });
+  const groupedByLane = symbols.flatMap((symbol) => configs.flatMap((config) => detectors.flatMap((detector) => {
+    const selected = allTrades.filter((trade) =>
+      trade.symbol === symbol && trade.interval === config.interval && trade.kind === detector.kind,
+    );
+    return selected.length ? [{ symbol, interval: config.interval, kind: detector.kind, ...summarize(selected) }] : [];
+  })));
   const overall = summarize(allTrades);
 
   const lines = [
@@ -321,7 +346,11 @@ async function main() {
     "## Method",
     "",
     "- Source: Binance USDⓈ-M public historical klines; closed candles only.",
-    "- Contracts: " + symbols.join(", ") + ".",
+    "- Contracts: " + symbols.join(", ") + " (intersection with Hash Hedge's official Crypto instrument list; BTC/ETH/SOL excluded).",
+    "- Universe snapshot: " + universePath + "; symbols not in its saved eligible list are rejected before data retrieval.",
+    "- Universe pre-filter: current 24h trade count >1m and 30d Pearson correlation with BTC below |0.40| using 1h log returns.",
+    "- Activity gate: rolling preceding-24h trade count strictly > " + minTrades24h.toLocaleString("en-US") + " at each historical signal time; bars without a complete 24h history are skipped.",
+    "- Historical bars skipped because the activity gate failed: " + skippedForActivity.toLocaleString("en-US") + ".",
     "- Windows: " + configs.map((item) => item.interval + " " + item.days + "d (max holding " + item.horizon + " bars)").join("; ") + ".",
     "- Structure snapshot uses only candles before the signal candle; pivots must have right-side confirmation.",
     "- Entry: signal candle close; exit on structural target/stop or time stop.",
@@ -356,6 +385,12 @@ async function main() {
     "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ...groupedByTimeframe.map((row) => "| " + row.interval + " | " + row.trades + " | " + formatNumber(row.winRate, 1) + "% | " + formatNumber(row.grossExpectancyR, 3) + " | " + formatNumber(row.expectancyR, 3) + " | " + formatNumber(row.averageSlippageR, 3) + " | " + formatNumber(row.averageCommissionR, 3) + " | " + formatNumber(row.averageCostR, 3) + " | " + formatNumber(row.profitFactor, 2) + " | " + formatNumber(row.sumNetR, 2) + " | " + formatNumber(row.worstLaneDrawdownR, 2) + " |"),
     "",
+    "## Coin × timeframe × formation",
+    "",
+    "| Contract | TF | Formation | Trades | Win rate | Gross exp. (R) | Net exp. (R) | Net PF | Lane DD (R) |",
+    "|---|---|---|---:|---:|---:|---:|---:|---:|",
+    ...groupedByLane.sort((a, b) => b.trades - a.trades).map((row) => "| " + row.symbol + " | " + row.interval + " | " + row.kind + " | " + row.trades + " | " + formatNumber(row.winRate, 1) + "% | " + formatNumber(row.grossExpectancyR, 3) + " | " + formatNumber(row.expectancyR, 3) + " | " + formatNumber(row.profitFactor, 2) + " | " + formatNumber(row.worstLaneDrawdownR, 2) + " |"),
+    "",
     "* Σ Net R is the sum of individual trade R units across the reported sample, not the return of a deployable combined portfolio.",
     "",
     "## Quality grade breakdown",
@@ -383,6 +418,12 @@ async function main() {
     outputPath,
     coverage,
     overall,
+    byLane: groupedByLane.map((row) => ({
+      symbol: row.symbol, interval: row.interval, kind: row.kind, trades: row.trades,
+      winRate: row.winRate, grossExpectancyR: row.grossExpectancyR,
+      expectancyR: row.expectancyR, profitFactor: row.profitFactor,
+      worstLaneDrawdownR: row.worstLaneDrawdownR,
+    })),
     byFormation: grouped.map((row) => ({
       kind: row.kind, trades: row.trades, winRate: row.winRate,
       grossExpectancyR: row.grossExpectancyR, expectancyR: row.expectancyR,

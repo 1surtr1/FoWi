@@ -7,6 +7,7 @@ import type {
   StructureSnapshot,
 } from "../types";
 import type { DensityWall } from "./depthRadar";
+import { isFormationSymbolAllowed } from "./formationPolicy";
 
 export interface FormationMarketContext {
   activity?: { quoteVolume: number; trades24h?: number; changePercent?: number };
@@ -218,6 +219,7 @@ function buildTradeEvent(args: {
   targetReason?: string;
 }): FormationEvent | null {
   const last = args.candles.at(-1);
+  if (!isFormationSymbolAllowed(args.symbol)) return null;
   if (!last || !last.closed || !finite(args.levelPrice) || !finite(args.stopPrice)) return null;
   if (args.context?.activity && args.context.activity.quoteVolume < 5_000_000) return null;
   const entryPrice = last.close;
@@ -299,6 +301,7 @@ function buildContextEvent(args: {
   reasons?: string[];
 }): FormationEvent | null {
   const last = args.candles.at(-1);
+  if (!isFormationSymbolAllowed(args.symbol)) return null;
   if (!last || !last.closed) return null;
   const quality = args.score === undefined
     ? qualityFor(args.candles, args.structure, args.direction, 1, args.context)

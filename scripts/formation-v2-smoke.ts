@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import type { Candle, StructureLevel, StructureSnapshot } from "../src/types";
-import { getFormationStats } from "../src/lib/formations";
+import { addFormationEvent, clearFormationEvents, getFormationEvents, getFormationStats } from "../src/lib/formations";
+import { FORMATION_EXCLUDED_SYMBOLS, isFormationSymbolAllowed } from "../src/lib/formationPolicy";
 import type { DensityWall } from "../src/lib/depthRadar";
 import {
   detectConsolidationBreakout,
@@ -337,6 +338,28 @@ const baseStructure = snapshot();
   assert.equal(volumeStats.winRate, null, "context alerts must never contribute to win rate");
 }
 
+// 14) Digash universe rule: BTC, ETH and SOL are never scanned or saved as formations.
+{
+  assert.deepEqual(FORMATION_EXCLUDED_SYMBOLS, ["BTCUSDT", "ETHUSDT", "SOLUSDT"]);
+  for (const blocked of ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BTC", "ETH", "SOL/USDT"]) {
+    assert.equal(isFormationSymbolAllowed(blocked), false, blocked + " must be excluded from formation detection");
+  }
+  assert.equal(isFormationSymbolAllowed("STRKUSDT"), true);
+  const data = candles();
+  data[data.length - 1] = strongBar(data.at(-1)!.time, {
+    open: 100, high: 101.2, low: 99.9, close: 100.8,
+    quoteVolume: 50_000, trades: 400, takerBuyQuoteVolume: 32_000,
+  });
+  assert.equal(detectVolumeSplash(data, baseStructure, "BTCUSDT", "5m"), null);
+  assert.equal(detectVolumeSplash(data, baseStructure, "ETHUSDT", "5m"), null);
+  assert.equal(detectVolumeSplash(data, baseStructure, "SOLUSDT", "5m"), null);
+  clearFormationEvents();
+  const blockedEvent = { ...detectVolumeSplash(data, baseStructure, "VOLUMEUSDT", "5m")!, id: "BTCUSDT-blocked", symbol: "BTCUSDT" };
+  assert.equal(addFormationEvent(blockedEvent), false, "the event store must refuse a forbidden formation symbol");
+  assert.equal(getFormationEvents().some((event) => event.symbol === "BTCUSDT"), false);
+  clearFormationEvents();
+}
+
 console.log("FORMATION_V2_SMOKE_OK", JSON.stringify({
   breakout: "ok",
   bounce: "ok",
@@ -351,4 +374,5 @@ console.log("FORMATION_V2_SMOKE_OK", JSON.stringify({
   limitOrderBounceContext: "ok",
   impulseContext: "ok",
   volumeSplashContext: "ok",
+  excludedMajors: "ok",
 }));

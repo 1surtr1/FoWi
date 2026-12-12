@@ -107,6 +107,8 @@ export interface FormationEvent {
   detectedAt: number;
   triggerTime: number;
   levelPrice: number;
+  /** Separate horizontal levels associated with a pre-breakout setup. */
+  levelPrices?: number[];
   entryPrice: number;
   invalidationPrice?: number;
   targetPrice?: number;

@@ -410,58 +410,227 @@ export function detectMarketStructure(
   });
 }
 
+export function getLevelStructureInterval(interval: Interval): Interval {
+  // The archive gives the chart timeframe but does not prove a separate HTF source.
+  // Use the stated timeframe for the first pass, avoiding an extra HTF close delay.
+  return interval;
+}
+
 export function detectLevelBreakout(
   candles: Candle[],
   structure: StructureSnapshot,
   symbol: string,
   interval: Interval,
-  context: FormationMarketContext = {},
+  _context: FormationMarketContext = {},
+  levelCandles: Candle[] = candles,
 ): FormationEvent | null {
-  const last = lastClosed(candles);
-  if (!last || candles.length < 30 || structure.atr <= 0) return null;
-  const previous = candles.at(-2)!;
-  const atr = structure.atr;
-  const buffer = Math.max(atr * 0.1, last.close * 0.00025);
-  const volRatio = quoteVolumeRatio(candles);
-  const tradeRatio = tradeCountRatio(candles);
-  const delta = takerDelta(last);
-  const candidates = [
-    ...levelsForSide(structure, "resistance").map((level) => ({ level, direction: "long" as const })),
-    ...levelsForSide(structure, "support").map((level) => ({ level, direction: "short" as const })),
-  ].sort((a, b) => b.level.touches - a.level.touches || b.level.strength - a.level.strength);
+  // The Telegram channel publishes a pre-breakout setup: the two levels are
+  // still ahead of price. Do not wait for a close beyond either level.
+  // Use only completed candles to confirm swing points; the current chart
+  // candle is used only for live distance / approach direction.
+  if (!isFormationSymbolAllowed(symbol)) return null;
+  if (candles.length < 40 || !(structure.atr > 0)) return null;
 
-  for (const candidate of candidates) {
-    const { level, direction } = candidate;
-    if (level.touches < 2) continue;
-    const sign = directionSign(direction);
-    const broken = direction === "long"
-      ? previous.close <= level.price + buffer && last.close >= level.price + buffer && last.close > last.open
-      : previous.close >= level.price - buffer && last.close <= level.price - buffer && last.close < last.open;
-    if (!broken) continue;
-    if (Math.abs(last.close - level.price) > atr * 0.9) continue;
-    const alignedLocation = direction === "long" ? closeLocation(last) >= 0.68 : closeLocation(last) <= 0.32;
-    const flowAligned = delta !== null && delta * sign >= 0.08;
-    if (bodyRatio(last) < 0.48 || !alignedLocation) continue;
-    if (volRatio < 1.2 && tradeRatio < 1.2 && !flowAligned) continue;
+  const last = candles.at(-1)!;
+  // A setup belongs to the live, forming chart candle. A close-only update
+  // must not create a delayed alert that Digash would already have sent intrabar.
+  if (last.closed) return null;
+  const price = last.close;
+  if (!finite(price)) return null;
 
-    const pad = stopBuffer(level.price, atr);
-    const stopPrice = direction === "long" ? level.price - Math.max(pad, atr * 0.22) : level.price + Math.max(pad, atr * 0.22);
-    const event = buildTradeEvent({
-      kind: "Level breakout",
-      candles,
-      structure,
-      symbol,
-      interval,
-      direction,
-      levelPrice: level.price,
-      stopPrice,
-      context,
-      touches: level.touches,
-      description: `Подтверждённый пробой горизонтального уровня: ${level.touches} касания, закрытие за уровнем, тело ${Math.round(bodyRatio(last) * 100)}%, участие рынка ${volRatio.toFixed(1)}×.`,
-    });
-    if (event) return event;
+  const closed = levelCandles.filter((candle) => candle.closed && candle.time < last.time);
+  if (closed.length < 32) return null;
+
+  // Digash screenshots show nearby wick-anchored levels. Our previous generic
+  // structure engine required 3 right-hand candles, which delayed a 1m alert.
+  // This detector confirms pivots after only ONE completed candle to the right.
+  const history = closed.slice(-60);
+  const pivotLeft = 2;
+  const pivotRight = 1;
+  const firstIndex = pivotLeft;
+  const lastIndex = history.length - pivotRight;
+  type Pivot = {
+    index: number;
+    time: number;
+    price: number;
+    side: "support" | "resistance";
+  };
+  const pivots: Pivot[] = [];
+
+  for (let index = firstIndex; index < lastIndex; index += 1) {
+    const current = history[index];
+    const left = history.slice(index - pivotLeft, index);
+    const right = history.slice(index + 1, index + 1 + pivotRight);
+    const barSeconds = intervalSeconds(interval);
+    const leftIsContiguous = left.every((item, offset) =>
+      current.time - item.time === barSeconds * (pivotLeft - offset),
+    );
+    const rightIsContiguous = right.every((item, offset) =>
+      item.time - current.time === barSeconds * (offset + 1),
+    );
+    if (!leftIsContiguous || !rightIsContiguous) continue;
+    const isHigh = left.every((item) => item.high < current.high)
+      && right.every((item) => item.high <= current.high);
+    const isLow = left.every((item) => item.low > current.low)
+      && right.every((item) => item.low >= current.low);
+
+    if (isHigh) {
+      const wasTaken = history.slice(index + 1).some((item) => item.high > current.high);
+      if (!wasTaken && current.high > price) {
+        pivots.push({ index, time: current.time, price: current.high, side: "resistance" });
+      }
+    }
+    if (isLow) {
+      const wasTaken = history.slice(index + 1).some((item) => item.low < current.low);
+      if (!wasTaken && current.low < price) {
+        pivots.push({ index, time: current.time, price: current.low, side: "support" });
+      }
+    }
   }
-  return null;
+
+  if (pivots.length < 2) return null;
+
+  // The post archive contains two-level setups with very different spreads
+  // per timeframe. Caps below are calibrated to the observed 95th percentile
+  // of the published two-level distance (not claimed as Digash's private rule).
+  const maxWidthByInterval: Record<Interval, number> = {
+    "1m": 0.009, "3m": 0.0095, "5m": 0.011,
+    "15m": 0.045, "30m": 0.06, "1h": 0.075,
+    "2h": 0.12, "4h": 0.18, "1d": 0.25,
+  };
+  const maxPairWidthPct = maxWidthByInterval[interval];
+  const minPairGapBars = 5;
+  const minSwingDepthAtr = 0.8;
+  const maxApproachDistance = Math.max(structure.atr * 3.2, price * 0.001);
+  type PairCandidate = {
+    side: "support" | "resistance";
+    levels: number[];
+    nearest: number;
+    nearestDistance: number;
+    widthPct: number;
+    swingDepthAtr: number;
+    gapBars: number;
+    latestPivotTime: number;
+  };
+  const pairs: PairCandidate[] = [];
+
+  for (let i = 0; i < pivots.length; i += 1) {
+    for (let j = i + 1; j < pivots.length; j += 1) {
+      const first = pivots[i];
+      const second = pivots[j];
+      if (first.side !== second.side) continue;
+      const gapBars = Math.abs(first.index - second.index);
+      if (gapBars < minPairGapBars) continue;
+
+      const onApproachSide = first.side === "resistance"
+        ? first.price > price && second.price > price
+        : first.price < price && second.price < price;
+      if (!onApproachSide) continue;
+
+      const meanPrice = (first.price + second.price) / 2;
+      if (!(meanPrice > 0)) continue;
+      const widthPct = Math.abs(first.price - second.price) / meanPrice;
+      if (widthPct > maxPairWidthPct) continue;
+
+      const from = Math.min(first.index, second.index);
+      const to = Math.max(first.index, second.index);
+      const between = history.slice(from + 1, to);
+      if (between.length < 2) continue;
+      const edge = first.side === "resistance"
+        ? Math.min(first.price, second.price)
+        : Math.max(first.price, second.price);
+      const oppositeSwing = first.side === "resistance"
+        ? Math.min(...between.map((item) => item.low))
+        : Math.max(...between.map((item) => item.high));
+      const swingDepthAtr = first.side === "resistance"
+        ? (edge - oppositeSwing) / structure.atr
+        : (oppositeSwing - edge) / structure.atr;
+      if (!finite(swingDepthAtr) || swingDepthAtr < minSwingDepthAtr) continue;
+
+      // Keep Digash's publication order: older pivot first, newer pivot second.
+      // The reference/confirmation boundary is tracked separately as `nearest`.
+      const levels = [first.price, second.price];
+      const nearest = Math.abs(first.price - price) <= Math.abs(second.price - price)
+        ? first.price
+        : second.price;
+      const nearestDistance = Math.abs(nearest - price);
+      if (nearestDistance > maxApproachDistance) continue;
+
+      // It must still be a pre-touch alert. If the live candle has already
+      // wicked through the near boundary, this is no longer an approach setup.
+      const stillAhead = first.side === "resistance"
+        ? last.high < nearest
+        : last.low > nearest;
+      if (!stillAhead) continue;
+
+      pairs.push({
+        side: first.side,
+        levels,
+        nearest,
+        nearestDistance,
+        widthPct,
+        swingDepthAtr,
+        gapBars,
+        latestPivotTime: Math.max(first.time, second.time),
+      });
+    }
+  }
+
+  if (!pairs.length) return null;
+
+  // Directional movement helps choose which side is being approached. A
+  // small threshold avoids waiting for a large impulse before publishing.
+  const momentumStart = candles[Math.max(0, candles.length - 6)]?.close ?? price;
+  const momentum = price - momentumStart;
+  const momentumThreshold = Math.max(structure.atr * 0.03, price * 0.00002);
+  const preferredSide = momentum > momentumThreshold
+    ? "resistance"
+    : momentum < -momentumThreshold
+      ? "support"
+      : null;
+
+  const matchingPairs = pairs
+    .filter((pair) => !preferredSide || pair.side === preferredSide)
+    .sort((a, b) =>
+      a.nearestDistance - b.nearestDistance ||
+      a.widthPct - b.widthPct ||
+      b.swingDepthAtr - a.swingDepthAtr ||
+      b.gapBars - a.gapBars ||
+      b.latestPivotTime - a.latestPivotTime
+    );
+  const selected = matchingPairs[0];
+  if (!selected) return null;
+
+  const direction = selected.side === "resistance" ? "long" : "short";
+  const distanceAtr = selected.nearestDistance / structure.atr;
+  const safeSymbol = symbol.toUpperCase();
+  const levelKey = selected.levels.map((value) => value.toPrecision(12)).join("-");
+  const id = safeSymbol + ":" + interval + ":level-breakout-setup:" +
+    selected.side + ":" + levelKey + ":" + String(last.time);
+
+  return {
+    id,
+    kind: "Level breakout",
+    symbol: safeSymbol,
+    interval,
+    exchange: "Binance USD-M",
+    direction,
+    detectedAt: Date.now(),
+    triggerTime: last.time,
+    levelPrice: selected.nearest,
+    levelPrices: selected.levels,
+    entryPrice: price,
+    status: "forming",
+    isContextOnly: true,
+    detectorVersion: "level-breakout-pair/0.5.0",
+    description: "Раннее предупреждение до касания уровня: цена подходит к паре swing-" +
+      (selected.side === "resistance" ? "сопротивления" : "поддержки") + ": " +
+      selected.levels.map((value) => value.toPrecision(8)).join(" / ") +
+      ". Ближайшая граница в " + distanceAtr.toFixed(2) + " ATR; pivot подтверждён одной закрытой свечой справа. " +
+      "Это кандидат на пробой, а не подтверждённый вход.",
+    structureSnapshot: structure,
+    sourceCandles: candles.slice(-240).map((candle) => ({ ...candle })),
+  };
 }
 
 export function detectLevelBounce(

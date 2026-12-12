@@ -30,6 +30,7 @@ import {
   detectLimitOrderBounce,
   detectLevelBounce,
   detectLevelBreakout,
+  getLevelStructureInterval,
   detectLevelFakeout,
   detectMarketStructure,
   detectRetest,
@@ -212,6 +213,11 @@ export function MarketChart({
   const [levelsVisible, setLevelsVisible] = useState(false);
   const [trendlinesVisible, setTrendlinesVisible] = useState(false);
   const structureRef = useRef<StructureSnapshot | null>(null);
+  const breakoutStructureRef = useRef<StructureSnapshot | null>(null);
+  const breakoutLevelCandlesRef = useRef<Candle[]>([]);
+  const pendingBreakoutLevelCandlesRef = useRef<Map<number, Candle>>(new Map());
+  const breakoutStructureClosedTimeRef = useRef(0);
+  const breakoutStructureSettingsKeyRef = useRef("");
   const structureSettingsRef = useRef(getStructureSettings());
   const levelsVisibleRef = useRef(levelsVisible);
   const trendlinesVisibleRef = useRef(trendlinesVisible);
@@ -595,6 +601,49 @@ export function MarketChart({
     syncPrice(candle.close);
     setLastUpdate(Date.now());
 
+    const levelCandles = breakoutLevelCandlesRef.current;
+    if (isFormationSymbolAllowed(symbol) && current.length >= 30 && levelCandles.length >= 30) {
+      const closedHistory = levelCandles.filter((item) => item.closed).slice(-600);
+      if (closedHistory.length >= 30) {
+        const setupSettings = structureSettingsRef.current;
+        const settingsKey = JSON.stringify(setupSettings);
+        const latestClosedTime = closedHistory.at(-1)?.time ?? 0;
+        if (
+          !breakoutStructureRef.current ||
+          latestClosedTime !== breakoutStructureClosedTimeRef.current ||
+          settingsKey !== breakoutStructureSettingsKeyRef.current
+        ) {
+          breakoutStructureRef.current = calculateStructure(closedHistory, {
+            ...setupSettings,
+            lookbackBars: Math.max(setupSettings.lookbackBars, Math.min(600, closedHistory.length)),
+          });
+          breakoutStructureClosedTimeRef.current = latestClosedTime;
+          breakoutStructureSettingsKeyRef.current = settingsKey;
+        }
+        const setupStructure = breakoutStructureRef.current;
+        if (!setupStructure) return;
+        const marketActivity = marketActivityRef.current;
+        const setupContext = {
+          activity: marketActivity.quoteVolume !== null
+            ? {
+              quoteVolume: marketActivity.quoteVolume,
+              trades24h: marketActivity.trades24h ?? undefined,
+              changePercent: marketActivity.changePercent ?? undefined,
+            }
+            : undefined,
+        };
+        const levelSetup = detectLevelBreakout(
+          current,
+          setupStructure,
+          symbol,
+          interval,
+          setupContext,
+          levelCandles,
+        );
+        if (levelSetup) addFormationEvent(levelSetup);
+      }
+    }
+
     if (candle.closed) {
       if (isFormationSymbolAllowed(symbol)) {
       const previousStructure = calculateStructure(current.slice(0, -1), structureSettingsRef.current);
@@ -610,7 +659,6 @@ export function MarketChart({
           : undefined,
       };
       const detectedEvents = [
-        detectLevelBreakout(current, previousStructure, symbol, interval, context),
         detectLevelBounce(current, previousStructure, symbol, interval, context),
         detectLevelFakeout(current, previousStructure, symbol, interval, context),
         detectRetest(current, previousStructure, symbol, interval, context),
@@ -833,8 +881,10 @@ export function MarketChart({
   useEffect(() => {
     let disposed = false;
     let cleanupSocket: (() => void) | null = null;
+    let cleanupLevelSocket: (() => void) | null = null;
     let cleanupTicker: (() => void) | null = null;
     const controller = new AbortController();
+    const levelInterval = getLevelStructureInterval(interval);
     setLoading(true);
     setError(null);
     hasLoadedRef.current = false;
@@ -843,8 +893,31 @@ export function MarketChart({
     lastTimeRef.current = 0;
     setStructure(null);
     structureRef.current = null;
+    breakoutStructureRef.current = null;
+    breakoutLevelCandlesRef.current = [];
+    pendingBreakoutLevelCandlesRef.current.clear();
+    breakoutStructureClosedTimeRef.current = 0;
+    breakoutStructureSettingsKeyRef.current = "";
     setCurrentPrice(null);
 
+    // Update the breakout reference series first. For same-timeframe detection,
+    // applyLiveCandle must see the latest completed candle in this cache.
+    cleanupLevelSocket = marketStream.subscribeKline(symbol, levelInterval, (levelCandle) => {
+      if (!hasLoadedRef.current) {
+        pendingBreakoutLevelCandlesRef.current.set(levelCandle.time, levelCandle);
+        if (pendingBreakoutLevelCandlesRef.current.size > 30) {
+          const oldest = pendingBreakoutLevelCandlesRef.current.keys().next().value;
+          if (oldest !== undefined) pendingBreakoutLevelCandlesRef.current.delete(oldest);
+        }
+        return;
+      }
+      const currentLevelCandles = breakoutLevelCandlesRef.current;
+      const previousLevelCandle = currentLevelCandles.at(-1);
+      if (previousLevelCandle && levelCandle.time < previousLevelCandle.time) return;
+      if (previousLevelCandle?.time === levelCandle.time) currentLevelCandles[currentLevelCandles.length - 1] = levelCandle;
+      else currentLevelCandles.push(levelCandle);
+      if (currentLevelCandles.length > 620) currentLevelCandles.splice(0, currentLevelCandles.length - 600);
+    });
     cleanupSocket = marketStream.subscribeKline(symbol, interval, applyLiveCandle);
     cleanupTicker = marketStream.subscribeTickers((tickers) => {
       const ticker = tickers.find((item) => item.symbol === symbol);
@@ -853,8 +926,12 @@ export function MarketChart({
       setVolume24h(ticker.quoteVolume);
     });
 
-    fetchKlines(symbol, interval, chartHistory, controller.signal)
-      .then((loadedCandles) => {
+    const chartHistoryPromise = fetchKlines(symbol, interval, chartHistory, controller.signal);
+    const levelHistoryPromise = levelInterval === interval
+      ? chartHistoryPromise
+      : fetchKlines(symbol, levelInterval, 600, controller.signal).catch(() => [] as Candle[]);
+    Promise.all([chartHistoryPromise, levelHistoryPromise])
+      .then(([loadedCandles, loadedLevelCandles]) => {
         if (disposed || !loadedCandles.length) return;
         const candleMap = new Map(loadedCandles.map((candle) => [candle.time, candle]));
         for (const [time, liveCandle] of pendingLiveCandlesRef.current) {
@@ -864,6 +941,13 @@ export function MarketChart({
         pendingLiveCandlesRef.current.clear();
         const candles = [...candleMap.values()].sort((a, b) => a.time - b.time);
         candleDataRef.current = candles;
+        const levelCandleMap = new Map(loadedLevelCandles.map((candle) => [candle.time, candle]));
+        for (const [time, liveCandle] of pendingBreakoutLevelCandlesRef.current) {
+          const existing = levelCandleMap.get(time);
+          if (!existing || liveCandle.time >= existing.time) levelCandleMap.set(time, liveCandle);
+        }
+        pendingBreakoutLevelCandlesRef.current.clear();
+        breakoutLevelCandlesRef.current = [...levelCandleMap.values()].sort((a, b) => a.time - b.time).slice(-600);
         lastTimeRef.current = candles.at(-1)!.time;
         const series = candleSeriesRef.current;
         const volume = volumeSeriesRef.current;
@@ -919,6 +1003,7 @@ export function MarketChart({
       disposed = true;
       controller.abort();
       cleanupSocket?.();
+      cleanupLevelSocket?.();
       cleanupTicker?.();
     };
   }, [symbol, interval, applyLiveCandle, drawStructure, drawLiquidationBubbles, drawVolumeProfile, syncPrice, chartHistory, refreshKey, appearance.showVolume, digashMode, showRsi, showVolumeProfile, showLiquidations]);

@@ -108,8 +108,11 @@ function EventDetails({ event }: { event: FormationEvent }) {
   if (event.isContextOnly) {
     return (
       <div className="formation-levels formation-context-levels">
-        <div><span>REFERENCE</span><strong>{formatPrice(event.levelPrice)}</strong></div>
-        <div><span>TYPE</span><strong>CONTEXT ONLY</strong></div>
+        <div><span>{event.kind === "Level breakout" ? "NEAREST LEVEL" : "REFERENCE"}</span><strong>{formatPrice(event.levelPrice)}</strong></div>
+        {event.kind === "Level breakout" && event.levelPrices && event.levelPrices.length > 1 && (
+          <div><span>LEVELS</span><strong>{event.levelPrices.map(formatPrice).join(" · ")}</strong></div>
+        )}
+        <div><span>TYPE</span><strong>{event.kind === "Level breakout" ? "PRE-BREAKOUT WATCH" : "CONTEXT ONLY"}</strong></div>
         {event.qualityScore !== undefined && <div><span>ACTIVITY / QUALITY</span><strong>{event.qualityScore}/100 · {event.qualityGrade}</strong></div>}
       </div>
     );
@@ -330,6 +333,17 @@ function FormationDetailChart({ event }: { event: FormationEvent }) {
       axisLabelVisible: true,
       title: event.kind.toUpperCase(),
     });
+    for (const [index, price] of (event.levelPrices ?? []).entries()) {
+      if (Math.abs(price - event.levelPrice) <= Math.max(Math.abs(price), 1) * 1e-10) continue;
+      candleSeries.createPriceLine({
+        price,
+        color: event.direction === "long" ? "rgba(56,185,140,.86)" : "rgba(224,107,125,.86)",
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: "LEVEL " + (index + 1),
+      });
+    }
     candleSeries.createPriceLine({
       price: event.entryPrice,
       color: "rgba(151,129,241,.62)",
@@ -435,8 +449,11 @@ function FormationDetailModal({ event, onClose }: { event: FormationEvent; onClo
         <FormationDetailChart event={event} />
         {event.isContextOnly ? (
           <div className="formation-detail-plan formation-context-plan">
-            <div><span>CONTEXT / REFERENCE</span><strong>{formatPrice(event.levelPrice)}</strong></div>
-            <div><span>QUALITY</span><strong>{event.qualityScore ?? "—"}/100 · {event.qualityGrade ?? "—"}</strong></div>
+            <div><span>{event.kind === "Level breakout" ? "NEAREST WATCH LEVEL" : "CONTEXT / REFERENCE"}</span><strong>{formatPrice(event.levelPrice)}</strong></div>
+            {event.kind === "Level breakout" && !!event.levelPrices?.length && (
+              <div><span>ALL WATCH LEVELS</span><strong>{event.levelPrices.map(formatPrice).join(" · ")}</strong></div>
+            )}
+            <div><span>{event.kind === "Level breakout" ? "ALERT TYPE" : "QUALITY"}</span><strong>{event.kind === "Level breakout" ? "PRE-BREAKOUT WATCH" : String(event.qualityScore ?? "—") + "/100 · " + (event.qualityGrade ?? "—")}</strong></div>
             <div><span>TRADE PLAN</span><strong>NOT GENERATED</strong></div>
           </div>
         ) : (
@@ -596,16 +613,18 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
     const intervalMatch = selectedIntervals.includes(event.interval);
     const queryMatch = !query || (event.symbol + " " + event.kind).toLowerCase().includes(query.toLowerCase());
     const statusMatch = activeStatus === "All"
-      || (activeStatus === "resolved" ? event.status === "target_reached" || event.status === "invalidated"
+      || (activeStatus === "resolved"
+        ? event.status === "target_reached" || event.status === "invalidated" || event.status === "expired" || (event.isContextOnly && event.status === "confirmed")
         : event.status === activeStatus);
     return kindMatch && symbolMatch && intervalMatch && queryMatch && statusMatch;
   }), [events, activeKind, selectedSymbols, selectedIntervals, query, activeStatus]);
 
   const stats = useMemo(() => getFormationStats(filtered), [filtered]);
-  const confirmed = filtered.filter((event) => event.status === "confirmed").length;
-  const resolved = filtered.filter((event) => event.status === "target_reached" || event.status === "invalidated").length;
-  const winCount = filtered.filter((event) => event.status === "target_reached").length;
-  const winRate = resolved ? (winCount / resolved) * 100 : null;
+  const confirmed = filtered.filter((event) => (event.status === "confirmed" && !event.isContextOnly) || (event.status === "forming" && event.kind === "Level breakout")).length;
+  const resolved = filtered.filter((event) => event.status === "target_reached" || event.status === "invalidated" || event.status === "expired" || (event.isContextOnly && event.status === "confirmed")).length;
+  const resolvedTrades = filtered.filter((event) => !event.isContextOnly && (event.status === "target_reached" || event.status === "invalidated")).length;
+  const winCount = filtered.filter((event) => !event.isContextOnly && event.status === "target_reached").length;
+  const winRate = resolvedTrades ? (winCount / resolvedTrades) * 100 : null;
 
   return (
     <section className={"formation-browser" + (compact ? " formation-browser-compact" : "")}>
@@ -613,14 +632,14 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
         <div>
           <div className="eyebrow"><Layers3 size={12} /> DETECTION FEED</div>
           <h2>Formation Browser</h2>
-          <p>Сканируются выбранные монеты и ТФ после закрытия свечи. BTC, ETH и SOL исключены из формаций.</p>
+          <p>Сканируются выбранные монеты и ТФ в реальном времени. Пробой уровня публикуется при подходе цены к swing-уровню; остальные формации подтверждаются по закрытию. BTC, ETH и SOL исключены из формаций.</p>
         </div>
         {!compact && (
           <div className="formation-summary-stats">
             <div><span>EVENTS</span><strong>{filtered.length}</strong></div>
             <div><span>ACTIVE</span><strong>{confirmed}</strong></div>
             <div><span>RESOLVED</span><strong>{resolved}</strong></div>
-            <div><span>TARGET HIT</span><strong>{winRate === null ? "—" : winRate.toFixed(0) + "%"}</strong></div>
+            <div title="Only completed trade candidates count; context-only alerts are excluded."><span>TARGET HIT</span><strong>{winRate === null ? "—" : winRate.toFixed(0) + "%"}</strong></div>
           </div>
         )}
       </div>
@@ -682,7 +701,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
           <div className="formation-timeframe-pills">
             {allIntervals.map((value) => <button key={value} className={selectedIntervals.includes(value) ? "active" : ""} onClick={() => toggleInterval(value)}>{value}</button>)}
           </div>
-          <span className="formation-scan-cap" title="История загружается для контекста; старые события не пересканируются. Новые формации появляются на следующих закрытых свечах.">{selectedSymbols.length} монет × {selectedIntervals.length} ТФ · до 450 потоков · только новые закрытия</span>
+          <span className="formation-scan-cap" title="История загружается для контекста. Пробой уровня отслеживается на каждом live-обновлении; остальные формации — по закрытию свечи.">{selectedSymbols.length} монет × {selectedIntervals.length} ТФ · до 450 потоков · live + закрытия свечей</span>
         </div>
       </div>
 
@@ -721,7 +740,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
         <div className="formation-empty">
           <div className="formation-empty-icon"><Activity size={19} /></div>
           <strong>{selectedSymbols.length ? "Ожидаем новые формации" : "Выбери монеты для сканирования"}</strong>
-          <span>{selectedSymbols.length ? "FoWi наблюдает за выбранными контрактами и публикует событие только после закрытия подтверждающей свечи." : "Открой выборку монет и выбери топ-20, избранное или свой список."}</span>
+          <span>{selectedSymbols.length ? "FoWi ищет приближение к горизонтальным уровням в реальном времени; остальные сигналы подтверждает после закрытия свечи." : "Открой выборку монет и выбери топ-20, избранное или свой список."}</span>
         </div>
       )}
 

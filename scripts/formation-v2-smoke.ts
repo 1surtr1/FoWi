@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Candle, StructureLevel, StructureSnapshot } from "../src/types";
-import { addFormationEvent, clearFormationEvents, getFormationEvents, getFormationStats } from "../src/lib/formations";
+import { addFormationEvent, clearFormationEvents, getFormationEvents, getFormationStats, updateFormationOutcome } from "../src/lib/formations";
 import { FORMATION_EXCLUDED_SYMBOLS, isFormationSymbolAllowed } from "../src/lib/formationPolicy";
 import type { DensityWall } from "../src/lib/depthRadar";
 import {
@@ -66,18 +66,112 @@ function strongBar(time: number, values: Partial<Candle> = {}): Candle {
 const base = candles();
 const baseStructure = snapshot();
 
-// 1) Horizontal breakout: multiple prior touches + body close through + participation.
+// 1) Digash-style Level breakout: publish before the current candle closes,
+// using separate active swing pivots (single-touch pivots are valid references).
 {
-  const data = candles();
-  data[data.length - 2] = { ...data.at(-2)!, close: 100.8, open: 100.4, high: 101, low: 100.2 };
-  data[data.length - 1] = strongBar(data.at(-1)!.time, {
-    open: 103.8, high: 104.85, low: 103.75, close: 104.65,
-  });
-  const result = detectLevelBreakout(data, baseStructure, "BREAKUSDT", "1m");
-  assert.ok(result, "multi-touch horizontal breakout should be detected");
+  const data = candles(120);
+  // Two independent wick highs, each confirmed by one closed bar to its right.
+  for (const [index, high] of [[70, 104.4], [95, 104]] as const) {
+    data[index] = { ...data[index], open: 100, close: 100.1, high, low: 99.7 };
+  }
+  // A clear approach toward the resistance zone; the current candle is still live.
+  for (let index = data.length - 5; index < data.length - 1; index += 1) {
+    const close = 100.2 + (index - (data.length - 5)) * 0.35;
+    data[index] = { ...data[index], open: close - 0.15, close, high: close + 0.15, low: close - 0.3 };
+  }
+  data[data.length - 1] = {
+    ...data.at(-1)!, open: 101.85, high: 102.15, low: 101.75, close: 102.0, closed: false,
+  };
+  const structure = {
+    ...baseStructure,
+    atr: 1,
+    lastPrice: 101.5,
+    pivots: [], // breakout uses its own one-right-bar pivots, not the slower chart structure pivots
+  };
+  const closeOnly = [...data];
+  closeOnly[closeOnly.length - 1] = { ...closeOnly.at(-1)!, closed: true };
+  assert.equal(detectLevelBreakout(closeOnly, structure, "BREAKUSDT", "1m"), null,
+    "the alert must not wait for or be emitted only after the chart candle closes");
+
+  const notConfirmed = [...data];
+  notConfirmed[96] = { ...notConfirmed[96], closed: false };
+  assert.equal(detectLevelBreakout(notConfirmed, structure, "BREAKUSDT", "1m"), null,
+    "a swing pivot must not be used until its single right-hand candle has closed");
+
+  const result = detectLevelBreakout(data, structure, "BREAKUSDT", "1m");
+  assert.ok(result, "an approaching price should publish before the current candle closes");
   assert.equal(result.kind, "Level breakout");
-  assert.ok((result.qualityScore ?? 0) > 60);
-  assert.ok((result.riskReward ?? 0) >= 1.35);
+  assert.equal(result.status, "forming");
+  assert.equal(result.isContextOnly, true);
+  assert.equal(result.direction, "long");
+  assert.deepEqual(result.levelPrices, [104.4, 104]);
+  assert.equal(result.levelPrice, 104);
+  assert.match(result.detectorVersion ?? "", /level-breakout-pair/);
+  assert.equal(result.entryPrice, 102, "entryPrice is only the live reference price for charting");
+  assert.equal(result.targetPrice, undefined, "a pre-breakout alert must not invent a trade target");
+  assert.equal(result.invalidationPrice, undefined, "a pre-breakout alert must not invent a stop");
+  assert.equal(result.qualityScore, undefined, "pre-breakout watch alerts must not be scored as trade entries");
+  const stats = getFormationStats([result]).find((item) => item.kind === "Level breakout");
+  assert.equal(stats?.total, 0, "pre-breakout alerts must not enter the trade sample");
+  assert.equal(stats?.contextAlerts, 1, "pre-breakout alerts must be tracked separately from trades");
+  clearFormationEvents();
+  assert.equal(addFormationEvent(result), true);
+  assert.equal(addFormationEvent({ ...result, id: result.id + ":duplicate-level", levelPrice: 106 }), false,
+    "one active watch per symbol/timeframe/direction must suppress duplicate pivot alerts");
+  const nearBoundaryOnly: Candle = {
+    ...data.at(-1)!,
+    time: data.at(-1)!.time + 60,
+    open: 104.0, high: 104.3, low: 103.9, close: 104.2, closed: true,
+  };
+  updateFormationOutcome("BREAKUSDT", "1m", nearBoundaryOnly);
+  assert.equal(getFormationEvents().find((event) => event.id === result.id)?.status, "forming",
+    "crossing only the near edge must not confirm a breakout of the full two-level zone");
+
+  const beyondLevel: Candle = {
+    ...data.at(-1)!,
+    time: data.at(-1)!.time + 120,
+    open: 104.3, high: 104.8, low: 104.2, close: 104.6, closed: true,
+  };
+  updateFormationOutcome("BREAKUSDT", "1m", beyondLevel);
+  const completedWatch = getFormationEvents().find((event) => event.id === result.id);
+  assert.equal(completedWatch?.status, "confirmed", "a closed candle beyond the nearest level must confirm the watch");
+  const completedStats = getFormationStats(getFormationEvents()).find((item) => item.kind === "Level breakout");
+  assert.equal(completedStats?.total, 0, "confirmed watch alerts remain context, not trade entries");
+  assert.equal(completedStats?.contextAlerts, 1);
+  assert.equal(addFormationEvent({ ...result, id: result.id + ":new-after-break" }), true,
+    "a new watch may be emitted after the previous setup has resolved");
+  clearFormationEvents();
+
+  const falling = candles(120);
+  for (const [index, low] of [[70, 96], [95, 96.4]] as const) {
+    falling[index] = { ...falling[index], open: 100, close: 99.9, high: 100.3, low };
+  }
+  for (let index = falling.length - 5; index < falling.length - 1; index += 1) {
+    const close = 99.8 - (index - (falling.length - 5)) * 0.35;
+    falling[index] = { ...falling[index], open: close + 0.15, close, high: close + 0.3, low: close - 0.15 };
+  }
+  falling[falling.length - 1] = {
+    ...falling.at(-1)!, open: 98.35, high: 98.45, low: 98.05, close: 98.15, closed: false,
+  };
+  const shortSetup = detectLevelBreakout(falling, { ...structure, lastPrice: 99 }, "FALLUSDT", "1m");
+  assert.ok(shortSetup, "falling price approaching two active support lows should publish a watch");
+  assert.equal(shortSetup.direction, "short");
+  assert.deepEqual(shortSetup.levelPrices, [96, 96.4]);
+
+  const alreadyTouched = [...data];
+  alreadyTouched[alreadyTouched.length - 1] = { ...alreadyTouched.at(-1)!, high: 104.2 };
+  assert.equal(detectLevelBreakout(alreadyTouched, structure, "TOUCHEDUSDT", "1m"), null,
+    "a wick that has already touched the near boundary is not a pre-touch alert");
+  clearFormationEvents();
+
+  const farPrice = [...data];
+  farPrice[farPrice.length - 1] = { ...farPrice.at(-1)!, close: 99.0 };
+  const farStructure = {
+    ...structure,
+    pivots: structure.pivots?.filter((item) => item.side === "resistance"),
+  };
+  assert.equal(detectLevelBreakout(farPrice, farStructure, "FARUSDT", "1m"), null,
+    "no setup should be emitted when every level is farther than the ATR approach window");
 }
 
 // 2) Bounce: wick tests a level and closes away with a directional candle.
@@ -353,6 +447,13 @@ const baseStructure = snapshot();
   assert.equal(detectVolumeSplash(data, baseStructure, "BTCUSDT", "5m"), null);
   assert.equal(detectVolumeSplash(data, baseStructure, "ETHUSDT", "5m"), null);
   assert.equal(detectVolumeSplash(data, baseStructure, "SOLUSDT", "5m"), null);
+  const blockedSetupStructure = {
+    ...baseStructure,
+    pivots: [{ time: data.at(-10)!.time, price: 101, side: "resistance" as const, active: true }],
+  };
+  assert.equal(detectLevelBreakout(data, blockedSetupStructure, "BTCUSDT", "1m"), null);
+  assert.equal(detectLevelBreakout(data, blockedSetupStructure, "ETHUSDT", "1m"), null);
+  assert.equal(detectLevelBreakout(data, blockedSetupStructure, "SOLUSDT", "1m"), null);
   clearFormationEvents();
   const blockedEvent = { ...detectVolumeSplash(data, baseStructure, "VOLUMEUSDT", "5m")!, id: "BTCUSDT-blocked", symbol: "BTCUSDT" };
   assert.equal(addFormationEvent(blockedEvent), false, "the event store must refuse a forbidden formation symbol");
@@ -361,7 +462,7 @@ const baseStructure = snapshot();
 }
 
 console.log("FORMATION_V2_SMOKE_OK", JSON.stringify({
-  breakout: "ok",
+  breakoutSetup: "ok",
   bounce: "ok",
   fakeout: "ok",
   retest: "ok",

@@ -7,7 +7,6 @@ import { DEFAULT_STRUCTURE_SETTINGS } from "../src/lib/structureSettings";
 import {
   detectConsolidationBreakout,
   detectLevelBounce,
-  detectLevelBreakout,
   detectLevelFakeout,
   detectRetest,
   detectStructureBreak,
@@ -61,8 +60,8 @@ const INTERVAL_MS: Record<Interval, number> = {
   "4h": 14_400_000, "1d": 86_400_000,
 };
 
+// Level breakout is a real-time pre-breakout context alert, not a trade entry.
 const detectors: Array<{ kind: FormationKind; detect: Detector }> = [
-  { kind: "Level breakout", detect: detectLevelBreakout },
   { kind: "Level bounce", detect: detectLevelBounce },
   { kind: "Level fakeout", detect: detectLevelFakeout },
   { kind: "Retest", detect: detectRetest },

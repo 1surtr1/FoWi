@@ -1,4 +1,4 @@
-import type { Candle, Interval, MarketTicker } from "../types";
+import type { Candle, Interval, MarketTicker, StructureSnapshot } from "../types";
 import { fetchKlines } from "./api";
 import { marketStream } from "./realtime";
 import { calculateStructure } from "./structure";
@@ -12,6 +12,7 @@ import {
   detectLimitOrderBounce,
   detectLevelBounce,
   detectLevelBreakout,
+  getLevelStructureInterval,
   detectLevelFakeout,
   detectMarketStructure,
   detectRetest,
@@ -37,7 +38,14 @@ interface PairScan {
   symbol: string;
   interval: Interval;
   candles: Candle[];
+  levelInterval: Interval;
+  levelCandles: Candle[];
+  levelLoaded: boolean;
+  pendingLevel: Map<number, Candle>;
   lastProcessedClosedTime: number;
+  levelStructureClosedTime: number;
+  levelStructureSettingsKey: string;
+  cachedLevelStructure: StructureSnapshot | null;
   pending: Map<number, Candle>;
   controller: AbortController;
   loaded: boolean;
@@ -46,7 +54,7 @@ interface PairScan {
 
 const MAX_SYMBOLS = 50;
 const MAX_STREAMS = 450;
-const HISTORY_BARS = 240;
+const HISTORY_BARS = 600;
 const LOAD_CONCURRENCY = 5;
 
 /**
@@ -136,7 +144,14 @@ class FormationScanner {
         symbol,
         interval,
         candles: [],
+        levelInterval: getLevelStructureInterval(interval),
+        levelCandles: [],
+        levelLoaded: false,
+        pendingLevel: new Map(),
         lastProcessedClosedTime: 0,
+        levelStructureClosedTime: 0,
+        levelStructureSettingsKey: "",
+        cachedLevelStructure: null,
         pending: new Map(),
         controller: new AbortController(),
         loaded: false,
@@ -145,11 +160,28 @@ class FormationScanner {
       this.pairs.set(pair.key, pair);
       return pair;
     });
-    this.klineUnsubscribe = marketStream.subscribeKlineBatch(pairs.map((pair) => ({
+    const levelGroups = new Map<string, PairScan[]>();
+    for (const pair of pairs) {
+      const key = pair.symbol + ":" + pair.levelInterval;
+      const group = levelGroups.get(key) ?? [];
+      group.push(pair);
+      levelGroups.set(key, group);
+    }
+    const lowerRequests = pairs.map((pair) => ({
       symbol: pair.symbol,
       interval: pair.interval,
       listener: (candle: Candle) => this.receiveCandle(pair, candle, runId),
-    })));
+    }));
+    const higherRequests = [...levelGroups.values()].map((group) => ({
+      symbol: group[0].symbol,
+      interval: group[0].levelInterval,
+      listener: (candle: Candle) => {
+        for (const pair of group) this.receiveLevelCandle(pair, candle, runId);
+      },
+    }));
+    // Register the level series first. When breakout and chart intervals match,
+    // its candle must be updated before the detector runs on the chart callback.
+    this.klineUnsubscribe = marketStream.subscribeKlineBatch([...higherRequests, ...lowerRequests]);
 
     const queue = [...pairs];
     const worker = async () => {
@@ -200,11 +232,24 @@ class FormationScanner {
 
   private async loadPair(pair: PairScan, runId: number) {
     try {
-      const history = await fetchKlines(pair.symbol, pair.interval, HISTORY_BARS, pair.controller.signal);
+      const historyPromise = fetchKlines(pair.symbol, pair.interval, HISTORY_BARS, pair.controller.signal);
+      const levelHistoryPromise = pair.levelInterval === pair.interval
+        ? historyPromise
+        : fetchKlines(pair.symbol, pair.levelInterval, HISTORY_BARS, pair.controller.signal)
+          .catch(() => [] as Candle[]);
+      const [history, levelHistory] = await Promise.all([historyPromise, levelHistoryPromise]);
       if (this.stopped || runId !== this.runId) return;
       pair.candles = history.slice(-HISTORY_BARS);
+      // Keep the breakout reference series separate from the chart series.
+      // The first-pass detector currently uses the chart timeframe to avoid an
+      // artificial higher-timeframe candle-close delay.
+      pair.levelCandles = levelHistory.slice(-HISTORY_BARS);
+      pair.levelLoaded = true;
       pair.lastProcessedClosedTime = pair.candles.filter((item) => item.closed).at(-1)?.time ?? 0;
       pair.loaded = true;
+      const pendingLevel = [...pair.pendingLevel.values()].sort((a, b) => a.time - b.time);
+      pair.pendingLevel.clear();
+      for (const candle of pendingLevel) this.acceptLevelCandle(pair, candle);
       const pending = [...pair.pending.values()].sort((a, b) => a.time - b.time);
       pair.pending.clear();
       for (const candle of pending) this.acceptCandle(pair, candle);
@@ -217,6 +262,29 @@ class FormationScanner {
     }
   }
 
+  private receiveLevelCandle(pair: PairScan, candle: Candle, runId: number) {
+    if (this.stopped || pair.failed || runId !== this.runId) return;
+    if (!pair.levelLoaded) {
+      pair.pendingLevel.set(candle.time, candle);
+      if (pair.pendingLevel.size > 20) {
+        const oldest = pair.pendingLevel.keys().next().value;
+        if (oldest !== undefined) pair.pendingLevel.delete(oldest);
+      }
+      return;
+    }
+    this.acceptLevelCandle(pair, candle);
+  }
+
+  private acceptLevelCandle(pair: PairScan, candle: Candle) {
+    const previous = pair.levelCandles.at(-1);
+    if (previous && candle.time < previous.time) return;
+    if (previous?.time === candle.time) pair.levelCandles[pair.levelCandles.length - 1] = candle;
+    else pair.levelCandles.push(candle);
+    if (pair.levelCandles.length > HISTORY_BARS + 20) {
+      pair.levelCandles.splice(0, pair.levelCandles.length - HISTORY_BARS);
+    }
+  }
+
   private acceptCandle(pair: PairScan, candle: Candle) {
     const previous = pair.candles.at(-1);
     if (previous && candle.time < previous.time) return;
@@ -224,13 +292,45 @@ class FormationScanner {
     else pair.candles.push(candle);
     if (pair.candles.length > HISTORY_BARS + 20) pair.candles.splice(0, pair.candles.length - HISTORY_BARS);
 
-    if (!candle.closed || candle.time <= pair.lastProcessedClosedTime || pair.candles.length < 30) return;
-    pair.lastProcessedClosedTime = candle.time;
-    const previousStructure = calculateStructure(pair.candles.slice(0, -1), getStructureSettings());
-    updateFormationOutcome(pair.symbol, pair.interval, candle);
+    if (pair.candles.length < 30) return;
+    const settings = getStructureSettings();
+    const closedLevelHistory = pair.levelCandles.filter((item) => item.closed);
+    const latestClosedTime = closedLevelHistory.at(-1)?.time ?? 0;
+    const settingsKey = JSON.stringify(settings);
+    if (
+      !pair.cachedLevelStructure ||
+      latestClosedTime !== pair.levelStructureClosedTime ||
+      settingsKey !== pair.levelStructureSettingsKey
+    ) {
+      pair.cachedLevelStructure = calculateStructure(closedLevelHistory.slice(-HISTORY_BARS), {
+        ...settings,
+        lookbackBars: Math.max(settings.lookbackBars, Math.min(HISTORY_BARS, closedLevelHistory.length)),
+      });
+      pair.levelStructureClosedTime = latestClosedTime;
+      pair.levelStructureSettingsKey = settingsKey;
+    }
+    const setupStructure = pair.cachedLevelStructure;
     const context = { activity: this.marketActivity.get(pair.symbol) };
+    const setup = detectLevelBreakout(
+      pair.candles,
+      setupStructure,
+      pair.symbol,
+      pair.interval,
+      context,
+      pair.levelCandles,
+    );
+    if (setup) addFormationEvent(setup);
+
+    // The remaining detectors keep their existing closed-candle confirmation
+    // rules. Only Level breakout is a live, pre-breakout watch alert.
+    if (!candle.closed || candle.time <= pair.lastProcessedClosedTime) return;
+    pair.lastProcessedClosedTime = candle.time;
+    const previousStructure = calculateStructure(
+      pair.candles.slice(0, -1).filter((item) => item.closed).slice(-HISTORY_BARS),
+      settings,
+    );
+    updateFormationOutcome(pair.symbol, pair.interval, candle);
     const events = [
-      detectLevelBreakout(pair.candles, previousStructure, pair.symbol, pair.interval, context),
       detectLevelBounce(pair.candles, previousStructure, pair.symbol, pair.interval, context),
       detectLevelFakeout(pair.candles, previousStructure, pair.symbol, pair.interval, context),
       detectRetest(pair.candles, previousStructure, pair.symbol, pair.interval, context),

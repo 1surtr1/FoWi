@@ -21,7 +21,10 @@ function hydrate() {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored) {
       const previous = JSON.parse(stored) as FormationEvent[];
-      events = previous.filter((event) => isFormationSymbolAllowed(event.symbol));
+      events = previous.filter((event) =>
+        isFormationSymbolAllowed(event.symbol) &&
+        (event.kind !== "Level breakout" || event.detectorVersion === "level-breakout-pair/0.5.0")
+      );
       if (events.length !== previous.length) {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(events.slice(0, 300)));
       }
@@ -131,6 +134,18 @@ export function addFormationEvent(event: FormationEvent): boolean {
   hydrate();
   if (!isFormationSymbolAllowed(event.symbol)) return false;
   if (events.some((existing) => existing.id === event.id)) return false;
+  if (
+    event.kind === "Level breakout" &&
+    event.isContextOnly &&
+    event.status === "forming" &&
+    events.some((existing) =>
+      existing.kind === "Level breakout" &&
+      existing.isContextOnly &&
+      existing.status === "forming" &&
+      existing.symbol === event.symbol &&
+      existing.interval === event.interval
+    )
+  ) return false;
   events = [event, ...events].slice(0, 300);
   publish();
   return true;
@@ -150,14 +165,61 @@ export function updateFormationOutcome(
   if (!isFormationSymbolAllowed(symbol)) return;
   let changed = false;
   events = events.map((event) => {
+    if (event.symbol !== symbol || event.interval !== interval) return event;
+
     if (
-      event.symbol !== symbol ||
-      event.interval !== interval ||
+      event.kind === "Level breakout" &&
+      event.isContextOnly &&
+      event.status === "forming"
+    ) {
+      if (candle.time < event.triggerTime || (candle.time === event.triggerTime && !candle.closed)) return event;
+      const atr = Math.max(event.structureSnapshot.atr, event.entryPrice * 0.0005);
+      const buffer = Math.max(atr * 0.08, event.levelPrice * 0.00015);
+      const validWatchLevels = (event.levelPrices ?? [event.levelPrice])
+        .filter((value) => Number.isFinite(value));
+      const watchLevels = validWatchLevels.length ? validWatchLevels : [event.levelPrice];
+      const farBoundary = event.direction === "long"
+        ? Math.max(...watchLevels)
+        : Math.min(...watchLevels);
+      const levelBroken = event.direction === "long"
+        ? candle.close > farBoundary + buffer
+        : candle.close < farBoundary - buffer;
+      const approachFailed = event.direction === "long"
+        ? candle.close < event.entryPrice - atr * 1.5
+        : candle.close > event.entryPrice + atr * 1.5;
+      const intervalMs: Record<Interval, number> = {
+        "1m": 60_000, "3m": 180_000, "5m": 300_000, "15m": 900_000,
+        "30m": 1_800_000, "1h": 3_600_000, "2h": 7_200_000,
+        "4h": 14_400_000, "1d": 86_400_000,
+      };
+      const maxWatchBars: Record<Interval, number> = {
+        "1m": 120, "3m": 60, "5m": 48, "15m": 24, "30m": 16,
+        "1h": 12, "2h": 8, "4h": 6, "1d": 4,
+      };
+      const timedOut = candle.time - event.triggerTime >= intervalMs[event.interval] * maxWatchBars[event.interval];
+      const nextStatus = levelBroken ? "confirmed" : approachFailed || timedOut ? "expired" : null;
+      if (!nextStatus) return event;
+      changed = true;
+      return {
+        ...event,
+        status: nextStatus,
+        resolvedAt: candle.time,
+        description: event.description + (
+          levelBroken
+            ? " Уровень подтверждён закрытием свечи за границей."
+            : approachFailed
+              ? " Сетап снят: цена ушла от уровня в обратную сторону."
+              : " Срок наблюдения истёк без пробоя."
+        ),
+      };
+    }
+
+    if (
+      candle.time <= event.triggerTime ||
       event.status !== "confirmed" ||
       event.isContextOnly ||
       event.targetPrice === undefined ||
-      event.invalidationPrice === undefined ||
-      candle.time <= event.triggerTime
+      event.invalidationPrice === undefined
     ) return event;
 
     const targetTouched = event.direction === "long"
@@ -184,44 +246,7 @@ export function updateFormationOutcome(
   if (changed) publish();
 }
 
-export function detectLevelBreakout(
-  candles: Candle[],
-  structure: StructureSnapshot,
-  symbol: string,
-  interval: Interval,
-): FormationEvent | null {
-  if (!isFormationSymbolAllowed(symbol)) return null;
-  if (candles.length < 25) return null;
-  const last = candles.at(-1)!;
-  const previous = candles.at(-2)!;
-  if (!last.closed) return null;
-
-  const atr = Math.max(structure.atr, last.close * 0.0005);
-  const buffer = atr * 0.12;
-  const resistance = structure.resistance.find((level) =>
-    previous.close <= level.price + buffer &&
-    last.close > level.price + buffer,
-  );
-  const support = structure.support.find((level) =>
-    previous.close >= level.price - buffer &&
-    last.close < level.price - buffer,
-  );
-  const level = resistance ?? support;
-  if (!level) return null;
-
-  const direction = resistance ? "long" : "short";
-  return buildConfirmedEvent({
-    candles,
-    structure,
-    symbol,
-    interval,
-    kind: "Level breakout",
-    direction,
-    levelPrice: level.price,
-    detectorVersion: "level-breakout/0.1.0",
-    description: `Closed candle crossed an active ${level.side} pivot cluster (${level.touches} unbroken touches). Price-only 2R/1R outcome is tracked; no order is executed.`,
-  });
-}
+export { detectLevelBreakout } from "./formationDetectors";
 
 export function detectStructureBreak(
   candles: Candle[],

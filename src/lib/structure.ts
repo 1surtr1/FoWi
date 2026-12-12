@@ -291,7 +291,7 @@ export function calculateStructure(
     resistance: resistances,
     rays,
     trendlines: createTrendLines(rawPivots, recent),
-    pivots: pivots.slice(-80).map(({ index: _index, ...pivot }) => pivot),
+    pivots: pivots.slice(-240).map(({ index: _index, ...pivot }) => pivot),
     updatedAt: Date.now(),
     lastPrice,
   };

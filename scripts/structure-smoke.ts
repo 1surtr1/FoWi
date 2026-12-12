@@ -6,7 +6,6 @@ import {
   clearFormationEvents,
   detectConsolidationBreakout,
   detectDensityReaction,
-  detectLevelBreakout,
   detectRetest,
   detectStructureBreak,
   detectTrendlineReaction,
@@ -16,6 +15,7 @@ import {
 } from "../src/lib/formations";
 import type { DensityWall } from "../src/lib/depthRadar";
 import { DEFAULT_STRUCTURE_SETTINGS } from "../src/lib/structureSettings";
+import { detectLevelBreakout } from "../src/lib/formationDetectors";
 
 const now = Math.floor(Date.now() / 1000);
 const cycle = [100, 102, 104, 102, 100, 98, 96, 98];
@@ -41,46 +41,50 @@ assert.ok(structure.resistance.length > 0, "Repeated swing highs should create r
 assert.ok(structure.support.every((level) => level.price < structure.lastPrice), "Support must be below current price");
 assert.ok(structure.resistance.every((level) => level.price > structure.lastPrice), "Resistance must be above current price");
 
-const resistance = structure.resistance[0];
+const resistance = structure.resistance.at(-1)!;
 const breakoutHistory = history.slice();
+const livePrice = resistance.price - structure.atr * 1.5;
+for (let index = breakoutHistory.length - 6; index < breakoutHistory.length - 1; index += 1) {
+  const close = 99 + (index - (breakoutHistory.length - 6)) * 0.35;
+  breakoutHistory[index] = {
+    ...breakoutHistory[index], open: close - 0.1, high: close + 0.12,
+    low: close - 0.2, close, closed: true,
+  };
+}
 breakoutHistory[breakoutHistory.length - 1] = {
   ...breakoutHistory.at(-1)!,
-  open: resistance.price - 0.2,
-  high: resistance.price + 0.1,
-  low: resistance.price - 0.4,
-  close: resistance.price - 0.1,
+  open: livePrice - 0.1,
+  high: livePrice + 0.12,
+  low: livePrice - 0.2,
+  close: livePrice,
+  closed: false,
 };
-const breakoutTime = now;
-breakoutHistory.push({
-  time: breakoutTime,
-  open: resistance.price - 0.1,
-  high: resistance.price + 1.8,
-  low: resistance.price - 0.2,
-  close: resistance.price + 1.5,
-  volume: 240,
-  quoteVolume: 24000,
-  trades: 130,
-  closed: true,
-});
+const breakoutStructure = {
+  ...structure,
+  pivots: [
+    { time: history[60].time, price: resistance.price + structure.atr * 0.1, side: "resistance" as const, active: true },
+    { time: history[160].time, price: resistance.price, side: "resistance" as const, active: true },
+  ],
+};
+const setup = detectLevelBreakout(breakoutHistory, breakoutStructure, "TESTUSDT", "1m");
+assert.ok(setup, "A live price approaching an active horizontal pivot should trigger a pre-breakout setup");
+assert.equal(setup?.kind, "Level breakout");
+assert.equal(setup?.status, "forming");
+assert.equal(setup?.isContextOnly, true);
+assert.equal(setup?.targetPrice, undefined, "A setup alert must not fabricate a target");
+assert.ok((setup?.levelPrices?.length ?? 0) >= 1, "The setup should preserve one or more distinct horizontal levels");
+assert.ok(setup && setup.structureSnapshot.resistance.length > 0, "Event must preserve its source structure snapshot");
+assert.equal(setup?.sourceCandles.length, 240, "Formation detail should preserve a full 240-candle source snapshot");
+assert.ok(setup?.structureSnapshot.pivots?.length, "Formation snapshot should preserve confirmed pivots");
+assert.ok(setup?.structureSnapshot.rays?.length, "Formation snapshot should preserve active wick rays");
+assert.equal(setup?.sourceCandles.at(-1)?.time, setup?.triggerTime, "Source candles should include the live setup candle");
+addFormationEvent(setup!);
+assert.equal(getFormationEvents().length, 1, "Setup event should be recorded once");
 
-clearFormationEvents();
-const event = detectLevelBreakout(breakoutHistory, structure, "TESTUSDT", "1m");
-assert.ok(event, "A confirmed close through resistance should trigger a breakout event");
-assert.equal(event?.riskReward, 2, "Breakout scenarios should use a 2R target");
-assert.ok(event && event.structureSnapshot.resistance.length > 0, "Event must preserve its source structure snapshot");
-assert.equal(event?.sourceCandles.length, 240, "Formation detail should preserve a full 240-candle source snapshot");
-assert.ok(event?.structureSnapshot.pivots?.length, "Formation snapshot should preserve confirmed pivots");
-assert.ok(event?.structureSnapshot.rays?.length, "Formation snapshot should preserve active wick rays");
-assert.equal(event?.sourceCandles.at(-1)?.time, event?.triggerTime, "Source candles should include the breakout candle");
-assert.ok(event?.structureSnapshot.rays?.every((ray) => (ray.rayEndTime ?? 0) < event!.triggerTime), "Captured rays must end before the candle that invalidated the broken level");
-assert.ok(event?.structureSnapshot.support.every((level) => level.rayStartTime && level.rayStartPrice === level.price), "Support rays should start at their exact pivot wick low");
-assert.ok(event?.structureSnapshot.resistance.every((level) => level.rayStartTime && level.rayStartPrice === level.price), "Resistance rays should start at their exact pivot wick high");
-addFormationEvent(event!);
-assert.equal(getFormationEvents().length, 1, "Event should be recorded once");
 const swingHigh = getLatestActivePivot(structure, "resistance");
 assert.ok(swingHigh, "A confirmed active swing high should be available for structure-break detection");
 const structureBreakCandle: Candle = {
-  time: breakoutTime + 120,
+  time: now + 120,
   open: swingHigh!.price - 0.1,
   high: swingHigh!.price + 0.9,
   low: swingHigh!.price - 0.3,
@@ -122,24 +126,27 @@ assert.ok(afterNewHigh.rays?.every((ray) => ray.rayStartTime !== swingHigh!.time
 
 
 const targetOutcome: Candle = {
-  time: breakoutTime + 60,
-  open: event!.targetPrice! - 0.5,
-  high: event!.targetPrice! + 0.5,
-  low: event!.targetPrice! - 0.7,
-  close: event!.targetPrice!,
+  time: structureBreakCandle.time + 60,
+  open: structureBreak!.targetPrice! - 0.5,
+  high: structureBreak!.targetPrice! + 0.5,
+  low: structureBreak!.targetPrice! - 0.7,
+  close: structureBreak!.targetPrice!,
   volume: 200,
   quoteVolume: 20000,
   trades: 90,
   closed: true,
 };
-updateFormationOutcome("TESTUSDT", "1m", targetOutcome);
-const recorded = getFormationEvents().find((row) => row.kind === "Level breakout")!;
-assert.equal(recorded.status, "target_reached", "A later candle touching target should resolve as a win");
+updateFormationOutcome("STRUCTURETEST", "1m", targetOutcome);
+const recorded = getFormationEvents().find((row) => row.kind === "Structure break")!;
+assert.equal(recorded.status, "target_reached", "A later candle touching the trade target should resolve as a win");
 assert.equal(recorded.outcomeR, 2, "Winning outcome should record +2R");
-const stats = getFormationStats(getFormationEvents()).find((row) => row.kind === "Level breakout");
+const stats = getFormationStats(getFormationEvents()).find((row) => row.kind === "Structure break");
 assert.equal(stats?.total, 1);
 assert.equal(stats?.winRate, 1);
 assert.equal(stats?.averageR, 2);
+const levelBreakoutStats = getFormationStats(getFormationEvents()).find((row) => row.kind === "Level breakout");
+assert.equal(levelBreakoutStats?.total, 0, "A pre-breakout setup must not be counted as a trade sample");
+assert.equal(levelBreakoutStats?.contextAlerts, 1, "A pre-breakout setup must be reported separately");
 
 // Retest: breakout is already established on the previous close; current bar
 // taps the old resistance and closes back above it.
@@ -202,7 +209,7 @@ console.log("STRUCTURE_SMOKE_OK", JSON.stringify({
   supportLevels: structure.support.length,
   resistanceLevels: structure.resistance.length,
   trendlines: structure.trendlines.length,
-  event: event?.kind,
+  setup: setup?.kind,
   outcome: recorded.status,
   outcomeR: recorded.outcomeR,
   winRate: stats?.winRate,

@@ -18,6 +18,7 @@ import { fetchKlines } from "../lib/api";
 import { marketStream } from "../lib/realtime";
 import type { PriceAlert } from "../lib/priceAlerts";
 import { calculateStructure } from "../lib/structure";
+import { calculateDigashTrendLines, calculateDigashVisualLevels } from "../lib/digashVisualStructure";
 import { publishStructure } from "../lib/structureStore";
 import { getStructureSettings, subscribeStructureSettings } from "../lib/structureSettings";
 import { addFormationEvent, updateFormationOutcome } from "../lib/formations";
@@ -189,8 +190,7 @@ export function MarketChart({
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null);
-  const upperLineRef = useRef<ISeriesApi<"Line"> | null>(null);
-  const lowerLineRef = useRef<ISeriesApi<"Line"> | null>(null);
+  const trendlineSeriesRef = useRef<Array<{ series: ISeriesApi<"Line">; line: StructureSnapshot["trendlines"][number] }>>([]);
   const candleDataRef = useRef<Candle[]>([]);
   const pendingLiveCandlesRef = useRef<Map<number, Candle>>(new Map());
   const raySeriesRef = useRef<Array<{ series: ISeriesApi<"Line">; price: number }>>([]);
@@ -204,6 +204,8 @@ export function MarketChart({
   const [hoverPrice, setHoverPrice] = useState<number | null>(null);
   const [hoverPriceY, setHoverPriceY] = useState<number | null>(null);
   const [liquidations, setLiquidations] = useState<LiquidationEvent[]>([]);
+  const liquidationsRef = useRef<LiquidationEvent[]>(liquidations);
+  liquidationsRef.current = liquidations;
   const [structure, setStructure] = useState<StructureSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -395,7 +397,7 @@ export function MarketChart({
     const cutoff = Date.now() - 10 * 60 * 1000;
     const visibleRange = chart.timeScale().getVisibleLogicalRange();
     const data = candleDataRef.current;
-    const visibleEvents = liquidations
+    const visibleEvents = liquidationsRef.current
       .filter((event) => event.symbol === symbol && event.eventTime >= cutoff && event.notional > 0)
       .sort((a, b) => a.tradeTime - b.tradeTime);
     if (!visibleEvents.length || !data.length) return;
@@ -461,12 +463,31 @@ export function MarketChart({
       context.fillText(label, x, y - radius - 3);
       context.restore();
     }
-  }, [liquidations, showLiquidations, symbol]);
+  }, [showLiquidations, symbol]);
 
   const drawStructure = useCallback((snapshot: StructureSnapshot) => {
     structureRef.current = snapshot;
-    setStructure(snapshot);
     publishStructure(symbol, interval, snapshot);
+
+    const settings = structureSettingsRef.current;
+    // The chart gets its own visual overlays. The published detector snapshot
+    // above remains untouched, so formation detection keeps the original ATR
+    // levels and two-pivot trendline context.
+    const visualRays = settings.visualLevelMode === "digash"
+      ? calculateDigashVisualLevels(candleDataRef.current.slice(-settings.digashLevelHistoryBars), settings)
+      : snapshot.rays;
+    const visualTrendlines = calculateDigashTrendLines(
+      candleDataRef.current.slice(-settings.trendlineHistoryBars),
+      interval,
+      settings.trendlinePeriod,
+    );
+    const displaySnapshot: StructureSnapshot = {
+      ...snapshot,
+      rays: visualRays,
+      trendlines: visualTrendlines,
+    };
+    setStructure(displaySnapshot);
+
     const chart = chartRef.current;
     if (!chart || !candleSeriesRef.current) return;
 
@@ -474,19 +495,23 @@ export function MarketChart({
       try { chart.removeSeries(ray.series); } catch { /* chart may be disposing */ }
     }
     raySeriesRef.current = [];
+    for (const item of trendlineSeriesRef.current) {
+      try { chart.removeSeries(item.series); } catch { /* chart may be disposing */ }
+    }
+    trendlineSeriesRef.current = [];
 
     const lastTime = candleDataRef.current.at(-1)?.time;
     if (levelsVisibleRef.current && lastTime) {
-      const levels: StructureLevel[] = snapshot.rays ?? [
-        ...snapshot.resistance.slice(0, 4),
-        ...snapshot.support.slice(0, 4),
+      const levels: StructureLevel[] = displaySnapshot.rays ?? [
+        ...displaySnapshot.resistance.slice(0, 4),
+        ...displaySnapshot.support.slice(0, 4),
       ];
       for (const level of levels) {
         const startTime = level.rayStartTime ?? level.lastTouchTime;
         if (startTime >= lastTime) continue;
         const isSupport = level.side === "support";
         const ray = chart.addSeries(LineSeries, {
-          color: appearance.horizontalLevelColor,
+          color: settings.visualLevelMode === "digash" ? "#a5a2ad" : appearance.horizontalLevelColor,
           lineWidth: 1,
           lineStyle: 0,
           crosshairMarkerVisible: false,
@@ -503,26 +528,30 @@ export function MarketChart({
       }
     }
 
-    const upper = snapshot.trendlines.find((line) => line.side === "upper");
-    const lower = snapshot.trendlines.find((line) => line.side === "lower");
-
-    upperLineRef.current?.setData(
-      trendlinesVisibleRef.current && upper && lastTime
-        ? [
-            { time: upper.startTime as UTCTimestamp, value: upper.startPrice },
-            { time: lastTime as UTCTimestamp, value: upper.endPrice },
-          ]
-        : [],
-    );
-    lowerLineRef.current?.setData(
-      trendlinesVisibleRef.current && lower && lastTime
-        ? [
-            { time: lower.startTime as UTCTimestamp, value: lower.startPrice },
-            { time: lastTime as UTCTimestamp, value: lower.endPrice },
-          ]
-        : [],
-    );
-  }, [appearance.horizontalLevelColor, interval, symbol]);
+    if (trendlinesVisibleRef.current && lastTime) {
+      for (const line of displaySnapshot.trendlines) {
+        const elapsed = line.endTime - line.startTime;
+        if (elapsed <= 0 || line.endTime > lastTime) continue;
+        const slope = (line.endPrice - line.startPrice) / elapsed;
+        const endPrice = line.startPrice + slope * (lastTime - line.startTime);
+        const series = chart.addSeries(LineSeries, {
+          color: line.side === "upper" ? appearance.trendDownColor : appearance.trendUpColor,
+          lineWidth: 1,
+          lineStyle: 0,
+          crosshairMarkerVisible: false,
+          lastValueVisible: false,
+          priceLineVisible: false,
+          pointMarkersVisible: false,
+          title: (line.side === "upper" ? "R" : "S") + " trend · " + line.touches,
+        });
+        series.setData([
+          { time: line.startTime as UTCTimestamp, value: line.startPrice },
+          { time: lastTime as UTCTimestamp, value: endPrice },
+        ]);
+        trendlineSeriesRef.current.push({ series, line });
+      }
+    }
+  }, [appearance.horizontalLevelColor, appearance.trendDownColor, appearance.trendUpColor, interval, symbol]);
 
   useEffect(() => {
     densityWallsRef.current = [];
@@ -557,15 +586,14 @@ export function MarketChart({
     for (const ray of raySeriesRef.current) {
       ray.series.update({ time: candle.time as UTCTimestamp, value: ray.price });
     }
-    const trendlines = structureRef.current?.trendlines ?? [];
-    for (const trendline of trendlines) {
+    for (const item of trendlineSeriesRef.current) {
+      const trendline = item.line;
       if (candle.time < trendline.endTime) continue;
       const elapsed = trendline.endTime - trendline.startTime;
       if (elapsed <= 0) continue;
       const slope = (trendline.endPrice - trendline.startPrice) / elapsed;
       const projected = trendline.startPrice + slope * (candle.time - trendline.startTime);
-      const series = trendline.side === "upper" ? upperLineRef.current : lowerLineRef.current;
-      series?.update({ time: candle.time as UTCTimestamp, value: projected });
+      item.series.update({ time: candle.time as UTCTimestamp, value: projected });
     }
     volumeSeries.update({
       time: candle.time as UTCTimestamp,
@@ -764,25 +792,6 @@ export function MarketChart({
       borderVisible: false,
     });
 
-    const upper = chart.addSeries(LineSeries, {
-      color: appearance.trendDownColor,
-      lineWidth: 1,
-      lineStyle: 0,
-      crosshairMarkerVisible: false,
-      lastValueVisible: false,
-      priceLineVisible: false,
-      pointMarkersVisible: false,
-    });
-    const lower = chart.addSeries(LineSeries, {
-      color: appearance.trendUpColor,
-      lineWidth: 1,
-      lineStyle: 0,
-      crosshairMarkerVisible: false,
-      lastValueVisible: false,
-      priceLineVisible: false,
-      pointMarkersVisible: false,
-    });
-
     let rsiChart: IChartApi | null = null;
     let rsiSeries: ISeriesApi<"Line"> | null = null;
     if (digashMode && showRsi && rsiContainerRef.current) {
@@ -847,9 +856,6 @@ export function MarketChart({
     chartRef.current = chart;
     candleSeriesRef.current = candles;
     volumeSeriesRef.current = volume;
-    upperLineRef.current = upper;
-    lowerLineRef.current = lower;
-
     return () => {
       chartDisposed = true;
       chartResizeObserver.disconnect();
@@ -871,8 +877,7 @@ export function MarketChart({
       chartRef.current = null;
       candleSeriesRef.current = null;
       volumeSeriesRef.current = null;
-      upperLineRef.current = null;
-      lowerLineRef.current = null;
+      trendlineSeriesRef.current = [];
       raySeriesRef.current = [];
       hasLoadedRef.current = false;
     };
@@ -893,6 +898,7 @@ export function MarketChart({
     lastTimeRef.current = 0;
     setStructure(null);
     structureRef.current = null;
+    trendlineSeriesRef.current = [];
     breakoutStructureRef.current = null;
     breakoutLevelCandlesRef.current = [];
     pendingBreakoutLevelCandlesRef.current.clear();

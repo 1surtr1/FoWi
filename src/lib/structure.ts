@@ -2,9 +2,9 @@ import type {
   Candle,
   StructureLevel,
   StructureSnapshot,
-  TrendLine,
   StructureSettings,
   StructurePivot,
+  TrendLine,
 } from "../types";
 import { DEFAULT_STRUCTURE_SETTINGS } from "./structureSettings";
 
@@ -201,20 +201,15 @@ function buildActiveRays(
   return result;
 }
 
-function createTrendLines(
-  pivots: IndexedPivot[],
-  candles: Candle[],
-): TrendLine[] {
+// Detector structure remains on FoWi's original two-pivot trendline context.
+// The separate Digash-style three-pivot implementation is used only for chart drawing.
+function createTrendLines(pivots: IndexedPivot[], candles: Candle[]): TrendLine[] {
   const lastTime = candles.at(-1)?.time;
   if (!lastTime) return [];
   const result: TrendLine[] = [];
 
   for (const side of ["resistance", "support"] as const) {
-    // Trendlines use confirmed pivots even after a prior horizontal pivot has
-    // been taken out; a sloping line has its own geometry and invalidation.
-    const points = pivots
-      .filter((pivot) => pivot.side === side)
-      .slice(-8);
+    const points = pivots.filter((pivot) => pivot.side === side).slice(-8);
     if (points.length < 2) continue;
     const first = points.at(-2)!;
     const last = points.at(-1)!;
@@ -233,7 +228,6 @@ function createTrendLines(
       touches: points.length,
     });
   }
-
   return result;
 }
 

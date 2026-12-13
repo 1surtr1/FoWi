@@ -72,12 +72,25 @@ export interface StructureSnapshot {
 }
 
 export interface StructureSettings {
+  /** FoWi's ATR cluster engine remains the detector/source-structure profile. */
   lookbackBars: number;
   pivotLeftBars: number;
   pivotRightBars: number;
   toleranceAtr: number;
   minimumTouches: number;
   levelsPerSide: number;
+  /** Selects only the chart's visible horizontal-level renderer; it does not change trade detectors. */
+  visualLevelMode: "fowi-atr" | "digash";
+  digashLevelPeriod: number;
+  digashLevelTolerancePercent: number;
+  digashLevelMinimumTouches: number;
+  digashLevelMinimumAgeHours: number;
+  /** Candle history scanned by the Digash-style visual-level generator. */
+  digashLevelHistoryBars: number;
+  /** Symmetric pivot radius used by the confirmed three-anchor trendline algorithm. */
+  trendlinePeriod: number;
+  /** Independent candle history used by trendline construction, matching Digash's chart window. */
+  trendlineHistoryBars: number;
 }
 
 export type FormationKind =

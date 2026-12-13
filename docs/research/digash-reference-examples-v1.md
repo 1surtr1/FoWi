@@ -40,3 +40,8 @@ Video offsets: 02:54 (174s), 09:38 (578s), 12:22 (742s), 13:27 (807s).
 - `evidence/digash-formations-13-27-consolidation-clean-fullscreen.png`
 
 Structured records: `digash-reference-examples-v1.json`.
+
+
+## Timestamp sanity check — PIPPINUSDT
+
+The Telegram-style footer in the PIPPINUSDT screenshot displays **22 Aug 2026, 15:50**. I checked the Binance USD-M public daily archive for `PIPPINUSDT` 1m on 22 Aug 2026 (not the rate-limited live API). Its candles around both 12:50 UTC and 15:50 UTC trade near 0.019, while the screenshot chart displays about 0.3931. Therefore the footer is not a reliable chart-event timestamp (it is likely the message/post time, and/or the chart comes from another historical period/venue). No candle alignment has been assigned. This is now an explicit negative check, not a data point.

@@ -425,7 +425,7 @@ function FormationsPage({ tickers, favoriteSymbols }: { tickers: MarketTicker[];
   }, []);
   return (
     <div className="digash-secondary-page digash-formations-page">
-      <div className="page-heading-row"><div><span className="eyebrow">FORMATION DETECTORS</span><h1>Formation Browser</h1><p>Live scan of selected Binance USD-M contracts · candle-close confirmations</p></div><div className="engine-pill"><span className="status-dot good" /> 6 DETECTORS ACTIVE</div></div>
+      <div className="page-heading-row"><div><span className="eyebrow">FORMATION DETECTORS</span><h1>Formation Browser</h1><p>Live scan of selected Binance USD-M contracts · multi-stage formation lifecycles</p></div><div className="engine-pill"><span className="status-dot good" /> 15 LIVE FORMATION TYPES</div></div>
       <FormationBrowser tickers={universe.length ? universe : tickers} favoriteSymbols={[...favoriteSymbols]} />
     </div>
   );
@@ -585,7 +585,7 @@ export default function App() {
       {activePage === "Updates" && <UpdatesPage />}
       {activePage === "Docs" && <DocsPage />}
       {activePage === "Alerts" && <NotificationsSettingsPage alertSymbols={alertSymbols} onRemoveSymbol={toggleAlert} onAddSymbol={() => setActivePage("Screener")} priceAlerts={priceAlerts} onRemovePriceAlert={deletePriceAlert} />}
-      {activePage !== "Screener" && <footer className="app-footer"><span>FoWi <b>0.1.0</b></span><span><i className={connection === "live" ? "status-dot good" : "status-dot"} />{connection === "live" ? "Market stream operational" : "Waiting for Binance stream"}</span><span>PUBLIC MARKET DATA · READ ONLY</span></footer>}
+      {activePage !== "Screener" && <footer className="app-footer"><span>FoWi <b>0.2.0</b></span><span><i className={connection === "live" ? "status-dot good" : "status-dot"} />{connection === "live" ? "Market stream operational" : "Waiting for Binance stream"}</span><span>PUBLIC MARKET DATA · READ ONLY</span></footer>}
 
       {showChartSettings && <ChartAppearanceModal appearance={appearance} onClose={() => setShowChartSettings(false)} onSave={(value) => { setAppearance(value); setShowChartSettings(false); }} onReset={() => setAppearance(defaultAppearance)} />}
       {showIndicatorCatalog && <IndicatorCatalogModal active={activeIndicators} onToggle={toggleIndicator} onClose={() => setShowIndicatorCatalog(false)} />}

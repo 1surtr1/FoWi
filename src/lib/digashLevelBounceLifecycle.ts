@@ -118,7 +118,7 @@ export interface DigashLevelBounceLifecycleResult {
 }
 
 /**
- * Research-only LevelBounce lifecycle.
+ * LevelBounce lifecycle evaluator used by the live formation detector and deterministic research tests.
  *
  * The evaluator records approach, first touch, directional reaction and
  * invalidation separately. It does not impose a two-touch minimum, ATR

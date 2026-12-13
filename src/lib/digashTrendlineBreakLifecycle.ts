@@ -65,7 +65,7 @@ export interface DigashTrendlineBreakResult {
 }
 
 /**
- * Research-only evaluator for breaks of a confirmed inclined trendline.
+ * Lifecycle evaluator for breaks of a confirmed inclined trendline, used by the live detector and event store.
  *
  * A lower rising support line is monitored for a downside break (short); an
  * upper falling resistance line is monitored for an upside break (long).
@@ -74,7 +74,7 @@ export interface DigashTrendlineBreakResult {
  * candidate, with acceptance either immediate or deferred to later
  * follow-through according to the caller's explicit policy.
  *
- * This module is intentionally not wired to the production scanner.
+ * The live scanner and event store use this evaluator to detect the break and track retest / failed reclaim follow-through.
  */
 export function evaluateDigashTrendlineBreak(
   input: DigashTrendlineBreakInput,

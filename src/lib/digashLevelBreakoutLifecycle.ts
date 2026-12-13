@@ -61,7 +61,7 @@ export interface DigashBreakoutLifecycleResult {
 }
 
 /**
- * Research-only state evaluator for a public pre-breakout level setup.
+ * State evaluator for a public pre-breakout level setup, used by the live event store and deterministic replay tests.
  *
  * The first intrabar crossing is the trade trigger used in Digash's public
  * impulse examples. A candle-close acceptance is tracked separately and is

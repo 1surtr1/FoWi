@@ -18,6 +18,7 @@ import {
   detectRetest,
   detectStructureBreak,
   detectTrendlineReaction,
+  detectTrendlineBreak,
   detectVolumeSplash,
 } from "./formationDetectors";
 import { BinanceDensityRadar, type DensityConnectionState, type DensityWall } from "./depthRadar";
@@ -310,7 +311,13 @@ class FormationScanner {
       pair.levelStructureSettingsKey = settingsKey;
     }
     const setupStructure = pair.cachedLevelStructure;
-    const context = { activity: this.marketActivity.get(pair.symbol) };
+    const context = {
+      activity: this.marketActivity.get(pair.symbol),
+      trendlinePeriod: settings.trendlinePeriod,
+      trendlineHistoryBars: settings.trendlineHistoryBars,
+      trendlineAnchorSource: "high-low" as const,
+      pivotRightBars: settings.pivotRightBars,
+    };
     const setup = detectLevelBreakout(
       pair.candles,
       setupStructure,
@@ -337,6 +344,7 @@ class FormationScanner {
       detectStructureBreak(pair.candles, previousStructure, pair.symbol, pair.interval, context),
       detectMarketStructure(pair.candles, previousStructure, pair.symbol, pair.interval, context),
       detectTrendlineReaction(pair.candles, previousStructure, pair.symbol, pair.interval, context),
+      detectTrendlineBreak(pair.candles, previousStructure, pair.symbol, pair.interval, context),
       detectConsolidationBreakout(pair.candles, previousStructure, pair.symbol, pair.interval, context),
       detectDensityReaction(pair.candles, previousStructure, this.walls, pair.symbol, pair.interval, context),
       detectFallingKnife(pair.candles, previousStructure, this.walls, pair.symbol, pair.interval, context),

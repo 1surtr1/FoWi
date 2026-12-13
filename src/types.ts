@@ -52,6 +52,8 @@ export interface StructurePivot {
 
 export interface TrendLine {
   id: string;
+  /** Confirmed source pivots for research-driven line lifecycle evaluation. */
+  anchors?: Array<{ time: number; price: number; confirmedAt: number }>;
   side: "upper" | "lower";
   startTime: number;
   startPrice: number;
@@ -96,6 +98,9 @@ export interface StructureSettings {
 export type FormationKind =
   | "Level breakout"
   | "Structure break"
+  | "MSS"
+  | "BOS"
+  | "Trendline break"
   | "Retest"
   | "Trendline"
   | "Consolidation"
@@ -109,7 +114,11 @@ export type FormationKind =
   | "Impulse";
 
 export type FormationStatus = "forming" | "confirmed" | "target_reached" | "invalidated" | "expired";
-export type FormationLifecycleStage = "watch" | "candidate" | "confirmed" | "resolved" | "invalidated" | "expired";
+export type FormationLifecycleStage =
+  | "watch" | "candidate" | "triggered" | "progressing" | "completed"
+  | "waiting-for-retest" | "watching" | "touched" | "retesting" | "wick-pierce"
+  | "approaching" | "swept" | "reclaimed" | "break-candidate"
+  | "confirmed" | "resolved" | "invalidated" | "expired" | "failed" | "broken";
 
 export interface FormationEvent {
   id: string;
@@ -136,6 +145,37 @@ export interface FormationEvent {
   status: FormationStatus;
   /** Normalized detector lifecycle; optional for backward-compatible stored events. */
   lifecycleStage?: FormationLifecycleStage;
+  /** Human-readable state of a multi-step formation, e.g. WAITING FOR RETEST. */
+  lifecycleDetail?: string;
+  /** MSS/BOS subtype kept separate from horizontal level breakouts. */
+  structureBreakMode?: "mss" | "bos";
+  /** Retest zone and close timestamp for a structure-shift watch. */
+  retestZoneLow?: number;
+  retestZoneHigh?: number;
+  breakoutCloseTime?: number;
+  trendlineBounceModel?: {
+    side: "lower" | "upper";
+    anchors: [
+      { time: number; price: number; confirmedAt: number },
+      { time: number; price: number; confirmedAt: number },
+    ];
+    anchorSource: "high-low" | "close";
+    period: number;
+    touchTolerance: number;
+  };
+  trendlineBreakModel?: {
+    side: "lower" | "upper";
+    anchors: [
+      { time: number; price: number; confirmedAt: number },
+      { time: number; price: number; confirmedAt: number },
+      { time: number; price: number; confirmedAt: number },
+    ];
+    anchorSource: "high-low" | "close";
+    period: number;
+    anchorTolerance: number;
+    breakTolerance: number;
+    issuedAt: number;
+  };
   detectorVersion: string;
   description: string;
   structureSnapshot: StructureSnapshot;

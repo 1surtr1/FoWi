@@ -37,6 +37,7 @@ import {
   detectRetest,
   detectStructureBreak,
   detectTrendlineReaction,
+  detectTrendlineBreak,
   detectVolumeSplash,
 } from "../lib/formationDetectors";
 import { BinanceDensityRadar, type DensityWall } from "../lib/depthRadar";
@@ -659,6 +660,10 @@ export function MarketChart({
               changePercent: marketActivity.changePercent ?? undefined,
             }
             : undefined,
+          trendlinePeriod: setupSettings.trendlinePeriod,
+          trendlineHistoryBars: setupSettings.trendlineHistoryBars,
+          trendlineAnchorSource: "high-low" as const,
+          pivotRightBars: setupSettings.pivotRightBars,
         };
         const levelSetup = detectLevelBreakout(
           current,
@@ -677,6 +682,7 @@ export function MarketChart({
       const previousStructure = calculateStructure(current.slice(0, -1), structureSettingsRef.current);
       updateFormationOutcome(symbol, interval, candle);
       const marketActivity = marketActivityRef.current;
+      const currentSettings = structureSettingsRef.current;
       const context = {
         activity: marketActivity.quoteVolume !== null
           ? {
@@ -685,6 +691,10 @@ export function MarketChart({
             changePercent: marketActivity.changePercent ?? undefined,
           }
           : undefined,
+        trendlinePeriod: currentSettings.trendlinePeriod,
+        trendlineHistoryBars: currentSettings.trendlineHistoryBars,
+        trendlineAnchorSource: "high-low" as const,
+        pivotRightBars: currentSettings.pivotRightBars,
       };
       const detectedEvents = [
         detectLevelBounce(current, previousStructure, symbol, interval, context),
@@ -693,6 +703,7 @@ export function MarketChart({
         detectStructureBreak(current, previousStructure, symbol, interval, context),
         detectMarketStructure(current, previousStructure, symbol, interval, context),
         detectTrendlineReaction(current, previousStructure, symbol, interval, context),
+        detectTrendlineBreak(current, previousStructure, symbol, interval, context),
         detectConsolidationBreakout(current, previousStructure, symbol, interval, context),
         detectDensityReaction(current, previousStructure, densityWallsRef.current, symbol, interval, context),
         detectFallingKnife(current, previousStructure, densityWallsRef.current, symbol, interval, context),

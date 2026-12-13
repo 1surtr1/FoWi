@@ -61,7 +61,7 @@ export interface DigashRetestLifecycleResult {
 }
 
 /**
- * Research-only Retest lifecycle.
+ * Retest lifecycle evaluator used by the live formation detector and deterministic replay tests.
  *
  * The break is an input fact, not detected here. The first return to the
  * explicit zone is recorded once. Limit-at-level, rejection-candle,
@@ -244,7 +244,7 @@ export interface DigashFakeoutLifecycleResult {
 }
 
 /**
- * Research-only failed-break / level-poke lifecycle.
+ * Failed-break / level-poke lifecycle evaluator used by the live formation detector and deterministic replay tests.
  *
  * A sweep is only a candidate. One completed close back across the level
  * records the reclaim; no two-close confirmation is imposed. OHLC timestamps

@@ -106,7 +106,7 @@ export interface DigashTrendlineBounceResult {
 }
 
 /**
- * Research-only trendline-bounce lifecycle.
+ * Trendline-bounce lifecycle evaluator used by the live formation detector and deterministic replay tests.
  *
  * It starts from two confirmed anchor points and treats a subsequent valid
  * contact as the third touch, matching the public CHZ example's described

@@ -203,7 +203,7 @@ assert.equal(densityEvent?.kind, "Density reaction");
 assert.ok(densityEvent?.description.includes("$600K"), "Density reaction description must include the observed wall size");
 
 const kindsCount = getFormationStats([]).length;
-assert.equal(kindsCount, 13, "Formation Browser should expose ten YouTube categories plus three separately classified strategies/contexts");
+assert.equal(kindsCount, 16, "Formation Browser should expose the original categories plus MSS, BOS and Trendline break");
 
 console.log("STRUCTURE_SMOKE_OK", JSON.stringify({
   atr: structure.atr,

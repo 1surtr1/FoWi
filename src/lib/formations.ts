@@ -10,6 +10,9 @@ import type {
 import type { DensityWall } from "./depthRadar";
 import { getLatestActivePivot } from "./structure";
 import { isFormationSymbolAllowed } from "./formationPolicy";
+import { evaluateDigashBreakoutLifecycle } from "./digashLevelBreakoutLifecycle";
+import { evaluateDigashRetestLifecycle } from "./digashRetestFakeoutLifecycle";
+import { evaluateDigashTrendlineBreak } from "./digashTrendlineBreakLifecycle";
 
 const STORAGE_KEY = "fowi.formation-events.v1";
 const listeners = new Set<() => void>();
@@ -55,6 +58,35 @@ function persist() {
 function publish() {
   persist();
   listeners.forEach((listener) => listener());
+}
+
+
+function intervalSecondsFor(interval: Interval): number {
+  const values: Record<Interval, number> = {
+    "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800,
+    "1h": 3600, "2h": 7200, "4h": 14400, "1d": 86400,
+  };
+  return values[interval];
+}
+
+function mergeEventCandles(event: FormationEvent, candle: Candle): Candle[] {
+  const byTime = new Map<number, Candle>();
+  for (const item of event.sourceCandles ?? []) byTime.set(item.time, item);
+  byTime.set(candle.time, candle);
+  return [...byTime.values()].sort((a, b) => a.time - b.time).slice(-240);
+}
+
+function breakoutStageLabel(stage: string): string {
+  const labels: Record<string, string> = {
+    watch: "WATCH · LEVELS NOT CROSSED",
+    triggered: "TRIGGERED · FIRST LEVEL CROSSED",
+    progressing: "PROGRESSING · NEXT LEVELS IN PLAY",
+    completed: "COMPLETED · ALL LEVELS CROSSED",
+    retesting: "RETESTING · PRICE BACK INSIDE LEVEL BAND",
+    failed: "FAILED · ORIGINAL SIDE RECLAIMED",
+    expired: "EXPIRED",
+  };
+  return labels[stage] ?? stage.toUpperCase();
 }
 
 function cloneStructure(structure: StructureSnapshot): StructureSnapshot {
@@ -145,15 +177,12 @@ export function addFormationEvent(event: FormationEvent): boolean {
   if (!isFormationSymbolAllowed(event.symbol)) return false;
   if (events.some((existing) => existing.id === event.id)) return false;
   if (
-    event.kind === "Level breakout" &&
-    event.isContextOnly &&
-    event.status === "forming" &&
-    events.some((existing) =>
-      existing.kind === "Level breakout" &&
-      existing.isContextOnly &&
-      existing.status === "forming" &&
-      existing.symbol === event.symbol &&
-      existing.interval === event.interval
+    event.kind === "Level breakout" && event.isContextOnly && event.status === "forming"
+    && events.some((existing) =>
+      existing.kind === "Level breakout" && existing.isContextOnly
+      && existing.symbol === event.symbol && existing.interval === event.interval
+      && ["watch", "triggered", "progressing", "retesting"].includes(existing.lifecycleStage ?? "watch")
+      && existing.status !== "invalidated" && existing.status !== "expired"
     )
   ) return false;
   events = [event, ...events].slice(0, 300);
@@ -174,54 +203,169 @@ export function updateFormationOutcome(
   hydrate();
   if (!isFormationSymbolAllowed(symbol)) return;
   let changed = false;
+  const seconds = intervalSecondsFor(interval);
+  const closeTime = candle.time + seconds;
+
   events = events.map((event) => {
     if (event.symbol !== symbol || event.interval !== interval) return event;
 
+    // Public Digash breakout alerts are stateful: first crossing is the trigger,
+    // further levels are progression, and a return to the original side is failure.
     if (
       event.kind === "Level breakout" &&
       event.isContextOnly &&
-      event.status === "forming"
+      (event.status === "forming" || event.status === "confirmed")
     ) {
-      if (candle.time < event.triggerTime || (candle.time === event.triggerTime && !candle.closed)) return event;
-      const atr = Math.max(event.structureSnapshot.atr, event.entryPrice * 0.0005);
-      const buffer = Math.max(atr * 0.08, event.levelPrice * 0.00015);
-      const validWatchLevels = (event.levelPrices ?? [event.levelPrice])
-        .filter((value) => Number.isFinite(value));
-      const watchLevels = validWatchLevels.length ? validWatchLevels : [event.levelPrice];
-      const farBoundary = event.direction === "long"
-        ? Math.max(...watchLevels)
-        : Math.min(...watchLevels);
-      const levelBroken = event.direction === "long"
-        ? candle.close > farBoundary + buffer
-        : candle.close < farBoundary - buffer;
-      const approachFailed = event.direction === "long"
-        ? candle.close < event.entryPrice - atr * 1.5
-        : candle.close > event.entryPrice + atr * 1.5;
-      const intervalMs: Record<Interval, number> = {
-        "1m": 60_000, "3m": 180_000, "5m": 300_000, "15m": 900_000,
-        "30m": 1_800_000, "1h": 3_600_000, "2h": 7_200_000,
-        "4h": 14_400_000, "1d": 86_400_000,
-      };
-      const maxWatchBars: Record<Interval, number> = {
-        "1m": 120, "3m": 60, "5m": 48, "15m": 24, "30m": 16,
-        "1h": 12, "2h": 8, "4h": 6, "1d": 4,
-      };
-      const timedOut = candle.time - event.triggerTime >= intervalMs[event.interval] * maxWatchBars[event.interval];
-      const nextStatus = levelBroken ? "confirmed" : approachFailed || timedOut ? "expired" : null;
-      if (!nextStatus) return event;
+      if (candle.time < event.triggerTime || !candle.closed) return event;
+      const history = mergeEventCandles(event, candle);
+      const levels = (event.levelPrices ?? [event.levelPrice]).filter((value) => Number.isFinite(value) && value > 0);
+      if (levels.length < 2) return event;
+      const lifecycle = evaluateDigashBreakoutLifecycle({
+        direction: event.direction,
+        levels,
+        issuedAt: event.triggerTime,
+        candles: history,
+        intervalSeconds: seconds,
+        asOf: closeTime,
+      });
+      const status = lifecycle.stage === "failed" ? "invalidated"
+        : lifecycle.stage === "expired" ? "expired"
+          : lifecycle.stage === "watch" ? "forming" : "confirmed";
+      const terminal = lifecycle.stage === "failed" || lifecycle.stage === "expired";
       changed = true;
       return {
         ...event,
-        status: nextStatus,
-        lifecycleStage: nextStatus === "confirmed" ? "confirmed" : "expired",
-        resolvedAt: candle.time,
-        description: event.description + (
-          levelBroken
-            ? " Уровень подтверждён закрытием свечи за границей."
-            : approachFailed
-              ? " Сетап снят: цена ушла от уровня в обратную сторону."
-              : " Срок наблюдения истёк без пробоя."
-        ),
+        status,
+        lifecycleStage: lifecycle.stage,
+        lifecycleDetail: breakoutStageLabel(lifecycle.stage) +
+          ` · ${lifecycle.crossedLevels.length}/${lifecycle.levels.length} LEVELS · CLOSE ${lifecycle.closeAcceptance}`,
+        sourceCandles: history,
+        resolvedAt: terminal ? candle.time : event.resolvedAt,
+        description: lifecycle.stage === "failed"
+          ? event.description + ` Сетап провален: ${lifecycle.failureReason === "same-candle-wick-rejection" ? "прокол был отвергнут той же свечой" : "цена вернулась на исходную сторону"}.`
+          : event.description,
+      };
+    }
+
+    // MSS is not an entry on the structure-break candle. Keep it as a watch
+    // until the first retest holds; the horizontal Retest detector remains a
+    // separate event for ordinary level breakouts.
+    if (
+      event.kind === "MSS" && event.structureBreakMode === "mss" && event.isContextOnly
+      && event.status === "forming" && candle.closed && closeTime > (event.breakoutCloseTime ?? event.triggerTime)
+    ) {
+      const history = mergeEventCandles(event, candle);
+      const lifecycle = evaluateDigashRetestLifecycle({
+        direction: event.direction,
+        level: event.levelPrice,
+        breakoutAt: event.breakoutCloseTime ?? event.triggerTime + seconds,
+        breakoutClose: event.sourceCandles.find((item) => item.time === event.triggerTime)?.close ?? event.entryPrice,
+        zoneLow: event.retestZoneLow ?? event.levelPrice - Math.max(event.structureSnapshot.atr * 0.24, event.levelPrice * 0.0004),
+        zoneHigh: event.retestZoneHigh ?? event.levelPrice + Math.max(event.structureSnapshot.atr * 0.24, event.levelPrice * 0.0004),
+        candles: history,
+        intervalSeconds: seconds,
+        asOf: closeTime,
+      });
+      if (lifecycle.stage === "failed") {
+        changed = true;
+        return {
+          ...event,
+          status: "invalidated",
+          lifecycleStage: "failed",
+          lifecycleDetail: "MSS FAILED · FIRST RETEST LOST THE BROKEN LEVEL",
+          sourceCandles: history,
+          resolvedAt: candle.time,
+          description: event.description + " Первый ретест не удержал сломанный уровень; MSS-сценарий снят.",
+        };
+      }
+      if (lifecycle.stage === "confirmed" && lifecycle.confirmedAt === closeTime) {
+        const retestCandles = history.filter((item) => lifecycle.firstTouchAt === undefined || item.time >= lifecycle.firstTouchAt);
+        const baseLow = Math.min(...retestCandles.map((item) => item.low), candle.low);
+        const baseHigh = Math.max(...retestCandles.map((item) => item.high), candle.high);
+        const atr = Math.max(event.structureSnapshot.atr, candle.close * 0.0005);
+        const stopBuffer = Math.max(atr * 0.12, event.levelPrice * 0.00035);
+        const invalidationPrice = event.direction === "long"
+          ? Math.min(baseLow, (event.retestZoneLow ?? event.levelPrice)) - stopBuffer
+          : Math.max(baseHigh, (event.retestZoneHigh ?? event.levelPrice)) + stopBuffer;
+        const risk = Math.abs(candle.close - invalidationPrice);
+        if (!(risk > 0)) return event;
+        const targetCandidates = (event.direction === "long"
+          ? event.structureSnapshot.resistance
+          : event.structureSnapshot.support)
+          .filter((level) => event.direction === "long" ? level.price > candle.close : level.price < candle.close)
+          .sort((a, b) => Math.abs(a.price - candle.close) - Math.abs(b.price - candle.close));
+        const structuralTarget = targetCandidates[0]?.price;
+        const targetPrice = structuralTarget ?? (event.direction === "long" ? candle.close + risk * 2 : candle.close - risk * 2);
+        const riskReward = Math.abs(targetPrice - candle.close) / risk;
+        const eligible = Number.isFinite(riskReward) && riskReward >= 1.35;
+        changed = true;
+        return {
+          ...event,
+          triggerTime: candle.time,
+          detectedAt: Date.now(),
+          entryPrice: candle.close,
+          invalidationPrice,
+          targetPrice,
+          riskReward,
+          targetReason: structuralTarget === undefined ? "расчётная цель 2R после ретеста" : "ближайший встречный структурный уровень после ретеста",
+          isContextOnly: !eligible,
+          status: "confirmed",
+          lifecycleStage: "confirmed",
+          lifecycleDetail: eligible ? "MSS · FIRST RETEST HELD · ENTRY CANDIDATE" : "MSS · RETEST HELD · R/R FILTER",
+          sourceCandles: history,
+          description: event.description + (eligible
+            ? " Первый ретест удержан закрытием; только теперь формация превращается в торгового кандидата. Стоп установлен за локальную проторговку, цель — ближайшая встречная структура."
+            : " Первый ретест удержан, но ожидаемое соотношение риск/прибыль ниже 1.35R; событие оставлено как контекст, без торгового кандидата."),
+        };
+      }
+      changed = true;
+      return {
+        ...event,
+        lifecycleStage: lifecycle.stage === "touched" ? "touched" : "waiting-for-retest",
+        lifecycleDetail: lifecycle.stage === "touched" ? "MSS · FIRST RETEST TOUCHED · WAITING FOR REJECTION" : "MSS · WAITING FOR FIRST RETEST",
+        sourceCandles: history,
+      };
+    }
+
+    if (
+      event.kind === "Trendline break" && event.trendlineBreakModel
+      && event.status === "confirmed" && candle.closed && closeTime > event.triggerTime
+    ) {
+      const history = mergeEventCandles(event, candle);
+      const model = event.trendlineBreakModel;
+      const lifecycle = evaluateDigashTrendlineBreak({
+        side: model.side,
+        anchors: model.anchors,
+        anchorSource: model.anchorSource,
+        period: model.period,
+        anchorTolerance: model.anchorTolerance,
+        breakTolerance: model.breakTolerance,
+        issuedAt: model.issuedAt,
+        confirmationMode: "first-close",
+        candles: history,
+        intervalSeconds: seconds,
+        asOf: closeTime,
+      });
+      if (lifecycle.stage === "failed") {
+        changed = true;
+        return {
+          ...event,
+          status: "invalidated",
+          lifecycleStage: "failed",
+          lifecycleDetail: "TRENDLINE BREAK FAILED · ORIGINAL SIDE RECLAIMED",
+          sourceCandles: history,
+          resolvedAt: candle.time,
+          description: event.description + " Слом потерял силу: закрытие вернулось на исходную сторону наклонной; сценарий аннулирован.",
+        };
+      }
+      changed = true;
+      return {
+        ...event,
+        lifecycleStage: lifecycle.stage,
+        lifecycleDetail: lifecycle.retestedAt !== undefined
+          ? "TRENDLINE BREAK · RETESTING FROM NEW SIDE"
+          : "TRENDLINE BREAK · CONFIRMED",
+        sourceCandles: history,
       };
     }
 
@@ -256,6 +400,7 @@ export function updateFormationOutcome(
       ...event,
       status,
       lifecycleStage: status === "target_reached" ? "resolved" : "invalidated",
+      lifecycleDetail: status === "target_reached" ? "TARGET REACHED" : "INVALIDATED",
       outcomeR,
       resolvedAt: candle.time,
     };
@@ -518,8 +663,11 @@ export function getFormationStats(rows: FormationEvent[]): FormationStats[] {
     "Level fakeout",
     "Retest",
     "Structure break",
+    "MSS",
+    "BOS",
     "Market structure",
     "Trendline",
+    "Trendline break",
     "Consolidation",
     "Density reaction",
     "Volume splash",

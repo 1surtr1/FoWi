@@ -16,6 +16,7 @@ import {
   detectRetest,
   detectStructureBreak,
   detectTrendlineReaction,
+  detectTrendlineBreak,
   detectVolumeSplash,
 } from "../src/lib/formationDetectors";
 
@@ -125,8 +126,11 @@ const baseStructure = snapshot();
     open: 104.0, high: 104.3, low: 103.9, close: 104.2, closed: true,
   };
   updateFormationOutcome("BREAKUSDT", "1m", nearBoundaryOnly);
-  assert.equal(getFormationEvents().find((event) => event.id === result.id)?.status, "forming",
-    "crossing only the near edge must not confirm a breakout of the full two-level zone");
+  const triggeredWatch = getFormationEvents().find((event) => event.id === result.id);
+  assert.equal(triggeredWatch?.status, "confirmed",
+    "the first crossed level is the breakout trigger; the second level is a later progression target");
+  assert.equal(triggeredWatch?.lifecycleStage, "triggered");
+  assert.match(triggeredWatch?.lifecycleDetail ?? "", /1\/2 LEVELS/);
 
   const beyondLevel: Candle = {
     ...data.at(-1)!,
@@ -136,7 +140,8 @@ const baseStructure = snapshot();
   updateFormationOutcome("BREAKUSDT", "1m", beyondLevel);
   const completedWatch = getFormationEvents().find((event) => event.id === result.id);
   assert.equal(completedWatch?.status, "confirmed", "a closed candle beyond the nearest level must confirm the watch");
-  assert.equal(completedWatch?.lifecycleStage, "confirmed", "watch lifecycle must advance to confirmed");
+  assert.equal(completedWatch?.lifecycleStage, "completed", "watch lifecycle must record that all levels were crossed");
+  assert.match(completedWatch?.lifecycleDetail ?? "", /2\/2 LEVELS/);
   const completedStats = getFormationStats(getFormationEvents()).find((item) => item.kind === "Level breakout");
   assert.equal(completedStats?.total, 0, "confirmed watch alerts remain context, not trade entries");
   assert.equal(completedStats?.contextAlerts, 1);
@@ -201,6 +206,18 @@ const baseStructure = snapshot();
   assert.equal(result.kind, "Level fakeout");
 }
 
+// A sweep can reclaim the level on a later close; this must remain distinct from a same-bar wick rejection.
+{
+  const data = candles(60, 100.2);
+  data[57] = { ...data[57], open: 100.25, high: 100.45, low: 100.05, close: 100.2 };
+  data[58] = { ...data[58], open: 100.1, high: 100.3, low: 99.1, close: 99.55 };
+  data[59] = { ...data[59], open: 99.6, high: 100.35, low: 99.5, close: 100.2 };
+  const structure = { ...baseStructure, support: [level(100, "support")], resistance: [level(105, "resistance")] };
+  const result = detectLevelFakeout(data, structure, "DELAYFAKEUSDT", "1m");
+  assert.ok(result, "a delayed close back across the swept level should create a fakeout event");
+  assert.match(result.description, /Отложенный ложный пробой/);
+}
+
 // 4) Retest: breakout occurred a few bars ago, level held, current bar retests and reclaims.
 {
   const data = candles(60, 99.7);
@@ -255,7 +272,8 @@ const baseStructure = snapshot();
   });
   const structure = {
     ...baseStructure,
-    resistance: [level(107, "resistance")],
+    resistance: [level(120, "resistance")],
+    support: [level(100, "support")],
     pivots: [
       { time: start + 10 * 60, price: 100, side: "resistance" as const, active: false },
       { time: start + 22 * 60, price: 104, side: "resistance" as const, active: false },
@@ -267,10 +285,51 @@ const baseStructure = snapshot();
   };
   const result = detectStructureBreak(data, structure, "MSSUSDT", "1m");
   assert.ok(result, "countertrend correction followed by structural break should be detected");
-  assert.equal(result.kind, "Structure break");
+  assert.equal(result.kind, "MSS");
+  assert.equal(result.isContextOnly, true);
+  assert.equal(result.lifecycleStage, "waiting-for-retest");
+  assert.equal(result.structureBreakMode, "mss");
+  clearFormationEvents();
+  assert.equal(addFormationEvent(result), true);
+  const retestCandle: Candle = {
+    ...data.at(-1)!, time: data.at(-1)!.time + 60,
+    open: 102.1, high: 103.0, low: 102.0, close: 102.7, closed: true,
+  };
+  updateFormationOutcome("MSSUSDT", "1m", retestCandle);
+  const confirmedMss = getFormationEvents().find((event) => event.id === result.id);
+  assert.equal(confirmedMss?.status, "confirmed");
+  assert.equal(confirmedMss?.isContextOnly, false, "MSS becomes a trade candidate only after its first retest holds");
+  assert.match(confirmedMss?.lifecycleDetail ?? "", /FIRST RETEST HELD/);
+  assert.ok((confirmedMss?.riskReward ?? 0) >= 1.35);
+  clearFormationEvents();
 }
 
-// 7) Trendline: detector uses the same strict three-pivot Digash line builder as the chart.
+// BOS is a separate continuation break in an established HH/HL sequence.
+{
+  const data = candles(60, 100);
+  data[58] = { ...data[58], open: 104.7, high: 105.0, low: 104.4, close: 104.8 };
+  data[59] = strongBar(data[59].time, { open: 104.9, high: 106.6, low: 104.7, close: 106.2 });
+  const structure = {
+    ...baseStructure,
+    atr: 1,
+    resistance: [level(120, "resistance")],
+    pivots: [
+      { time: start + 10 * 60, price: 101, side: "resistance" as const, active: false },
+      { time: start + 25 * 60, price: 103, side: "resistance" as const, active: false },
+      { time: start + 42 * 60, price: 105, side: "resistance" as const, active: true },
+      { time: start + 12 * 60, price: 95, side: "support" as const, active: false },
+      { time: start + 30 * 60, price: 98, side: "support" as const, active: false },
+      { time: start + 48 * 60, price: 100, side: "support" as const, active: true },
+    ],
+  };
+  const result = detectStructureBreak(data, structure, "BOSUSDT", "1m");
+  assert.ok(result, "a continuation break of the latest swing high should produce BOS");
+  assert.equal(result.kind, "BOS");
+  assert.equal(result.direction, "long");
+  assert.equal(result.isContextOnly, undefined);
+}
+
+// 7) Trendline: two confirmed anchors define the line; the next valid contact is touch three.
 {
   const data = candles(90, 103);
   const lineAt = (index: number) => 100 + index * 0.02;
@@ -281,7 +340,7 @@ const baseStructure = snapshot();
       close: base + 0.1, closed: true,
     };
   }
-  for (const index of [20, 45, 70]) {
+  for (const index of [20, 45]) {
     const price = lineAt(index);
     data[index] = {
       ...data[index], open: price + 0.25, high: price + 0.8,
@@ -302,17 +361,17 @@ const baseStructure = snapshot();
     trendlines: [],
   };
   const result = detectTrendlineReaction(data, structure, "TRENDUSDT", "1m");
-  assert.ok(result, "three-pivot Digash line reaction should generate a Trendline event");
+  assert.ok(result, "two confirmed anchors plus the current third contact should generate a Trendline event");
   assert.equal(result.direction, "long");
   assert.equal(result.lifecycleStage, "confirmed");
-  assert.match(result.description, /трёхточечной линии Digash-модели/);
+  assert.match(result.description, /две подтверждённые точки задают линию, третье касание/);
 
-  const onlyTwoPivots = data.map((candle) => ({ ...candle }));
-  onlyTwoPivots[70] = { ...onlyTwoPivots[70], low: lineAt(70) + 0.4 };
+  const onlyOneAnchor = data.map((candle) => ({ ...candle }));
+  onlyOneAnchor[45] = { ...onlyOneAnchor[45], low: lineAt(45) + 0.4 };
   assert.equal(
-    detectTrendlineReaction(onlyTwoPivots, structure, "TREND2USDT", "1m"),
+    detectTrendlineReaction(onlyOneAnchor, structure, "TREND2USDT", "1m"),
     null,
-    "a two-pivot approximation must not trigger the three-pivot detector",
+    "one pivot alone cannot define a trendline bounce setup",
   );
 
   const falling = candles(90, 108);
@@ -324,7 +383,7 @@ const baseStructure = snapshot();
       close: base - 0.2, closed: true,
     };
   }
-  for (const index of [20, 45, 70]) {
+  for (const index of [20, 45]) {
     const price = resistanceAt(index);
     falling[index] = {
       ...falling[index], open: price - 0.25, high: price,
@@ -347,8 +406,62 @@ const baseStructure = snapshot();
   const fallingResult = detectTrendlineReaction(
     falling, fallingStructure, "TRENDSHORTUSDT", "1m",
   );
-  assert.ok(fallingResult, "three-pivot descending resistance reaction should be detected");
+  assert.ok(fallingResult, "two confirmed falling-resistance anchors plus the third contact should be detected");
   assert.equal(fallingResult.direction, "short");
+}
+
+// Trendline break is a separate live formation; it uses a previously valid three-pivot line and the current close.
+{
+  const data = candles(90, 105);
+  const lineAt = (index: number) => 100 + index * 0.1;
+  for (let index = 0; index < data.length; index += 1) {
+    const line = lineAt(index);
+    data[index] = { ...data[index], open: line + 0.35, high: line + 1.0, low: line + 0.45, close: line + 0.6 };
+  }
+  for (const index of [20, 35, 50]) {
+    const line = lineAt(index);
+    data[index] = { ...data[index], open: line + 0.3, high: line + 1.0, low: line, close: line + 0.6 };
+  }
+  const finalIndex = data.length - 1;
+  const finalLine = lineAt(finalIndex);
+  data[finalIndex] = { ...data[finalIndex], open: finalLine + 0.3, high: finalLine + 0.35, low: finalLine - 0.6, close: finalLine - 0.35 };
+  const structure = {
+    ...baseStructure,
+    atr: 1,
+    support: [level(95, "support")],
+    resistance: [level(112, "resistance")],
+  };
+  const result = detectTrendlineBreak(data, structure, "TRENDLINEBREAKUSDT", "1m", {
+    trendlinePeriod: 2, trendlineHistoryBars: 100, trendlineAnchorSource: "high-low",
+  });
+  assert.ok(result, "a close through a previously valid rising support line should create Trendline break");
+  assert.equal(result.kind, "Trendline break");
+  assert.equal(result.direction, "short");
+  assert.ok(result.trendlineBreakModel, "the formation must retain confirmed anchors for lifecycle follow-through");
+  clearFormationEvents();
+  assert.equal(addFormationEvent(result), true);
+  const retestLine = lineAt(finalIndex + 1);
+  const retestCandle: Candle = {
+    ...data.at(-1)!, time: data.at(-1)!.time + 60,
+    open: retestLine + 0.2, high: retestLine + 0.3,
+    low: retestLine - 0.2, close: retestLine - 0.1, closed: true,
+  };
+  updateFormationOutcome("TRENDLINEBREAKUSDT", "1m", retestCandle);
+  const retesting = getFormationEvents().find((event) => event.id === result.id);
+  assert.equal(retesting?.lifecycleStage, "retesting");
+  assert.match(retesting?.lifecycleDetail ?? "", /RETESTING FROM NEW SIDE/);
+
+  const reclaimLine = lineAt(finalIndex + 2);
+  const reclaimCandle: Candle = {
+    ...retestCandle, time: retestCandle.time + 60,
+    open: reclaimLine, high: reclaimLine + 0.5,
+    low: reclaimLine - 0.15, close: reclaimLine + 0.2, closed: true,
+  };
+  updateFormationOutcome("TRENDLINEBREAKUSDT", "1m", reclaimCandle);
+  const failed = getFormationEvents().find((event) => event.id === result.id);
+  assert.equal(failed?.status, "invalidated");
+  assert.equal(failed?.lifecycleStage, "failed");
+  clearFormationEvents();
 }
 
 // 8) Consolidation: 24-bar contraction followed by an expanding range break.

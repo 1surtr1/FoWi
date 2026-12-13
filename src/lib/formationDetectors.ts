@@ -8,10 +8,18 @@ import type {
 } from "../types";
 import type { DensityWall } from "./depthRadar";
 import { isFormationSymbolAllowed } from "./formationPolicy";
-import { calculateDigashTrendLines } from "./digashVisualStructure";
+import { evaluateDigashLevelBounceLifecycle } from "./digashLevelBounceLifecycle";
+import { evaluateDigashFakeoutLifecycle, evaluateDigashRetestLifecycle } from "./digashRetestFakeoutLifecycle";
+import { evaluateDigashTrendlineBounce } from "./digashTrendlineBounceLifecycle";
+import { evaluateDigashTrendlineBreak } from "./digashTrendlineBreakLifecycle";
+import { DIGASH_TRENDLINE_TOLERANCE_PERCENT } from "./digashVisualStructure";
 
 export interface FormationMarketContext {
   activity?: { quoteVolume: number; trades24h?: number; changePercent?: number };
+  trendlinePeriod?: number;
+  trendlineHistoryBars?: number;
+  trendlineAnchorSource?: "high-low" | "close";
+  pivotRightBars?: number;
 }
 
 interface QualityResult {
@@ -288,7 +296,7 @@ function buildTradeEvent(args: {
 }
 
 function buildContextEvent(args: {
-  kind: "Volume splash" | "Market structure" | "Limit order bounce" | "Impulse";
+  kind: "Volume splash" | "Market structure" | "Limit order bounce" | "Impulse" | "MSS" | "Trendline break";
   candles: Candle[];
   structure: StructureSnapshot;
   symbol: string;
@@ -646,25 +654,41 @@ export function detectLevelBounce(
 ): FormationEvent | null {
   const last = lastClosed(candles);
   if (!last || candles.length < 24 || structure.atr <= 0) return null;
-  const atr = structure.atr;
-  const tolerance = Math.max(atr * 0.22, last.close * 0.00045);
+  const seconds = intervalSeconds(interval);
+  const latestCloseTime = last.time + seconds;
+  const tolerance = Math.max(structure.atr * 0.22, last.close * 0.00045);
   const candidates = [
     ...levelsForSide(structure, "support").map((level) => ({ level, direction: "long" as const })),
     ...levelsForSide(structure, "resistance").map((level) => ({ level, direction: "short" as const })),
   ].sort((a, b) => Math.abs(a.level.price - last.close) - Math.abs(b.level.price - last.close));
 
   for (const { level, direction } of candidates) {
-    const near = Math.abs((direction === "long" ? last.low : last.high) - level.price) <= tolerance;
-    if (!near) continue;
-    const rejected = direction === "long"
-      ? last.close > level.price + atr * 0.08 && last.close > last.open && closeLocation(last) >= 0.58
-        && last.low >= level.price - tolerance * 0.65
-      : last.close < level.price - atr * 0.08 && last.close < last.open && closeLocation(last) <= 0.42
-        && last.high <= level.price + tolerance * 0.65;
-    if (!rejected) continue;
+    const issuedAt = level.lastTouchTime + seconds;
+    if (issuedAt >= latestCloseTime) continue;
+    const targetCandidates = direction === "long"
+      ? structure.resistance.filter((item) => item.price > level.price)
+      : structure.support.filter((item) => item.price < level.price);
+    const targetLevel = targetCandidates.sort((a, b) =>
+      Math.abs(a.price - level.price) - Math.abs(b.price - level.price),
+    )[0]?.price;
+    const lifecycle = evaluateDigashLevelBounceLifecycle({
+      direction,
+      level: level.price,
+      levelKind: level.touches >= 2 ? "horizontal-cluster" : "swing-extreme",
+      touchCount: Math.max(1, level.touches),
+      issuedAt,
+      zoneLow: level.price - tolerance,
+      zoneHigh: level.price + tolerance,
+      approachDistance: Math.max(tolerance * 2, structure.atr * 0.8),
+      targetLevel,
+      candles,
+      intervalSeconds: seconds,
+      asOf: latestCloseTime,
+    });
+    if (lifecycle.stage !== "confirmed" || lifecycle.reactionConfirmedAt !== latestCloseTime) continue;
     const stopPrice = direction === "long"
-      ? last.low - stopBuffer(level.price, atr)
-      : last.high + stopBuffer(level.price, atr);
+      ? Math.min(last.low, level.price - tolerance * 0.2) - stopBuffer(level.price, structure.atr)
+      : Math.max(last.high, level.price + tolerance * 0.2) + stopBuffer(level.price, structure.atr);
     const event = buildTradeEvent({
       kind: "Level bounce",
       candles,
@@ -675,8 +699,8 @@ export function detectLevelBounce(
       levelPrice: level.price,
       stopPrice,
       context,
-      touches: Math.max(1, level.touches),
-      description: `Реакция от ${level.touches >= 2 ? "подтверждённого горизонтального уровня" : "одиночного swing-экстремума"}: цена коснулась зоны и закрылась обратно в сторону отскока.`,
+      touches: lifecycle.touchCount,
+      description: `Отскок от ${lifecycle.levelInterpretation === "multi-touch-level-check-liquidity-build-up" ? "многократно тестируемого горизонтального уровня" : "одиночного swing-экстремума"}: зафиксированы подход, первое касание и закрытая свеча реакции. ${lifecycle.densityInterpretation === "no-density-context" ? "Данные о плотности не подменяются предположениями." : lifecycle.densityInterpretation}.`,
     });
     if (event) return event;
   }
@@ -692,46 +716,59 @@ export function detectLevelFakeout(
 ): FormationEvent | null {
   const last = lastClosed(candles);
   if (!last || candles.length < 24 || structure.atr <= 0) return null;
-  const previous = candles.at(-2)!;
-  const atr = structure.atr;
-  const penetration = Math.max(atr * 0.12, last.close * 0.0003);
+  const seconds = intervalSeconds(interval);
+  const closeTime = last.time + seconds;
+  const sweepBuffer = Math.max(structure.atr * 0.12, last.close * 0.0003);
+  const reclaimBuffer = Math.max(structure.atr * 0.04, last.close * 0.0001);
   const candidates = [
     ...levelsForSide(structure, "support").map((level) => ({ level, direction: "long" as const })),
     ...levelsForSide(structure, "resistance").map((level) => ({ level, direction: "short" as const })),
   ].sort((a, b) => b.level.touches - a.level.touches);
 
   for (const { level, direction } of candidates) {
-    const swept = direction === "long"
-      ? last.low < level.price - penetration
-        && last.close > level.price + atr * 0.04
-        && previous.close >= level.price - penetration
-        && closeLocation(last) >= 0.62
-      : last.high > level.price + penetration
-        && last.close < level.price - atr * 0.04
-        && previous.close <= level.price + penetration
-        && closeLocation(last) <= 0.38;
-    if (!swept) continue;
-    const wick = direction === "long"
-      ? Math.min(last.open, last.close) - last.low
-      : last.high - Math.max(last.open, last.close);
-    if (wick / candleRange(last) < 0.28) continue;
-    const stopPrice = direction === "long"
-      ? last.low - stopBuffer(level.price, atr)
-      : last.high + stopBuffer(level.price, atr);
-    const event = buildTradeEvent({
-      kind: "Level fakeout",
-      candles,
-      structure,
-      symbol,
-      interval,
-      direction,
-      levelPrice: level.price,
-      stopPrice,
-      context,
-      touches: level.touches,
-      description: `Ложный пробой/закол: ликвидность за уровнем снята тенью, но свеча вернулась и закрылась внутри прежней структуры. Нужна проверка стакана перед исполнением.`,
-    });
-    if (event) return event;
+    // Search recent pre-sweep closes, then let the lifecycle distinguish a
+    // same-bar wick rejection from a reclaim on a later completed candle.
+    const firstApproach = Math.max(0, candles.length - 9);
+    for (let approachIndex = candles.length - 2; approachIndex >= firstApproach; approachIndex -= 1) {
+      const approach = candles[approachIndex];
+      if (!approach.closed) continue;
+      if (direction === "long" ? approach.close < level.price : approach.close > level.price) continue;
+      const issuedAt = approach.time + seconds;
+      const lifecycle = evaluateDigashFakeoutLifecycle({
+        direction,
+        level: level.price,
+        approachClose: approach.close,
+        issuedAt,
+        sweepBuffer,
+        reclaimBuffer,
+        candles: candles.filter((item) => item.time >= issuedAt),
+        intervalSeconds: seconds,
+        asOf: closeTime,
+      });
+      if (lifecycle.stage !== "reclaimed" || lifecycle.reclaimedAt !== closeTime || lifecycle.sweepAt === undefined) continue;
+      const sweep = candles.find((item) => item.time === lifecycle.sweepAt);
+      if (!sweep) continue;
+      const stopPrice = direction === "long"
+        ? sweep.low - stopBuffer(level.price, structure.atr)
+        : sweep.high + stopBuffer(level.price, structure.atr);
+      const delayBars = Math.max(0, candles.findIndex((item) => item.time === last.time) - candles.findIndex((item) => item.time === sweep.time));
+      const event = buildTradeEvent({
+        kind: "Level fakeout",
+        candles,
+        structure,
+        symbol,
+        interval,
+        direction,
+        levelPrice: level.price,
+        stopPrice,
+        context,
+        touches: level.touches,
+        description: lifecycle.reclaimMode === "same-candle"
+          ? `Закол ${level.price.toPrecision(7)}: тень сняла ликвидность за уровнем, а та же свеча закрылась обратно через него.`
+          : `Отложенный ложный пробой ${level.price.toPrecision(7)}: после снятия ликвидности цена вернулась и закрылась обратно через уровень через ${delayBars} свеч(и).`,
+      });
+      if (event) return event;
+    }
   }
   return null;
 }
@@ -744,64 +781,89 @@ export function detectStructureBreak(
   context: FormationMarketContext = {},
 ): FormationEvent | null {
   const last = lastClosed(candles);
-  if (!last || candles.length < 50 || structure.atr <= 0) return null;
+  const previous = candles.at(-2);
+  if (!last || !previous?.closed || candles.length < 50 || structure.atr <= 0) return null;
+  // Historical structure must include previously taken swings as well as still-active levels.
+  // Active flags describe whether a level is currently intact, not whether the pivot existed.
   const pivots = (structure.pivots ?? []).slice().sort((a, b) => a.time - b.time);
   const highs = pivots.filter((pivot) => pivot.side === "resistance");
   const lows = pivots.filter((pivot) => pivot.side === "support");
   if (highs.length < 3 || lows.length < 3) return null;
-  const h0 = highs.at(-3)!;
-  const h1 = highs.at(-2)!;
-  const h2 = highs.at(-1)!;
-  const l0 = lows.at(-3)!;
-  const l1 = lows.at(-2)!;
-  const l2 = lows.at(-1)!;
-  const atr = structure.atr;
-  const tolerance = Math.max(atr * 0.08, last.close * 0.00025);
+  const [h0, h1, h2] = highs.slice(-3);
+  const [l0, l1, l2] = lows.slice(-3);
+  const tolerance = Math.max(structure.atr * 0.08, last.close * 0.00025);
+  const bullishBias = h1.price > h0.price + tolerance && l1.price > l0.price + tolerance;
+  const bearishBias = h1.price < h0.price - tolerance && l1.price < l0.price - tolerance;
+  if (!bullishBias && !bearishBias) return null;
   const priorWindow = candles.slice(-49, -1);
   const trendMove = priorWindow.length >= 24 ? priorWindow.at(-1)!.close - priorWindow[0].close : 0;
-  const priorBullTrend = h1.price > h0.price + tolerance && l1.price > l0.price + tolerance && trendMove > 0;
-  const priorBearTrend = h1.price < h0.price - tolerance && l1.price < l0.price - tolerance && trendMove < 0;
-  const correctiveBear = h2.price < h1.price - tolerance && l2.price < l1.price - tolerance;
-  const correctiveBull = h2.price > h1.price + tolerance && l2.price > l1.price + tolerance;
-  const breakout = candles.at(-2)!;
+  const seconds = intervalSeconds(interval);
+  const closeTime = last.time + seconds;
 
-  if (priorBullTrend && correctiveBear && breakout.close <= h2.price + tolerance && last.close > h2.price + tolerance
-    && bodyRatio(last) >= 0.48 && closeLocation(last) >= 0.65) {
-    const base = candles.slice(-7, -1);
-    const baseLow = Math.min(...base.map((item) => item.low));
-    const stopPrice = Math.min(baseLow, h2.price - tolerance) - stopBuffer(h2.price, atr);
-    return buildTradeEvent({
-      kind: "Structure break",
-      candles,
-      structure,
-      symbol,
-      interval,
-      direction: "long",
-      levelPrice: h2.price,
-      stopPrice,
-      context,
-      touches: 2,
-      description: "MSS вверх: основной bullish-контекст, контртрендовая коррекция HH/HL-последовательности, локальные LH/LL, затем закрытие выше последнего lower high после накопления. Вход на сломе; ретест — отдельный сценарий.",
+  // Digash's public MSS setup: a clear primary trend, a countertrend swing
+  // sequence, a break of the last corrective pivot, then an entry on its
+  // first retest. This is not a trade entry at the breakout candle.
+  const bullishCorrection = bullishBias && trendMove > 0
+    && h2.time > h1.time && l2.time > l1.time
+    && h2.price < h1.price - tolerance && l2.price < l1.price - tolerance;
+  const bearishCorrection = bearishBias && trendMove < 0
+    && h2.time > h1.time && l2.time > l1.time
+    && h2.price > h1.price + tolerance && l2.price > l1.price + tolerance;
+
+  if (bullishCorrection && previous.close <= h2.price + tolerance && last.close > h2.price + tolerance) {
+    const zone = Math.max(structure.atr * 0.24, last.close * 0.0004);
+    const event = buildContextEvent({
+      kind: "MSS", candles, structure, symbol, interval, direction: "long",
+      levelPrice: h2.price, bias: "bullish", context,
+      idSuffix: `bullish-${h0.time}-${h1.time}-${h2.time}-${l0.time}-${l1.time}-${l2.time}-${last.time}`,
+      description: "MSS вверх после коррекции в bullish-тренде: локальная последовательность lower high / lower low сломана закрытием выше последнего lower high. По модели Digash вход ищется на первом ретесте зоны слома, а не на самой свече пробоя.",
     });
+    return event ? {
+      ...event,
+      lifecycleStage: "waiting-for-retest",
+      lifecycleDetail: "MSS · WAITING FOR FIRST RETEST",
+      structureBreakMode: "mss",
+      retestZoneLow: h2.price - zone,
+      retestZoneHigh: h2.price + zone,
+      breakoutCloseTime: closeTime,
+    } : null;
   }
 
-  if (priorBearTrend && correctiveBull && breakout.close >= l2.price - tolerance && last.close < l2.price - tolerance
-    && bodyRatio(last) >= 0.48 && closeLocation(last) <= 0.35) {
-    const base = candles.slice(-7, -1);
-    const baseHigh = Math.max(...base.map((item) => item.high));
-    const stopPrice = Math.max(baseHigh, l2.price + tolerance) + stopBuffer(l2.price, atr);
+  if (bearishCorrection && previous.close >= l2.price - tolerance && last.close < l2.price - tolerance) {
+    const zone = Math.max(structure.atr * 0.24, last.close * 0.0004);
+    const event = buildContextEvent({
+      kind: "MSS", candles, structure, symbol, interval, direction: "short",
+      levelPrice: l2.price, bias: "bearish", context,
+      idSuffix: `bearish-${h0.time}-${h1.time}-${h2.time}-${l0.time}-${l1.time}-${l2.time}-${last.time}`,
+      description: "MSS вниз после коррекции в bearish-тренде: локальная последовательность higher high / higher low сломана закрытием ниже последнего higher low. По модели Digash вход ищется на первом ретесте зоны слома, а не на самой свече пробоя.",
+    });
+    return event ? {
+      ...event,
+      lifecycleStage: "waiting-for-retest",
+      lifecycleDetail: "MSS · WAITING FOR FIRST RETEST",
+      structureBreakMode: "mss",
+      retestZoneLow: l2.price - zone,
+      retestZoneHigh: l2.price + zone,
+      breakoutCloseTime: closeTime,
+    } : null;
+  }
+
+  // BOS is a separate continuation event: the break agrees with established
+  // HH/HL or LH/LL structure and does not require the corrective MSS pattern.
+  if (bullishBias && trendMove > 0 && previous.close <= h2.price + tolerance && last.close > h2.price + tolerance) {
+    const stopPrice = l2.price - stopBuffer(l2.price, structure.atr);
     return buildTradeEvent({
-      kind: "Structure break",
-      candles,
-      structure,
-      symbol,
-      interval,
-      direction: "short",
-      levelPrice: l2.price,
-      stopPrice,
-      context,
-      touches: 2,
-      description: "MSS вниз: основной bearish-контекст, контртрендовая коррекция LH/LL-последовательности, локальные HH/HL, затем закрытие ниже последнего higher low после накопления. Вход на сломе; ретест — отдельный сценарий.",
+      kind: "BOS", candles, structure, symbol, interval, direction: "long",
+      levelPrice: h2.price, stopPrice, context, touches: 1,
+      description: "Bullish BOS: закрытие выше последнего подтверждённого swing high в согласии с последовательностью HH/HL. Это структурное продолжение, а не раннее предупреждение о подходе к горизонтальным уровням.",
+    });
+  }
+  if (bearishBias && trendMove < 0 && previous.close >= l2.price - tolerance && last.close < l2.price - tolerance) {
+    const stopPrice = h2.price + stopBuffer(h2.price, structure.atr);
+    return buildTradeEvent({
+      kind: "BOS", candles, structure, symbol, interval, direction: "short",
+      levelPrice: l2.price, stopPrice, context, touches: 1,
+      description: "Bearish BOS: закрытие ниже последнего подтверждённого swing low в согласии с последовательностью LH/LL. Это структурное продолжение, а не раннее предупреждение о подходе к горизонтальным уровням.",
     });
   }
   return null;
@@ -818,6 +880,8 @@ export function detectRetest(
   if (!last || candles.length < 30 || structure.atr <= 0) return null;
   const atr = structure.atr;
   const tolerance = Math.max(atr * 0.24, last.close * 0.0004);
+  const seconds = intervalSeconds(interval);
+  const latestCloseTime = last.time + seconds;
   const candidates = (structure.pivots ?? [])
     .slice()
     .sort((a, b) => b.time - a.time)
@@ -826,7 +890,7 @@ export function detectRetest(
   for (const pivot of candidates) {
     const pivotIndex = candles.findIndex((candle) => candle.time >= pivot.time);
     if (pivotIndex < 0 || pivotIndex >= candles.length - 3) continue;
-    const direction = pivot.side === "resistance" ? "long" : "short";
+    const direction = pivot.side === "resistance" ? "long" as const : "short" as const;
     const level = pivot.price;
     const firstSearch = Math.max(pivotIndex + 1, candles.length - 24);
     let breakIndex = -1;
@@ -838,23 +902,7 @@ export function detectRetest(
         : prior.close >= level - tolerance * 0.15 && current.close < level - tolerance * 0.15;
       if (broke) breakIndex = index;
     }
-    if (breakIndex < 0 || candles.length - 1 - breakIndex > 20) continue;
-
-    const postBreak = candles.slice(breakIndex + 1, -1);
-    const held = postBreak.every((candle) =>
-      direction === "long" ? candle.close >= level - tolerance : candle.close <= level + tolerance,
-    );
-    if (!held) continue;
-
-    // Digash describes the first retest as the valuable one; a fourth or fifth
-    // tap is not treated as an equivalent fresh setup. Never recycle it.
-    const priorRetests = postBreak.filter((candle) =>
-      direction === "long"
-        ? candle.low <= level + tolerance && candle.high >= level - tolerance
-        : candle.high >= level - tolerance && candle.low <= level + tolerance,
-    ).length;
-    if (priorRetests > 0) continue;
-
+    if (breakIndex < 0) continue;
     const breakoutBar = candles[breakIndex];
     const breakoutHistory = candles.slice(0, breakIndex + 1);
     const breakoutDelta = takerDelta(breakoutBar);
@@ -863,12 +911,21 @@ export function detectRetest(
       || (direction === "long" ? closeLocation(breakoutBar) < 0.62 : closeLocation(breakoutBar) > 0.38)
       || (quoteVolumeRatio(breakoutHistory) < 1.15 && !breakoutFlowAligned)) continue;
 
-    const tagged = direction === "long"
-      ? last.low <= level + tolerance && last.close >= level + tolerance * 0.12
-        && last.close > last.open && closeLocation(last) >= 0.55
-      : last.high >= level - tolerance && last.close <= level - tolerance * 0.12
-        && last.close < last.open && closeLocation(last) <= 0.45;
-    if (!tagged) continue;
+    const breakoutCloseTime = breakoutBar.time + seconds;
+    if (latestCloseTime <= breakoutCloseTime) continue;
+    const lifecycle = evaluateDigashRetestLifecycle({
+      direction,
+      level,
+      breakoutAt: breakoutCloseTime,
+      breakoutClose: breakoutBar.close,
+      zoneLow: level - tolerance,
+      zoneHigh: level + tolerance,
+      candles: candles.filter((item) => item.time >= breakoutCloseTime),
+      intervalSeconds: seconds,
+      asOf: latestCloseTime,
+    });
+    if (lifecycle.stage !== "confirmed" || lifecycle.confirmedAt !== latestCloseTime) continue;
+
     const stopPrice = direction === "long"
       ? Math.min(last.low, level - atr * 0.12) - stopBuffer(level, atr)
       : Math.max(last.high, level + atr * 0.12) + stopBuffer(level, atr);
@@ -883,11 +940,64 @@ export function detectRetest(
       stopPrice,
       context,
       touches: 1,
-      description: `Ретест после пробоя ${candles.length - 1 - breakIndex} свеч. Цена вернулась в зону ${level.toPrecision(7)}, удержала прежний уровень и закрылась обратно по направлению пробоя.`,
+      description: `Первый ретест после закрытого пробоя: возврат в зону ${level.toPrecision(7)}, удержание уровня в новой роли и закрытая свеча реакции. Лимитный вход — только кандидат; факт исполнения не предполагается.`,
     });
     if (event) return event;
   }
   return null;
+}
+
+interface SourcedTrendPivot {
+  index: number;
+  time: number;
+  price: number;
+  confirmedAt: number;
+}
+
+function sourcedTrendPivots(
+  candlesInput: Candle[],
+  interval: Interval,
+  periodInput: number,
+  source: "high-low" | "close",
+): { candles: Candle[]; highs: SourcedTrendPivot[]; lows: SourcedTrendPivot[]; period: number } {
+  const candles = candlesInput.filter((item) => item.closed);
+  const period = Math.max(2, Math.round(periodInput));
+  const seconds = intervalSeconds(interval);
+  const highs: SourcedTrendPivot[] = [];
+  const lows: SourcedTrendPivot[] = [];
+  for (let index = period; index < candles.length - period; index += 1) {
+    const current = candles[index];
+    const high = source === "close" ? current.close : current.high;
+    const low = source === "close" ? current.close : current.low;
+    const left = candles.slice(index - period, index);
+    const right = candles.slice(index + 1, index + period + 1);
+    const highValues = [...left, ...right].map((item) => source === "close" ? item.close : item.high);
+    const lowValues = [...left, ...right].map((item) => source === "close" ? item.close : item.low);
+    const confirmedAt = candles[index + period].time + seconds;
+    if (highValues.every((value) => value < high)) highs.push({ index, time: current.time, price: high, confirmedAt });
+    if (lowValues.every((value) => value > low)) lows.push({ index, time: current.time, price: low, confirmedAt });
+  }
+  return { candles, highs, lows, period };
+}
+
+function linePathValidBetweenAnchors(
+  candles: Candle[],
+  first: SourcedTrendPivot,
+  second: SourcedTrendPivot,
+  side: "lower" | "upper",
+  source: "high-low" | "close",
+  tolerancePercent: number,
+): boolean {
+  const slope = (second.price - first.price) / (second.time - first.time);
+  if (!Number.isFinite(slope) || slope === 0) return false;
+  for (let index = first.index + 1; index <= second.index; index += 1) {
+    const candle = candles[index];
+    const projected = first.price + slope * (candle.time - first.time);
+    const reference = source === "close" ? candle.close : side === "lower" ? candle.low : candle.high;
+    const tolerance = Math.max(reference * tolerancePercent / 100, Math.abs(reference) * 1e-8);
+    if (side === "lower" ? reference < projected - tolerance : reference > projected + tolerance) return false;
+  }
+  return true;
 }
 
 export function detectTrendlineReaction(
@@ -899,64 +1009,218 @@ export function detectTrendlineReaction(
 ): FormationEvent | null {
   const last = lastClosed(candles);
   if (!last || candles.length < 60 || structure.atr <= 0) return null;
+  const period = context.trendlinePeriod ?? 20;
+  const historyBars = context.trendlineHistoryBars ?? 400;
+  const source = context.trendlineAnchorSource ?? "high-low";
+  const parsed = sourcedTrendPivots(candles.slice(-historyBars), interval, period, source);
+  if (parsed.candles.length < parsed.period * 2 + 12) return null;
+  const seconds = intervalSeconds(interval);
+  const closeTime = last.time + seconds;
+  const tolerance = Math.max(structure.atr * 0.12, last.close * 0.0003);
+  const tolerancePercent = DIGASH_TRENDLINE_TOLERANCE_PERCENT[interval] ?? 0.1;
+  const candidates: Array<{ side: "lower" | "upper"; first: SourcedTrendPivot; second: SourcedTrendPivot }> = [];
 
-  // Share the exact independent three-pivot builder with the Digash-style chart overlay.
-  // The ATR structure snapshot remains untouched for all other detectors.
-  const lines = calculateDigashTrendLines(candles.slice(-400), interval, 20);
-  if (!lines.length) return null;
+  for (const side of ["lower", "upper"] as const) {
+    const pivots = (side === "lower" ? parsed.lows : parsed.highs).slice(-10);
+    for (let firstIndex = 0; firstIndex < pivots.length - 1; firstIndex += 1) {
+      for (let secondIndex = firstIndex + 1; secondIndex < pivots.length; secondIndex += 1) {
+        const first = pivots[firstIndex];
+        const second = pivots[secondIndex];
+        const rising = second.price > first.price + tolerance * 0.1;
+        const falling = second.price < first.price - tolerance * 0.1;
+        if (side === "lower" ? !rising : !falling) continue;
+        if (!linePathValidBetweenAnchors(parsed.candles, first, second, side, source, tolerancePercent)) continue;
+        if (second.confirmedAt >= closeTime) continue;
+        candidates.push({ side, first, second });
+      }
+    }
+  }
+  candidates.sort((a, b) => b.second.confirmedAt - a.second.confirmedAt);
 
-  const atr = structure.atr;
-  const tolerance = Math.max(atr * 0.12, last.close * 0.0003);
-  for (const line of lines) {
-    if (line.touches < 3 || line.endTime <= line.startTime) continue;
-    const duration = line.endTime - line.startTime;
-    const slope = (line.endPrice - line.startPrice) / duration;
-    if (!Number.isFinite(slope) || Math.abs(slope) < Number.EPSILON) continue;
-
-    const linePrice = line.endPrice + slope * (last.time - line.endTime);
-    const isRisingSupport = line.side === "lower" && slope > 0;
-    const isFallingResistance = line.side === "upper" && slope < 0;
-    if (!isRisingSupport && !isFallingResistance) continue;
-
-    const relevantLevels = isRisingSupport
+  for (const candidate of candidates) {
+    const direction = candidate.side === "lower" ? "long" as const : "short" as const;
+    const lifecycle = evaluateDigashTrendlineBounce({
+      direction,
+      side: candidate.side,
+      firstAnchor: { time: candidate.first.time, price: candidate.first.price, confirmedAt: candidate.first.confirmedAt },
+      secondAnchor: { time: candidate.second.time, price: candidate.second.price, confirmedAt: candidate.second.confirmedAt },
+      anchorSource: source,
+      period: parsed.period,
+      touchTolerance: tolerance,
+      issuedAt: candidate.second.confirmedAt,
+      minimumTouchesToConfirm: 3,
+      entryPlan: "direct-trendline-bounce",
+      candles: parsed.candles.filter((item) => item.time >= candidate.second.confirmedAt),
+      intervalSeconds: seconds,
+      asOf: closeTime,
+    });
+    if (lifecycle.stage !== "confirmed" || lifecycle.confirmedAt !== closeTime) continue;
+    const linePrice = lifecycle.projectedLinePrice ?? last.close;
+    const relevantLevels = direction === "long"
       ? levelsForSide(structure, "support")
       : levelsForSide(structure, "resistance");
     const horizontalConfluence = relevantLevels.some((level) =>
-      Math.abs(level.price - linePrice) <= Math.max(atr * 0.45, linePrice * 0.001),
+      Math.abs(level.price - linePrice) <= Math.max(structure.atr * 0.45, linePrice * 0.001),
     );
+    const stopPrice = direction === "long"
+      ? Math.min(last.low, linePrice - tolerance * 0.2) - stopBuffer(linePrice, structure.atr)
+      : Math.max(last.high, linePrice + tolerance * 0.2) + stopBuffer(linePrice, structure.atr);
+    const event = buildTradeEvent({
+      kind: "Trendline", candles, structure, symbol, interval, direction,
+      levelPrice: linePrice, stopPrice, context, touches: lifecycle.touchCount,
+      extraConfluence: horizontalConfluence ? 1 : 0,
+      description: `Отскок от наклонной ${candidate.side === "lower" ? "восходящей поддержки" : "нисходящего сопротивления"}: две подтверждённые точки задают линию, третье касание и направленная реакция свечи подтверждают формацию (${source === "close" ? "Close" : "High/Low"}, period ${parsed.period}). ${horizontalConfluence ? "Есть совпадение с горизонтальным уровнем." : "Горизонтальное совпадение не обязательно."}`,
+    });
+    if (event) return {
+      ...event,
+      trendlineBounceModel: {
+        side: candidate.side,
+        anchors: [
+          { time: candidate.first.time, price: candidate.first.price, confirmedAt: candidate.first.confirmedAt },
+          { time: candidate.second.time, price: candidate.second.price, confirmedAt: candidate.second.confirmedAt },
+        ],
+        anchorSource: source,
+        period: parsed.period,
+        touchTolerance: tolerance,
+      },
+    };
+  }
+  return null;
+}
 
-    if (isRisingSupport
-      && last.low <= linePrice + tolerance
-      && last.close > linePrice + atr * 0.08
-      && last.close > last.open
-      && closeLocation(last) >= 0.58) {
-      const stopPrice = Math.min(last.low, linePrice - tolerance * 0.2) - stopBuffer(linePrice, atr);
-      const event = buildTradeEvent({
-        kind: "Trendline", candles, structure, symbol, interval, direction: "long",
-        levelPrice: linePrice, stopPrice, context, touches: 3,
-        extraConfluence: horizontalConfluence ? 1 : 0,
-        description: "Реакция от подтверждённой восходящей трёхточечной линии Digash-модели. " +
-          "Линия прошла проверку всей траектории теней; " +
-          (horizontalConfluence ? "есть совпадение с горизонтальным уровнем." : "горизонтальное совпадение не требуется."),
-      });
-      if (event) return event;
-    }
+export function detectTrendlineBreak(
+  candles: Candle[],
+  structure: StructureSnapshot,
+  symbol: string,
+  interval: Interval,
+  context: FormationMarketContext = {},
+): FormationEvent | null {
+  const last = lastClosed(candles);
+  if (!last || candles.length < 80 || structure.atr <= 0) return null;
+  const period = context.trendlinePeriod ?? 20;
+  const historyBars = context.trendlineHistoryBars ?? 400;
+  const source = context.trendlineAnchorSource ?? "high-low";
+  const parsed = sourcedTrendPivots(candles.slice(-historyBars), interval, period, source);
+  if (parsed.candles.length < parsed.period * 2 + 12) return null;
+  const seconds = intervalSeconds(interval);
+  const closeTime = last.time + seconds;
+  const tolerancePercent = DIGASH_TRENDLINE_TOLERANCE_PERCENT[interval] ?? 0.1;
+  const breakTolerance = Math.max(structure.atr * 0.08, last.close * 0.00025);
 
-    if (isFallingResistance
-      && last.high >= linePrice - tolerance
-      && last.close < linePrice - atr * 0.08
-      && last.close < last.open
-      && closeLocation(last) <= 0.42) {
-      const stopPrice = Math.max(last.high, linePrice + tolerance * 0.2) + stopBuffer(linePrice, atr);
-      const event = buildTradeEvent({
-        kind: "Trendline", candles, structure, symbol, interval, direction: "short",
-        levelPrice: linePrice, stopPrice, context, touches: 3,
-        extraConfluence: horizontalConfluence ? 1 : 0,
-        description: "Реакция от подтверждённой нисходящей трёхточечной линии Digash-модели. " +
-          "Линия прошла проверку всей траектории теней; " +
-          (horizontalConfluence ? "есть совпадение с горизонтальным уровнем." : "горизонтальное совпадение не требуется."),
-      });
-      if (event) return event;
+  for (const side of ["lower", "upper"] as const) {
+    const pivots = (side === "lower" ? parsed.lows : parsed.highs).slice(-14);
+    for (let firstIndex = 0; firstIndex < pivots.length - 2; firstIndex += 1) {
+      for (let lastIndex = firstIndex + 2; lastIndex < pivots.length; lastIndex += 1) {
+        for (let middleIndex = firstIndex + 1; middleIndex < lastIndex; middleIndex += 1) {
+          const first = pivots[firstIndex];
+          const middle = pivots[middleIndex];
+          const final = pivots[lastIndex];
+          if (side === "lower"
+            ? !(first.price <= middle.price && middle.price <= final.price)
+            : !(first.price >= middle.price && middle.price >= final.price)) continue;
+          const slope = (final.price - first.price) / (final.time - first.time);
+          if (side === "lower" ? slope <= 0 : slope >= 0) continue;
+          const projectedMiddle = first.price + slope * (middle.time - first.time);
+          const anchorTolerance = middle.price * tolerancePercent / 100;
+          if (Math.abs(middle.price - projectedMiddle) > anchorTolerance) continue;
+          const issuedAt = final.confirmedAt;
+          if (issuedAt >= closeTime) continue;
+
+          // A candidate line must have held before this bar. The current bar is
+          // deliberately excluded here so the lifecycle can label its wick
+          // probe or close-confirmed break without look-ahead.
+          let held = true;
+          for (let index = first.index + 1; index < parsed.candles.length - 1; index += 1) {
+            const item = parsed.candles[index];
+            const projected = first.price + slope * (item.time - first.time);
+            const reference = source === "close" ? item.close : side === "lower" ? item.low : item.high;
+            const pathTolerance = Math.max(reference * tolerancePercent / 100, Math.abs(reference) * 1e-8);
+            if (side === "lower" ? reference < projected - pathTolerance : reference > projected + pathTolerance) {
+              held = false;
+              break;
+            }
+          }
+          if (!held) continue;
+
+          const lifecycle = evaluateDigashTrendlineBreak({
+            side,
+            anchors: [
+              { time: first.time, price: first.price, confirmedAt: first.confirmedAt },
+              { time: middle.time, price: middle.price, confirmedAt: middle.confirmedAt },
+              { time: final.time, price: final.price, confirmedAt: final.confirmedAt },
+            ],
+            anchorSource: source,
+            period: parsed.period,
+            anchorTolerance,
+            breakTolerance,
+            issuedAt,
+            confirmationMode: "first-close",
+            candles: parsed.candles.filter((item) => item.time >= issuedAt),
+            intervalSeconds: seconds,
+            asOf: closeTime,
+          });
+
+          if (lifecycle.stage === "confirmed" && lifecycle.confirmedAt === closeTime) {
+            const base = candles.slice(-7, -1);
+            const stopPrice = lifecycle.direction === "long"
+              ? Math.min(...base.map((item) => item.low), lifecycle.linePriceAtAsOf - breakTolerance) - stopBuffer(lifecycle.linePriceAtAsOf, structure.atr)
+              : Math.max(...base.map((item) => item.high), lifecycle.linePriceAtAsOf + breakTolerance) + stopBuffer(lifecycle.linePriceAtAsOf, structure.atr);
+            const event = buildTradeEvent({
+              kind: "Trendline break", candles, structure, symbol, interval,
+              direction: lifecycle.direction, levelPrice: lifecycle.linePriceAtAsOf,
+              stopPrice, context, touches: 3,
+              description: `${side === "lower" ? "Пробой восходящей поддержки вниз" : "Пробой нисходящего сопротивления вверх"}: закрытие свечи прошло за подтверждённую трёхточечную линию (${source === "close" ? "Close" : "High/Low"}, period ${period}). Использовано подтверждение одним закрытием; двухсвечное подтверждение не навязывается. Ретест сломанной линии отслеживается отдельно.`,
+            });
+            return event ? {
+              ...event,
+              lifecycleStage: "confirmed",
+              lifecycleDetail: "TRENDLINE BREAK · CONFIRMED",
+              trendlineBreakModel: {
+                side,
+                anchors: [
+                  { time: first.time, price: first.price, confirmedAt: first.confirmedAt },
+                  { time: middle.time, price: middle.price, confirmedAt: middle.confirmedAt },
+                  { time: final.time, price: final.price, confirmedAt: final.confirmedAt },
+                ],
+                anchorSource: source,
+                period: parsed.period,
+                anchorTolerance,
+                breakTolerance,
+                issuedAt,
+              },
+            } : null;
+          }
+
+          if (lifecycle.stage === "wick-pierce" && lifecycle.wickRejectedAt === closeTime) {
+            const event = buildContextEvent({
+              kind: "Trendline break", candles, structure, symbol, interval,
+              direction: lifecycle.direction,
+              levelPrice: lifecycle.linePriceAtAsOf,
+              context,
+              idSuffix: `wick-${side}-${first.time}-${middle.time}-${final.time}-${last.time}`,
+              description: `Ложный прокол ${side === "lower" ? "восходящей поддержки" : "нисходящего сопротивления"}: тень прошла линию, но свеча закрылась на исходной стороне. Это не подтверждённый пробой.`,
+            });
+            if (event) return {
+              ...event,
+              lifecycleStage: "wick-pierce",
+              lifecycleDetail: "WICK PIERCE · REJECTED",
+              trendlineBreakModel: {
+                side,
+                anchors: [
+                  { time: first.time, price: first.price, confirmedAt: first.confirmedAt },
+                  { time: middle.time, price: middle.price, confirmedAt: middle.confirmedAt },
+                  { time: final.time, price: final.price, confirmedAt: final.confirmedAt },
+                ],
+                anchorSource: source,
+                period: parsed.period,
+                anchorTolerance,
+                breakTolerance,
+                issuedAt,
+              },
+            };
+          }
+        }
+      }
     }
   }
   return null;

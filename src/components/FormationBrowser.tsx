@@ -34,8 +34,11 @@ const kinds: Array<"All" | FormationKind> = [
   "Level fakeout",
   "Retest",
   "Structure break",
+  "MSS",
+  "BOS",
   "Market structure",
   "Trendline",
+  "Trendline break",
   "Consolidation",
   "Density reaction",
   "Volume splash",
@@ -112,7 +115,11 @@ function EventDetails({ event }: { event: FormationEvent }) {
         {event.kind === "Level breakout" && event.levelPrices && event.levelPrices.length > 1 && (
           <div><span>LEVELS</span><strong>{event.levelPrices.map(formatPrice).join(" · ")}</strong></div>
         )}
-        <div><span>TYPE</span><strong>{event.kind === "Level breakout" ? "PRE-BREAKOUT WATCH" : "CONTEXT ONLY"}</strong></div>
+        {event.kind === "MSS" && event.retestZoneLow !== undefined && event.retestZoneHigh !== undefined && (
+          <div><span>FIRST RETEST ZONE</span><strong>{formatPrice(event.retestZoneLow)} – {formatPrice(event.retestZoneHigh)}</strong></div>
+        )}
+        <div><span>TYPE</span><strong>{event.kind === "Level breakout" ? "PRE-BREAKOUT WATCH" : event.kind === "MSS" ? "STRUCTURE SHIFT · RETEST ENTRY" : event.lifecycleDetail ?? "CONTEXT ONLY"}</strong></div>
+        {event.lifecycleDetail && event.kind !== "Level breakout" && <div><span>STAGE</span><strong>{event.lifecycleDetail}</strong></div>}
         {event.qualityScore !== undefined && <div><span>ACTIVITY / QUALITY</span><strong>{event.qualityScore}/100 · {event.qualityGrade}</strong></div>}
       </div>
     );
@@ -123,6 +130,7 @@ function EventDetails({ event }: { event: FormationEvent }) {
       <div><span>ENTRY</span><strong>{formatPrice(event.entryPrice)}</strong></div>
       <div><span>INVALIDATION</span><strong>{event.invalidationPrice === undefined ? "—" : formatPrice(event.invalidationPrice)}</strong></div>
       <div><span>TARGET · {event.riskReward === undefined ? "—" : event.riskReward.toFixed(1) + "R"}</span><strong>{event.targetPrice === undefined ? "—" : formatPrice(event.targetPrice)}</strong></div>
+      {event.lifecycleDetail && <div><span>STAGE</span><strong>{event.lifecycleDetail}</strong></div>}
       {event.qualityScore !== undefined && <div><span>QUALITY</span><strong>{event.qualityScore}/100 · {event.qualityGrade}</strong></div>}
     </div>
   );
@@ -325,6 +333,31 @@ function FormationDetailChart({ event }: { event: FormationEvent }) {
       ]);
     }
 
+    if (event.trendlineBreakModel) {
+      const model = event.trendlineBreakModel;
+      const first = model.anchors[0];
+      const last = model.anchors[2];
+      const duration = last.time - first.time;
+      if (duration > 0) {
+        const slope = (last.price - first.price) / duration;
+        const projected = first.price + slope * (lastTime - first.time);
+        const brokenLine = chart.addSeries(LineSeries, {
+          color: model.side === "lower" ? "rgba(224,107,125,.98)" : "rgba(56,185,140,.98)",
+          lineWidth: 2,
+          lineStyle: 2,
+          crosshairMarkerVisible: false,
+          lastValueVisible: false,
+          priceLineVisible: false,
+          pointMarkersVisible: true,
+          title: model.side === "lower" ? "BROKEN RISING SUPPORT" : "BROKEN FALLING RESISTANCE",
+        });
+        brokenLine.setData([
+          { time: first.time as UTCTimestamp, value: first.price },
+          { time: lastTime as UTCTimestamp, value: projected },
+        ]);
+      }
+    }
+
     candleSeries.createPriceLine({
       price: event.levelPrice,
       color: "rgba(151,129,241,.95)",
@@ -343,6 +376,21 @@ function FormationDetailChart({ event }: { event: FormationEvent }) {
         axisLabelVisible: true,
         title: "LEVEL " + (index + 1),
       });
+    }
+    if (event.retestZoneLow !== undefined && event.retestZoneHigh !== undefined) {
+      for (const [price, title] of [
+        [event.retestZoneLow, "MSS RETEST ZONE LOW"],
+        [event.retestZoneHigh, "MSS RETEST ZONE HIGH"],
+      ] as const) {
+        candleSeries.createPriceLine({
+          price,
+          color: "rgba(151,129,241,.72)",
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title,
+        });
+      }
     }
     candleSeries.createPriceLine({
       price: event.entryPrice,
@@ -453,8 +501,11 @@ function FormationDetailModal({ event, onClose }: { event: FormationEvent; onClo
             {event.kind === "Level breakout" && !!event.levelPrices?.length && (
               <div><span>ALL WATCH LEVELS</span><strong>{event.levelPrices.map(formatPrice).join(" · ")}</strong></div>
             )}
-            <div><span>{event.kind === "Level breakout" ? "ALERT TYPE" : "QUALITY"}</span><strong>{event.kind === "Level breakout" ? "PRE-BREAKOUT WATCH" : String(event.qualityScore ?? "—") + "/100 · " + (event.qualityGrade ?? "—")}</strong></div>
-            <div><span>TRADE PLAN</span><strong>NOT GENERATED</strong></div>
+            <div><span>{event.lifecycleDetail ? "LIFECYCLE" : event.kind === "Level breakout" ? "ALERT TYPE" : "QUALITY"}</span><strong>{event.lifecycleDetail ?? (event.kind === "Level breakout" ? "PRE-BREAKOUT WATCH" : String(event.qualityScore ?? "—") + "/100 · " + (event.qualityGrade ?? "—"))}</strong></div>
+            {event.kind === "MSS" && event.retestZoneLow !== undefined && event.retestZoneHigh !== undefined && (
+              <div><span>FIRST RETEST ZONE</span><strong>{formatPrice(event.retestZoneLow)} – {formatPrice(event.retestZoneHigh)}</strong></div>
+            )}
+            <div><span>TRADE PLAN</span><strong>{event.kind === "MSS" ? "WAITING FOR FIRST RETEST" : "NOT GENERATED"}</strong></div>
           </div>
         ) : (
           <div className="formation-detail-plan">
@@ -611,7 +662,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
     const kindMatch = activeKind === "All" || event.kind === activeKind;
     const symbolMatch = selectedSymbols.includes(event.symbol);
     const intervalMatch = selectedIntervals.includes(event.interval);
-    const queryMatch = !query || (event.symbol + " " + event.kind).toLowerCase().includes(query.toLowerCase());
+    const queryMatch = !query || (event.symbol + " " + event.kind + " " + (event.lifecycleDetail ?? "") + " " + event.description).toLowerCase().includes(query.toLowerCase());
     const statusMatch = activeStatus === "All"
       || (activeStatus === "resolved"
         ? event.status === "target_reached" || event.status === "invalidated" || event.status === "expired" || (event.isContextOnly && event.status === "confirmed")
@@ -620,8 +671,19 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
   }), [events, activeKind, selectedSymbols, selectedIntervals, query, activeStatus]);
 
   const stats = useMemo(() => getFormationStats(filtered), [filtered]);
-  const confirmed = filtered.filter((event) => (event.status === "confirmed" && !event.isContextOnly) || (event.status === "forming" && event.kind === "Level breakout")).length;
-  const resolved = filtered.filter((event) => event.status === "target_reached" || event.status === "invalidated" || event.status === "expired" || (event.isContextOnly && event.status === "confirmed")).length;
+  const activeStages = new Set([
+    "watch", "triggered", "progressing", "waiting-for-retest", "approaching",
+    "touched", "retesting", "break-candidate", "swept",
+  ]);
+  const confirmed = filtered.filter((event) =>
+    (event.status === "confirmed" && !event.isContextOnly)
+    || (event.isContextOnly && activeStages.has(event.lifecycleStage ?? "watch"))
+  ).length;
+  const resolved = filtered.filter((event) =>
+    event.status === "target_reached" || event.status === "invalidated" || event.status === "expired"
+    || (event.kind === "MSS" && event.isContextOnly && event.lifecycleStage === "confirmed")
+    || (event.kind === "Level breakout" && event.lifecycleStage === "completed")
+  ).length;
   const resolvedTrades = filtered.filter((event) => !event.isContextOnly && (event.status === "target_reached" || event.status === "invalidated")).length;
   const winCount = filtered.filter((event) => !event.isContextOnly && event.status === "target_reached").length;
   const winRate = resolvedTrades ? (winCount / resolvedTrades) * 100 : null;
@@ -632,7 +694,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
         <div>
           <div className="eyebrow"><Layers3 size={12} /> DETECTION FEED</div>
           <h2>Formation Browser</h2>
-          <p>Сканируются выбранные монеты и ТФ в реальном времени. Пробой уровня публикуется при подходе цены к swing-уровню; остальные формации подтверждаются по закрытию. BTC, ETH и SOL исключены из формаций.</p>
+          <p>Live-поиск горизонтальных пробоев и отскоков, ретестов и заколов, наклонок, MSS/BOS и слома трендовой. Многошаговые формации показывают текущую стадию; MSS становится торговым кандидатом только после удержанного первого ретеста. BTC, ETH и SOL исключены из формаций.</p>
         </div>
         {!compact && (
           <div className="formation-summary-stats">
@@ -740,7 +802,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
         <div className="formation-empty">
           <div className="formation-empty-icon"><Activity size={19} /></div>
           <strong>{selectedSymbols.length ? "Ожидаем новые формации" : "Выбери монеты для сканирования"}</strong>
-          <span>{selectedSymbols.length ? "FoWi ищет приближение к горизонтальным уровням в реальном времени; остальные сигналы подтверждает после закрытия свечи." : "Открой выборку монет и выбери топ-20, избранное или свой список."}</span>
+          <span>{selectedSymbols.length ? "FoWi отслеживает подходы, закрытия, первые ретесты, отложенные возвраты после закола и стадии MSS/BOS на выбранных ТФ." : "Открой выборку монет и выбери топ-20, избранное или свой список."}</span>
         </div>
       )}
 

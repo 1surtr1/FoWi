@@ -1,7 +1,7 @@
 # Digash reference examples — v1
 
-**Captured:** 14 December 2026  
-**Source:** public Digash formation walkthrough video, https://www.youtube.com/watch?v=MWGTl0QC2y0  
+**Captured:** 14 December 2026
+**Source:** public Digash formation walkthrough video, https://www.youtube.com/watch?v=MWGTl0QC2y0
 **Purpose:** first manually transcribed reference set for FoWi detector validation.
 
 ## Examples collected
@@ -44,4 +44,4 @@ Structured records: `digash-reference-examples-v1.json`.
 
 ## Timestamp sanity check — PIPPINUSDT
 
-The Telegram-style footer in the PIPPINUSDT screenshot displays **22 Aug 2026, 15:50**. I checked the Binance USD-M public daily archive for `PIPPINUSDT` 1m on 22 Aug 2026 (not the rate-limited live API). Its candles around both 12:50 UTC and 15:50 UTC trade near 0.019, while the screenshot chart displays about 0.3931. Therefore the footer is not a reliable chart-event timestamp (it is likely the message/post time, and/or the chart comes from another historical period/venue). No candle alignment has been assigned. This is now an explicit negative check, not a data point.
+A zoomed crop confirms that the Telegram-style footer displays **22 Jan 2026, 15:50** (not August). I checked the Binance USD-M public monthly archive for `PIPPINUSDT` 1m in January 2026. The UTC day range on 22 Jan was approximately 0.35886–0.42000, so the screenshot's displayed price around 0.3931 is compatible with that day. However, the 15:50 UTC candle closed near 0.37949; the screenshot's exact market timestamp and the Telegram display timezone are not proven. The reference is therefore only day-level contextual evidence, not an exact candle-aligned fixture.

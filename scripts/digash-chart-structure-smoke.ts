@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import type { Candle } from "../src/types";
 import { calculateStructure } from "../src/lib/structure";
 import {
+  DIGASH_FORMATION_MIN_PIVOT_AGE_MINUTES,
+  selectDigashFormationLevelPair,
+} from "../src/lib/digashFormationLevelSelector";
+import {
   calculateDigashTrendLines,
   calculateDigashVisualLevels,
   DIGASH_TRENDLINE_TOLERANCE_PERCENT,
@@ -103,6 +107,57 @@ const tooYoung = calculateDigashVisualLevels(levelHistory, {
   digashLevelMinimumAgeHours: 10,
 });
 assert.equal(tooYoung.length, 0, "The configured minimum age must filter young chart levels");
+
+// ---------------------------------------------------------------------------
+// Experimental formation-level selector: independent 60-minute pivot-age
+// filter for 1m/5m public breakout alerts. The base chart renderer is intact.
+// ---------------------------------------------------------------------------
+assert.deepEqual(DIGASH_FORMATION_MIN_PIVOT_AGE_MINUTES, { "1m": 60, "5m": 60 });
+const selectorHistory: Candle[] = [
+  ...Array.from({ length: 400 - levelHistory.length }, (_, index) => {
+    const close = 80 + index * 0.08;
+    return makeCandle(index, 400, { open: close, close, high: close + 0.01, low: close - 0.01, volume: 1 });
+  }),
+  ...levelHistory,
+];
+const formationResistance = selectDigashFormationLevelPair(
+  selectorHistory,
+  digashSettings,
+  "1m",
+  "resistance",
+  now * 1000,
+);
+assert.equal(formationResistance.status, "selected");
+assert.equal(formationResistance.minimumPivotAgeMinutes, 60);
+assert.equal(formationResistance.availableLevels, 2, "The 50-minute pivot must be filtered while the 90- and 130-minute pivots remain");
+assert.deepEqual(
+  formationResistance.levels.map((level) => level.price),
+  [110.85, 111],
+  "The selector must return the two nearest surviving same-side pivots in price-distance order",
+);
+const unsupportedFormationTf = selectDigashFormationLevelPair(
+  selectorHistory,
+  digashSettings,
+  "15m",
+  "resistance",
+  now * 1000,
+);
+assert.equal(unsupportedFormationTf.status, "unvalidated-timeframe", "Do not extend the 1m/5m age hypothesis to unsupported timeframes");
+const formationResistance5m = selectDigashFormationLevelPair(
+  selectorHistory,
+  digashSettings,
+  "5m",
+  "resistance",
+  now * 1000,
+);
+assert.equal(formationResistance5m.status, "selected", "The research selector is currently validated for both 1m and 5m");
+assert.deepEqual(formationResistance5m.levels.map((level) => level.price), [110.85, 111]);
+assert.equal(
+  selectDigashFormationLevelPair(levelHistory, digashSettings, "1m", "resistance", now * 1000).status,
+  "insufficient-history",
+  "Do not use the 60-minute selector without the validated 400 completed-bar window",
+);
+assert.deepEqual(calculateDigashVisualLevels(levelHistory, digashSettings).map((level) => level.price), digashLevels.map((level) => level.price), "The experiment must not mutate the chart-level generator");
 
 const withLiveCandle = [
   ...levelHistory,

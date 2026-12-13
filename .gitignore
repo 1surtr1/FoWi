@@ -20,3 +20,5 @@ coverage/
 release/
 .DS_Store
 dist-electron/
+
+/data/historical/

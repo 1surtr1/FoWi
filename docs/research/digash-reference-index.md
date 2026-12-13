@@ -120,3 +120,63 @@ The first six manually transcribed public-video references are now stored in `di
 The set currently contains two Structure Break cards (KAIAUSDT 5m and ZKCUSDT 1m), one Level Retest chart (KAIUSDT 5m), one Consolidation chart (PIPPINUSDT 1m), and two pre-touch density-wall watch messages (1000PEPEUSDT Futures and ZECUSDT Spot). Source screenshots remain in `evidence/`.
 
 Important: these are visual references, not raw OHLCV or event payloads. Exact event timestamps and trade outcomes are not exposed. The density messages are watch candidates, not confirmed bounces. The ZKC level transcription is partly occluded and flagged for manual review. Do not use this set to claim precision/recall or detector parity.
+## Additional official strategy-video leads — 14 December 2026
+
+The official Digash Telegram channel links four more focused strategy videos:
+
+| Strategy | Video | What the channel says it covers | Research use |
+|---|---|---|---|
+| Level retest | https://youtu.be/B-pM6EURHL0 | Formation variants, entry points, stops and targets. | Extract distinct retest entry/confirmation variants; don't infer exact candle thresholds from the title. |
+| Structure break | https://youtu.be/qG0xxQQ6Zcc | Formation appearance, entry, stop, target and position management. | Separate the formation trigger from the later trade-management plan. |
+| Density bounce | https://youtu.be/fDetgd02llA | How to find setups, entry, stop, target and trade management. | Capture L2 wall lifecycle and distinguish a wall watch from a confirmed bounce. |
+| Volume splash / active-coin selection | https://youtu.be/gZqCgTU7aRg | Finding active coins where volume and money are increasing. | Treat as a possible market-activity filter; do not assume it is a trade-entry signal. |
+
+The official channel's related product update says volume-spike sorting/alerts can be configured from 5 minutes to 24 hours, with a spike multiplier filter and a price-change filter for direction. That is public evidence about the screener's activity filter and alert UX; it does **not** disclose the private Formation detector's exact multiplier or baseline. See the channel's post at https://t.me/s/DigashLive?before=72.
+
+These links were verified from Digash's own Telegram channel. YouTube exposed Russian automatic-caption tracks for the videos, but direct timed-text retrieval returned empty bodies in this session; no transcript-derived technical rule is claimed here. The next visual/transcript pass should inspect these four videos and timestamp any concrete examples, entry/stop/target drawings and explicit invalidation statements.
+
+
+## F. Public breakout alerts and chronological selector validation — 14 Dec 2026
+
+A wider scrape of the free public channel now contains 231 unique level-break alert posts across two non-overlapping post-ID/time windows:
+
+- Discovery window: 117 alerts, 4 Dec 2026 20:05 UTC through 13 Dec 2026 15:14 UTC.
+- Earlier chronological holdout: 114 alerts, 25 Nov 2026 21:33 UTC through 4 Dec 2026 07:25 UTC.
+
+The discovery and holdout sets have different post IDs. All 114 holdout events have exact-date Binance Vision USD-M archives plus preceding continuous candle history. In the discovery sample, seven alerts remain unavailable/stale and two SOL alerts conflict with FoWi's current symbol exclusion policy.
+
+The chart-level generator reproduces published level prices with 207/218 individual levels within 25 bps in the discovery set and 225/231 in the earlier holdout. This is chart-geometry matching, not private detector parity.
+
+A separate experimental selector uses 400 completed bars, a minimum pivot age of 60 minutes and nearest-two selection. It matches the published pair within 25 bps:
+- Discovery: 81/95 eligible 1m/5m alerts (1m 69/78, 5m 12/17).
+- Earlier holdout: 86/97 (1m 72/82, 5m 14/15).
+
+The selector hypothesis is documented in `digash-formation-level-selector-hypothesis-2026-12-14.md` and implemented separately in `src/lib/digashFormationLevelSelector.ts`. It has not been wired into the production detector. The current detector, chart renderer and ATR engine remain unchanged.
+
+
+## G. Price-to-level distance in volatility units — 14 Dec 2026
+
+The public breakout audit now calculates Wilder ATR(14) from completed historical candles only. Distance from the previous completed close to the nearest published level was normalized by ATR:
+
+- Discovery median: 1m 2.13 ATR (n=78), 5m 2.02 ATR (n=17), 15m 2.29 ATR (n=10).
+- Earlier holdout median: 1m 1.90 ATR (n=82), 5m 1.66 ATR (n=15), 15m 2.52 ATR (n=12).
+- A 2.5-ATR cap covers about 65–71% of 1m alerts and 65–73% of 5m alerts across the two samples. The 15m spread is wider and its sample remains small.
+
+This is descriptive evidence that level distance is more comparable in volatility units than as a fixed price percentage. It is **not** evidence that Digash uses a 2.5-ATR threshold: the cap misses roughly one-third of 1m/5m public alerts, and Telegram time may lag the actual internal trigger. No distance gate has been added to the selector or production detector.
+
+
+## H. Level-break lifecycle — official tutorials and historical follow-up (14 Dec 2026)
+
+Three official Digash training videos were reviewed with Russian auto-captions:
+
+- `LrktB-HyfDA` (https://youtu.be/LrktB-HyfDA): 00:55–01:44 describes three breakout trading modes; 01:46–02:01 states the impulse entry is the first-level crossing; 02:01–02:35 describes entering the first level and riding the cascade.
+- `DfO9TygCTnc` (https://youtu.be/DfO9TygCTnc): 00:36–01:18 repeats the three modes; 05:14–05:20 describes a user-configured approach notification before the trader takes the impulse.
+- `DZ9yhZfBa_4` (https://youtu.be/DZ9yhZfBa_4): 02:39–03:10 describes entry at/just before stops activate on the crossing; 04:35–04:46 describes exiting after the final levels are crossed and resistance appears.
+
+The V2 historical lifecycle audit now separately records first near/far wick, far-level close, two/three consecutive far closes, same-bar near-wick rejection, retest back inside the band, and a full reclaim to the original side. At the one-hour horizon, among 1m alerts with two consecutive far closes, the first subsequent return was:
+- Discovery: held beyond 8/29; returned inside the band 13/29; returned to the original side 8/29.
+- Earlier holdout: held beyond 13/32; returned inside 12/32; returned to the original side 7/32.
+
+The historical sample does not establish a universal Formation alert TTL. Do not confuse the tutorial's order-book density lifetime or visible level lifetime settings with the lifecycle of the public Formation alert.
+
+Research-only state evaluator: `src/lib/digashLevelBreakoutLifecycle.ts`; smoke test: `scripts/digash-level-breakout-lifecycle-smoke.ts`; full spec: `digash-breakout-lifecycle-spec-2026-12-14.md`; V2 analysis: `digash-public-breakout-lifecycle-v2-2026-12-14.md`. This model is not connected to the production scanner.

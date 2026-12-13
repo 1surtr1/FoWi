@@ -1,7 +1,7 @@
 # Digash desktop client reverse-engineering notes
 
-**Inspected:** 13 December 2026  
-**App:** Digash macOS 1.0.46  
+**Inspected:** 13 December 2026
+**App:** Digash macOS 1.0.46
 **Method:** read-only inspection of the installed Electron package, static Angular bundles and the already-authenticated app's own Network panel. No premium gate, access code, session token or request authorization was bypassed.
 
 ## 1. Main finding

@@ -1,7 +1,7 @@
 # FoWi detector audit against the Digash public formation catalog
 
-**Date:** 13 December 2026  
-**Audited branch:** `feature/digash-visual-structure`  
+**Date:** 13 December 2026
+**Audited branch:** `feature/digash-visual-structure`
 **Source inspected:** `src/lib/formationDetectors.ts`, `src/lib/formationScanner.ts`, `src/types.ts`, `scripts/formation-v2-smoke.ts`, `docs/design/FORMATION_DETECTORS.md`.
 
 This is a static source audit. It is not a runtime test and does not establish parity with Digash.

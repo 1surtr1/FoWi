@@ -145,7 +145,10 @@
       ],
       "properties": {
         "firstVisibleAt": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "date-time"
         },
         "candidateAt": {

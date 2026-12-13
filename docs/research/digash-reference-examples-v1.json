@@ -1,0 +1,382 @@
+[
+  {
+    "schemaVersion": 1,
+    "source": {
+      "url": "https://www.youtube.com/watch?v=MWGTl0QC2y0",
+      "kind": "public_video",
+      "capturedAt": "2026-12-07T22:53:23Z",
+      "videoTimeSeconds": 174,
+      "notes": "Formation walkthrough frame 02:54. Two result cards visibly label the setup as «Слом структуры»."
+    },
+    "market": {
+      "symbol": "KAIAUSDT",
+      "exchange": "Binance",
+      "marketType": "usd_m",
+      "interval": "5m"
+    },
+    "label": {
+      "displayedName": "Слом структуры",
+      "normalizedType": "StructureBreak",
+      "confidence": "confirmed",
+      "direction": "unknown",
+      "tradeHorizon": "scalping"
+    },
+    "observation": {
+      "firstVisibleAt": null,
+      "candidateAt": null,
+      "confirmedAt": null,
+      "invalidatedAt": null,
+      "expiredAt": null,
+      "entryPrice": null,
+      "stopPrice": null,
+      "targetPrice": null,
+      "resolution": "unknown",
+      "outcomePercent": null,
+      "geometry": {
+        "levels": [
+          0.07631,
+          0.07789,
+          0.08045
+        ],
+        "currency": "USDT",
+        "visibleContext": "Three horizontal price levels; card text explicitly says the formation is based on these levels and consolidation/protorgovka.",
+        "chartContext": "Price previously sold off, then rebounded from a low and is trading around/under the cluster of marked levels.",
+        "lifecycleStage": "unknown"
+      }
+    },
+    "evidence": {
+      "screenshotOrClip": "evidence/digash-formations-02-54-formation-cards-fullscreen.png",
+      "ohlcvAvailable": false,
+      "ohlcvFile": null,
+      "orderbookReplayAvailable": false,
+      "orderbookFile": null,
+      "notes": "Exact symbol, interval, label and three levels are readable in the card. No raw candles or entry/stop/target are exposed in this frame."
+    },
+    "annotation": {
+      "annotator": "FoWi research",
+      "reviewedBy": "",
+      "notes": "Strong labelled visual reference for StructureBreak geometry; not enough to infer trigger or invalidation thresholds.",
+      "tags": [
+        "structure-break",
+        "three-level-cluster",
+        "visual-reference"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "source": {
+      "url": "https://www.youtube.com/watch?v=MWGTl0QC2y0",
+      "kind": "public_video",
+      "capturedAt": "2026-12-07T22:53:23Z",
+      "videoTimeSeconds": 174,
+      "notes": "Second card visible in the same formation-browser frame."
+    },
+    "market": {
+      "symbol": "ZKCUSDT",
+      "exchange": "Binance",
+      "marketType": "usd_m",
+      "interval": "1m"
+    },
+    "label": {
+      "displayedName": "Слом структуры",
+      "normalizedType": "StructureBreak",
+      "confidence": "confirmed",
+      "direction": "unknown",
+      "tradeHorizon": "scalping"
+    },
+    "observation": {
+      "firstVisibleAt": null,
+      "candidateAt": null,
+      "confirmedAt": null,
+      "invalidatedAt": null,
+      "expiredAt": null,
+      "entryPrice": null,
+      "stopPrice": null,
+      "targetPrice": null,
+      "resolution": "unknown",
+      "outcomePercent": null,
+      "geometry": {
+        "levels": [
+          0.12725,
+          0.13165,
+          0.13425
+        ],
+        "currency": "USDT",
+        "visibleContext": "Three horizontal levels and consolidation are explicitly referenced in the card text.",
+        "chartContext": "Chart shows a large downward leg, a strong rebound and a later decline into a lower sideways region."
+      }
+    },
+    "evidence": {
+      "screenshotOrClip": "evidence/digash-formations-02-54-formation-cards-fullscreen.png",
+      "ohlcvAvailable": false,
+      "ohlcvFile": null,
+      "orderbookReplayAvailable": false,
+      "orderbookFile": null,
+      "notes": "The right edge of the card text is partly obscured by the presenter overlay; prices were transcribed from the visible portion and should be manually rechecked before using as numeric test assertions."
+    },
+    "annotation": {
+      "annotator": "FoWi research",
+      "reviewedBy": "",
+      "notes": "Label and symbol are clear; level transcription has lower confidence because the right side of the card is partly occluded.",
+      "tags": [
+        "structure-break",
+        "multi-level",
+        "visual-reference",
+        "price-needs-review"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "source": {
+      "url": "https://www.youtube.com/watch?v=MWGTl0QC2y0",
+      "kind": "public_video",
+      "capturedAt": "2026-12-07T22:58:21Z",
+      "videoTimeSeconds": 578,
+      "notes": "Formation walkthrough frame 09:38, clean retest example."
+    },
+    "market": {
+      "symbol": "KAIUSDT",
+      "exchange": "Binance",
+      "marketType": "usd_m",
+      "interval": "5m"
+    },
+    "label": {
+      "displayedName": "Ретест уровня",
+      "normalizedType": "LevelRetest",
+      "confidence": "confirmed",
+      "direction": "long",
+      "tradeHorizon": "scalping"
+    },
+    "observation": {
+      "firstVisibleAt": null,
+      "candidateAt": null,
+      "confirmedAt": null,
+      "invalidatedAt": null,
+      "expiredAt": null,
+      "entryPrice": null,
+      "stopPrice": null,
+      "targetPrice": null,
+      "resolution": "unknown",
+      "outcomePercent": null,
+      "geometry": {
+        "level": 0.0934,
+        "currency": "USDT",
+        "currentDisplayedPrice": 0.09394,
+        "chartContext": "Established rising sequence, pullback toward the marked horizontal level around 0.0934, then recovery toward/above it.",
+        "retestType": "visual first-return candidate; exact breakout candle and first-touch sequence are not recoverable from this single frame."
+      }
+    },
+    "evidence": {
+      "screenshotOrClip": "evidence/digash-formations-09-38-retest-clean-fullscreen.png",
+      "ohlcvAvailable": false,
+      "ohlcvFile": null,
+      "orderbookReplayAvailable": false,
+      "orderbookFile": null,
+      "notes": "Formation label, KAIUSDT 5m and marked price are visible. No raw OHLCV or exact event timestamp."
+    },
+    "annotation": {
+      "annotator": "FoWi research",
+      "reviewedBy": "",
+      "notes": "Good visual class reference, insufficient to assert exact first-retest eligibility or entry rule.",
+      "tags": [
+        "level-retest",
+        "bullish-context",
+        "horizontal-level"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "source": {
+      "url": "https://www.youtube.com/watch?v=MWGTl0QC2y0",
+      "kind": "public_video",
+      "capturedAt": "2026-12-07T22:58:27Z",
+      "videoTimeSeconds": 807,
+      "notes": "Formation walkthrough frame 13:27, consolidation example. Telegram-style caption displays 22 Aug 2026, 15:50."
+    },
+    "market": {
+      "symbol": "PIPPINUSDT",
+      "exchange": "unknown",
+      "marketType": "unknown",
+      "interval": "1m"
+    },
+    "label": {
+      "displayedName": "Проторговка",
+      "normalizedType": "Consolidation",
+      "confidence": "confirmed",
+      "direction": "neutral",
+      "tradeHorizon": "scalping"
+    },
+    "observation": {
+      "firstVisibleAt": null,
+      "candidateAt": null,
+      "confirmedAt": null,
+      "invalidatedAt": null,
+      "expiredAt": null,
+      "entryPrice": null,
+      "stopPrice": null,
+      "targetPrice": null,
+      "resolution": "unknown",
+      "outcomePercent": null,
+      "geometry": {
+        "rangeApproximate": true,
+        "rangeUpper": null,
+        "rangeLower": null,
+        "currentDisplayedPrice": 0.3931,
+        "currency": "USDT",
+        "chartContext": "Strong upward impulse, sharp downward displacement/reversal, then a compact sideways range marked with a rectangle.",
+        "displayedMessageTime": "2026-08-22 15:50",
+        "breakoutStatus": "not yet confirmed in the captured frame."
+      }
+    },
+    "evidence": {
+      "screenshotOrClip": "evidence/digash-formations-13-27-consolidation-clean-fullscreen.png",
+      "ohlcvAvailable": false,
+      "ohlcvFile": null,
+      "orderbookReplayAvailable": false,
+      "orderbookFile": null,
+      "notes": "Label, symbol, 1m interval and approximate current price are visible. The range box boundaries are not labelled numerically."
+    },
+    "annotation": {
+      "annotator": "FoWi research",
+      "reviewedBy": "",
+      "notes": "Useful for separating the existence of a compact post-impulse range from a later confirmed range breakout.",
+      "tags": [
+        "consolidation",
+        "protorgovka",
+        "post-impulse-range",
+        "no-breakout-yet"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "source": {
+      "url": "https://www.youtube.com/watch?v=MWGTl0QC2y0",
+      "kind": "public_video",
+      "capturedAt": "2026-12-07T22:58:24Z",
+      "videoTimeSeconds": 742,
+      "notes": "Formation walkthrough frame 12:22 showing Telegram channel «Отскок от плотностей»."
+    },
+    "market": {
+      "symbol": "1000PEPEUSDT",
+      "exchange": "Binance",
+      "marketType": "usd_m",
+      "interval": "unknown"
+    },
+    "label": {
+      "displayedName": "Отскок от плотностей — сообщение о плотности до подхода цены",
+      "normalizedType": "DensityReaction",
+      "confidence": "confirmed",
+      "direction": "unknown",
+      "tradeHorizon": "scalping"
+    },
+    "observation": {
+      "firstVisibleAt": null,
+      "candidateAt": null,
+      "confirmedAt": null,
+      "invalidatedAt": null,
+      "expiredAt": null,
+      "entryPrice": null,
+      "stopPrice": null,
+      "targetPrice": null,
+      "resolution": "unknown",
+      "outcomePercent": null,
+      "geometry": {
+        "wallNotionalUsd": 5301984.97,
+        "distancePercent": 0.8,
+        "wallPrice": 0.0048,
+        "wallStrength": "Большая",
+        "observedLifetimeHours": 0.3,
+        "wallSide": "not legible with sufficient confidence",
+        "messageInterpretation": "Pre-touch wall watch: message says wall is large relative to turnover, not near the level yet, recently appeared in the book, and may be considered on the first approach.",
+        "lifecycleStage": "watch"
+      }
+    },
+    "evidence": {
+      "screenshotOrClip": "evidence/digash-formations-12-22-density-clean-fullscreen.png",
+      "ohlcvAvailable": false,
+      "ohlcvFile": null,
+      "orderbookReplayAvailable": false,
+      "orderbookFile": null,
+      "notes": "This is a single wall observation/message, not a time series of depth snapshots and not proof that a bounce subsequently occurred."
+    },
+    "annotation": {
+      "annotator": "FoWi research",
+      "reviewedBy": "",
+      "notes": "Keep this as a watch/candidate example. Do not train it as a confirmed price rejection.",
+      "tags": [
+        "density",
+        "limit-wall",
+        "pre-touch-watch",
+        "telegram-example"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "source": {
+      "url": "https://www.youtube.com/watch?v=MWGTl0QC2y0",
+      "kind": "public_video",
+      "capturedAt": "2026-12-07T22:58:24Z",
+      "videoTimeSeconds": 742,
+      "notes": "Second Telegram message visible in the same density-reaction channel frame."
+    },
+    "market": {
+      "symbol": "ZECUSDT",
+      "exchange": "Binance",
+      "marketType": "spot",
+      "interval": "unknown"
+    },
+    "label": {
+      "displayedName": "Отскок от плотностей — сообщение о плотности до подхода цены",
+      "normalizedType": "DensityReaction",
+      "confidence": "confirmed",
+      "direction": "unknown",
+      "tradeHorizon": "scalping"
+    },
+    "observation": {
+      "firstVisibleAt": null,
+      "candidateAt": null,
+      "confirmedAt": null,
+      "invalidatedAt": null,
+      "expiredAt": null,
+      "entryPrice": null,
+      "stopPrice": null,
+      "targetPrice": null,
+      "resolution": "unknown",
+      "outcomePercent": null,
+      "geometry": {
+        "wallNotionalUsd": 4596925.78,
+        "distancePercent": 1.1,
+        "wallPrice": 332,
+        "wallStrength": "Большая",
+        "observedLifetimeHours": 0.3,
+        "wallSide": "unknown",
+        "messageInterpretation": "Message says the wall is not near the level and has recently appeared in the order book; it may be considered on first approach.",
+        "lifecycleStage": "watch"
+      }
+    },
+    "evidence": {
+      "screenshotOrClip": "evidence/digash-formations-12-22-density-clean-fullscreen.png",
+      "ohlcvAvailable": false,
+      "ohlcvFile": null,
+      "orderbookReplayAvailable": false,
+      "orderbookFile": null,
+      "notes": "A static Telegram message only. It cannot establish persistence, cancellation or actual reaction."
+    },
+    "annotation": {
+      "annotator": "FoWi research",
+      "reviewedBy": "",
+      "notes": "Spot market is explicitly displayed; side and subsequent reaction are not clear.",
+      "tags": [
+        "density",
+        "pre-touch-watch",
+        "spot",
+        "telegram-example"
+      ]
+    }
+  }
+]

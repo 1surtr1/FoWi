@@ -111,3 +111,12 @@ The alert page supports sound notifications and Telegram notifications, a Telegr
 ## Scope and implementation boundary
 
 FoWi will reproduce the user-visible workflow, interaction patterns and chart annotations using independently written, testable algorithms. It will not copy Digash's private code, assets or branding, and it will not claim to know undisclosed threshold formulas. Where the source only shows an output, FoWi's initial rule will be documented as an explicit hypothesis and then tuned against historical data.
+
+
+## E. First structured labelled reference set — 14 Dec 2026
+
+The first six manually transcribed public-video references are now stored in `digash-reference-examples-v1.json`, with the companion human-readable review in `digash-reference-examples-v1.md` and a set schema in `digash-reference-examples-v1.schema.json`.
+
+The set currently contains two Structure Break cards (KAIAUSDT 5m and ZKCUSDT 1m), one Level Retest chart (KAIUSDT 5m), one Consolidation chart (PIPPINUSDT 1m), and two pre-touch density-wall watch messages (1000PEPEUSDT Futures and ZECUSDT Spot). Source screenshots remain in `evidence/`.
+
+Important: these are visual references, not raw OHLCV or event payloads. Exact event timestamps and trade outcomes are not exposed. The density messages are watch candidates, not confirmed bounces. The ZKC level transcription is partly occluded and flagged for manual review. Do not use this set to claim precision/recall or detector parity.

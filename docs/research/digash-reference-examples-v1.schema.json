@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/1surtr1/FoWi/blob/research/digash-formation-catalog-specs/docs/research/digash-reference-examples-v1.schema.json",
+  "title": "FoWi Digash reference example set",
+  "description": "Array of manually labelled public visual references.",
+  "type": "array",
+  "items": {
+    "$ref": "./digash-reference-event.schema.json"
+  },
+  "minItems": 1
+}

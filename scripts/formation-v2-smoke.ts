@@ -102,6 +102,7 @@ const baseStructure = snapshot();
   assert.ok(result, "an approaching price should publish before the current candle closes");
   assert.equal(result.kind, "Level breakout");
   assert.equal(result.status, "forming");
+  assert.equal(result.lifecycleStage, "watch");
   assert.equal(result.isContextOnly, true);
   assert.equal(result.direction, "long");
   assert.deepEqual(result.levelPrices, [104.4, 104]);
@@ -135,6 +136,7 @@ const baseStructure = snapshot();
   updateFormationOutcome("BREAKUSDT", "1m", beyondLevel);
   const completedWatch = getFormationEvents().find((event) => event.id === result.id);
   assert.equal(completedWatch?.status, "confirmed", "a closed candle beyond the nearest level must confirm the watch");
+  assert.equal(completedWatch?.lifecycleStage, "confirmed", "watch lifecycle must advance to confirmed");
   const completedStats = getFormationStats(getFormationEvents()).find((item) => item.kind === "Level breakout");
   assert.equal(completedStats?.total, 0, "confirmed watch alerts remain context, not trade entries");
   assert.equal(completedStats?.contextAlerts, 1);
@@ -236,6 +238,7 @@ const baseStructure = snapshot();
   assert.ok(result, "HH/HL sequence should expose bullish market structure context");
   assert.equal(result.marketStructureBias, "bullish");
   assert.equal(result.isContextOnly, true);
+  assert.equal(result.lifecycleStage, "candidate");
   assert.equal(result.targetPrice, undefined);
   assert.equal(result.invalidationPrice, undefined);
 }
@@ -267,30 +270,85 @@ const baseStructure = snapshot();
   assert.equal(result.kind, "Structure break");
 }
 
-// 7) Trendline: confirmed rising support is tagged and defended by the third contact.
+// 7) Trendline: detector uses the same strict three-pivot Digash line builder as the chart.
 {
-  const data = candles();
-  const lastTime = data.at(-1)!.time;
-  data[data.length - 1] = strongBar(lastTime, {
-    open: 101.3, high: 102.5, low: 101.02, close: 102.25,
-  });
-  const trendSupport = level(101.1, "support");
-  const structure = {
-    ...baseStructure,
-    support: [trendSupport],
-    rays: [trendSupport],
-    resistance: [level(106, "resistance")],
-    trendlines: [{
-      id: "lower", side: "lower" as const, startTime: lastTime - 660,
-      startPrice: 100, endTime: lastTime - 60, endPrice: 101, touches: 3,
-    }],
-  };
-  for (let index = 56; index < 59; index += 1) {
-    data[index] = { ...data[index], open: 101.1, high: 101.5, low: 100.9, close: 101.2 };
+  const data = candles(90, 103);
+  const lineAt = (index: number) => 100 + index * 0.02;
+  for (let index = 0; index < data.length; index += 1) {
+    const base = lineAt(index) + 0.5;
+    data[index] = {
+      ...data[index], open: base + 0.05, high: base + 1.0, low: base,
+      close: base + 0.1, closed: true,
+    };
   }
+  for (const index of [20, 45, 70]) {
+    const price = lineAt(index);
+    data[index] = {
+      ...data[index], open: price + 0.25, high: price + 0.8,
+      low: price, close: price + 0.3,
+    };
+  }
+  const lastIndex = data.length - 1;
+  const projected = lineAt(lastIndex);
+  data[lastIndex] = {
+    ...data[lastIndex], open: projected + 0.25, high: projected + 1.1,
+    low: projected + 0.03, close: projected + 0.85, closed: true,
+  };
+  const structure = {
+    ...baseStructure, atr: 1,
+    support: [level(projected, "support")],
+    rays: [level(projected, "support")],
+    resistance: [level(projected + 5, "resistance")],
+    trendlines: [],
+  };
   const result = detectTrendlineReaction(data, structure, "TRENDUSDT", "1m");
-  assert.ok(result, "rising trendline rejection should generate a Trendline event");
+  assert.ok(result, "three-pivot Digash line reaction should generate a Trendline event");
   assert.equal(result.direction, "long");
+  assert.equal(result.lifecycleStage, "confirmed");
+  assert.match(result.description, /трёхточечной линии Digash-модели/);
+
+  const onlyTwoPivots = data.map((candle) => ({ ...candle }));
+  onlyTwoPivots[70] = { ...onlyTwoPivots[70], low: lineAt(70) + 0.4 };
+  assert.equal(
+    detectTrendlineReaction(onlyTwoPivots, structure, "TREND2USDT", "1m"),
+    null,
+    "a two-pivot approximation must not trigger the three-pivot detector",
+  );
+
+  const falling = candles(90, 108);
+  const resistanceAt = (index: number) => 110 - index * 0.02;
+  for (let index = 0; index < falling.length; index += 1) {
+    const base = resistanceAt(index) - 0.5;
+    falling[index] = {
+      ...falling[index], open: base - 0.1, high: base, low: base - 1.0,
+      close: base - 0.2, closed: true,
+    };
+  }
+  for (const index of [20, 45, 70]) {
+    const price = resistanceAt(index);
+    falling[index] = {
+      ...falling[index], open: price - 0.25, high: price,
+      low: price - 0.8, close: price - 0.3,
+    };
+  }
+  const fallingLastIndex = falling.length - 1;
+  const fallingProjected = resistanceAt(fallingLastIndex);
+  falling[fallingLastIndex] = {
+    ...falling[fallingLastIndex], open: fallingProjected - 0.25,
+    high: fallingProjected - 0.03, low: fallingProjected - 1.1,
+    close: fallingProjected - 0.85, closed: true,
+  };
+  const fallingStructure = {
+    ...baseStructure, atr: 1,
+    support: [level(fallingProjected - 5, "support")],
+    resistance: [level(fallingProjected, "resistance")],
+    trendlines: [],
+  };
+  const fallingResult = detectTrendlineReaction(
+    falling, fallingStructure, "TRENDSHORTUSDT", "1m",
+  );
+  assert.ok(fallingResult, "three-pivot descending resistance reaction should be detected");
+  assert.equal(fallingResult.direction, "short");
 }
 
 // 8) Consolidation: 24-bar contraction followed by an expanding range break.

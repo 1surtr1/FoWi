@@ -109,6 +109,7 @@ export type FormationKind =
   | "Impulse";
 
 export type FormationStatus = "forming" | "confirmed" | "target_reached" | "invalidated" | "expired";
+export type FormationLifecycleStage = "watch" | "candidate" | "confirmed" | "resolved" | "invalidated" | "expired";
 
 export interface FormationEvent {
   id: string;
@@ -133,6 +134,8 @@ export interface FormationEvent {
   qualityReasons?: string[];
   targetReason?: string;
   status: FormationStatus;
+  /** Normalized detector lifecycle; optional for backward-compatible stored events. */
+  lifecycleStage?: FormationLifecycleStage;
   detectorVersion: string;
   description: string;
   structureSnapshot: StructureSnapshot;

@@ -139,6 +139,7 @@ const targetOutcome: Candle = {
 updateFormationOutcome("STRUCTURETEST", "1m", targetOutcome);
 const recorded = getFormationEvents().find((row) => row.kind === "Structure break")!;
 assert.equal(recorded.status, "target_reached", "A later candle touching the trade target should resolve as a win");
+assert.equal(recorded.lifecycleStage, "resolved", "confirmed trade lifecycle should finish as resolved");
 assert.equal(recorded.outcomeR, 2, "Winning outcome should record +2R");
 const stats = getFormationStats(getFormationEvents()).find((row) => row.kind === "Structure break");
 assert.equal(stats?.total, 1);

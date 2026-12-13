@@ -80,13 +80,14 @@ These are current FoWi code values, not Digash-recovered parameters.
 - Break candle body ratio >=0.48; close location >=0.62 long / <=0.38 short; relative volume >=1.15 or aligned taker delta >=0.10.
 - Current retest candle must tag the zone and close back in breakout direction.
 
-### Trendline reaction
+### Trendline reaction — updated on 2026-12-13 in research branch
 
-- Requires line touch count >=3.
-- Requires confluence with a horizontal structure level within max(0.45 ATR, 0.1% of price).
-- At least two of the previous four candles must form a touch cluster.
-- Current candle must touch and close away in expected direction.
-- **Critical separation gap:** this detector receives `StructureSnapshot.trendlines` from the main FoWi ATR structure engine. The separate Digash-style visual trendline renderer in `digashVisualStructure.ts` is chart-only. Therefore selecting the Digash visual trendline mode does not currently make the Formation Trendline detector use those three-pivot lines. This is not necessarily wrong, but it must be fixed or explicitly documented before claiming the visual and detector paths are aligned.
+- The detector now calls calculateDigashTrendLines(candles.slice(-400), interval, 20), the same strict three-pivot builder used by the Digash-style chart overlay.
+- Requires a valid ascending support or descending resistance line, with the builder validating all intervening candle wicks against the timeframe-specific tolerance.
+- Reaction zone is max(0.12 ATR, 0.03% of price); confirmation requires a closed rejection candle, close away from the line, directional body and close-location threshold.
+- Horizontal FoWi ATR-level confluence contributes a score bonus but is no longer a hard gate.
+- Synthetic tests verify a valid three-pivot support reaction and reject a two-pivot-only fixture.
+- Separation guarantee: this only changes the Trendline formation detector's input. calculateStructure() and the ATR snapshot are not changed; the ATR engine continues to power all other detector structure and target context.
 
 ### Consolidation
 
@@ -168,3 +169,19 @@ The script is wired into `npm run test:structure`. This audit did not execute it
 
 Do not refactor the detector engine in one pass. First add a separate semantic `digashTypeKey` field and lifecycle metadata to experimental events, with backward-compatible serialization. Then fix the Trendline input mismatch in an isolated commit with tests proving that the ATR structure snapshot and existing chart renderer remain unchanged. Only after labelled examples exist should numeric thresholds be tuned.
 
+
+
+## 6. Research-branch implementation update — 2026-12-13
+
+The following changes were made after this static audit, on research/digash-formation-catalog-specs:
+
+- Trendline detector now uses the shared Digash-style strict three-pivot line builder rather than StructureSnapshot.trendlines from the ATR engine.
+- The reaction detector no longer requires two additional recent touches or hard horizontal confluence after the three-pivot line itself has passed full-path validation. Horizontal confluence is retained as a score bonus.
+- Added optional FormationEvent.lifecycleStage with watch, candidate, confirmed, resolved, invalidated, and expired values. Existing status remains unchanged for backwards compatibility.
+- New pre-breakout alerts are tagged watch; context alerts are candidate; trade events are confirmed. Event outcome updates advance terminal stages. Older local-storage events are normalized during hydration.
+- Updated synthetic tests assert watch → confirmed and confirmed → resolved lifecycle transitions, plus the three-pivot Trendline fixture.
+- Local verification on the Mac: npm run typecheck, npm run test:structure, npm run test:gateway, and npm run build all passed. Vite still reports the existing non-fatal >500 kB chunk warning.
+
+Not done: no labelled Digash event dataset is available in this checkout, and the historical backtest script fetches Binance candles over the network. Given the previous Binance IP-rate-limit incident, it was not run. Synthetic smoke tests are correctness fixtures, not Digash parity metrics or evidence of profitable performance.
+
+Reference capture schema: docs/research/digash-reference-event.schema.json. It records source, exact Digash label, timeframe, event lifecycle, visible geometry, OHLCV availability and whether historical order-book replay is available.

@@ -8,6 +8,7 @@ import type {
 } from "../types";
 import type { DensityWall } from "./depthRadar";
 import { isFormationSymbolAllowed } from "./formationPolicy";
+import { calculateDigashTrendLines } from "./digashVisualStructure";
 
 export interface FormationMarketContext {
   activity?: { quoteVolume: number; trades24h?: number; changePercent?: number };
@@ -274,6 +275,7 @@ function buildTradeEvent(args: {
     targetPrice: target.price,
     riskReward,
     status: "confirmed",
+    lifecycleStage: "confirmed",
     detectorVersion: VERSION,
     description,
     structureSnapshot: args.structure,
@@ -323,6 +325,7 @@ function buildContextEvent(args: {
     levelPrice: args.levelPrice,
     entryPrice: last.close,
     status: "forming",
+    lifecycleStage: "candidate",
     isContextOnly: true,
     marketStructureBias: args.bias,
     detectorVersion: VERSION,
@@ -621,6 +624,7 @@ export function detectLevelBreakout(
     levelPrices: selected.levels,
     entryPrice: price,
     status: "forming",
+    lifecycleStage: "watch",
     isContextOnly: true,
     detectorVersion: "level-breakout-pair/0.5.0",
     description: "Раннее предупреждение до касания уровня: цена подходит к паре swing-" +
@@ -894,61 +898,63 @@ export function detectTrendlineReaction(
   context: FormationMarketContext = {},
 ): FormationEvent | null {
   const last = lastClosed(candles);
-  if (!last || candles.length < 24 || structure.atr <= 0) return null;
+  if (!last || candles.length < 60 || structure.atr <= 0) return null;
+
+  // Share the exact independent three-pivot builder with the Digash-style chart overlay.
+  // The ATR structure snapshot remains untouched for all other detectors.
+  const lines = calculateDigashTrendLines(candles.slice(-400), interval, 20);
+  if (!lines.length) return null;
+
   const atr = structure.atr;
-  for (const line of structure.trendlines) {
+  const tolerance = Math.max(atr * 0.12, last.close * 0.0003);
+  for (const line of lines) {
     if (line.touches < 3 || line.endTime <= line.startTime) continue;
     const duration = line.endTime - line.startTime;
     const slope = (line.endPrice - line.startPrice) / duration;
+    if (!Number.isFinite(slope) || Math.abs(slope) < Number.EPSILON) continue;
+
     const linePrice = line.endPrice + slope * (last.time - line.endTime);
-    const tolerance = Math.max(atr * 0.22, last.close * 0.0004);
     const isRisingSupport = line.side === "lower" && slope > 0;
     const isFallingResistance = line.side === "upper" && slope < 0;
+    if (!isRisingSupport && !isFallingResistance) continue;
+
     const relevantLevels = isRisingSupport
       ? levelsForSide(structure, "support")
       : levelsForSide(structure, "resistance");
     const horizontalConfluence = relevantLevels.some((level) =>
       Math.abs(level.price - linePrice) <= Math.max(atr * 0.45, linePrice * 0.001),
     );
-    const touchCluster = candles.slice(-5, -1).filter((candle) =>
-      Math.abs(candle.close - linePrice) <= atr * 0.65
-      || (isRisingSupport && candle.low <= linePrice + tolerance && candle.close >= linePrice - tolerance)
-      || (isFallingResistance && candle.high >= linePrice - tolerance && candle.close <= linePrice + tolerance),
-    ).length >= 2;
-    if (!horizontalConfluence || !touchCluster) continue;
-    if (isRisingSupport && last.low <= linePrice + tolerance && last.close > linePrice + atr * 0.08
-      && last.close > last.open && closeLocation(last) >= 0.58) {
+
+    if (isRisingSupport
+      && last.low <= linePrice + tolerance
+      && last.close > linePrice + atr * 0.08
+      && last.close > last.open
+      && closeLocation(last) >= 0.58) {
       const stopPrice = Math.min(last.low, linePrice - tolerance * 0.2) - stopBuffer(linePrice, atr);
       const event = buildTradeEvent({
-        kind: "Trendline",
-        candles,
-        structure,
-        symbol,
-        interval,
-        direction: "long",
-        levelPrice: linePrice,
-        stopPrice,
-        context,
-        touches: line.touches,
-        description: `Третья/последующая реакция от восходящей наклонной (${line.touches} подтверждённых pivot-точек в модели). Вход только после свечи-защиты; цель — ближайший горизонтальный уровень.`,
+        kind: "Trendline", candles, structure, symbol, interval, direction: "long",
+        levelPrice: linePrice, stopPrice, context, touches: 3,
+        extraConfluence: horizontalConfluence ? 1 : 0,
+        description: "Реакция от подтверждённой восходящей трёхточечной линии Digash-модели. " +
+          "Линия прошла проверку всей траектории теней; " +
+          (horizontalConfluence ? "есть совпадение с горизонтальным уровнем." : "горизонтальное совпадение не требуется."),
       });
       if (event) return event;
     }
-    if (isFallingResistance && last.high >= linePrice - tolerance && last.close < linePrice - atr * 0.08
-      && last.close < last.open && closeLocation(last) <= 0.42) {
+
+    if (isFallingResistance
+      && last.high >= linePrice - tolerance
+      && last.close < linePrice - atr * 0.08
+      && last.close < last.open
+      && closeLocation(last) <= 0.42) {
       const stopPrice = Math.max(last.high, linePrice + tolerance * 0.2) + stopBuffer(linePrice, atr);
       const event = buildTradeEvent({
-        kind: "Trendline",
-        candles,
-        structure,
-        symbol,
-        interval,
-        direction: "short",
-        levelPrice: linePrice,
-        stopPrice,
-        context,
-        touches: line.touches,
-        description: `Третья/последующая реакция от нисходящей наклонной (${line.touches} подтверждённых pivot-точек в модели). Вход только после свечи-защиты; цель — ближайший горизонтальный уровень.`,
+        kind: "Trendline", candles, structure, symbol, interval, direction: "short",
+        levelPrice: linePrice, stopPrice, context, touches: 3,
+        extraConfluence: horizontalConfluence ? 1 : 0,
+        description: "Реакция от подтверждённой нисходящей трёхточечной линии Digash-модели. " +
+          "Линия прошла проверку всей траектории теней; " +
+          (horizontalConfluence ? "есть совпадение с горизонтальным уровнем." : "горизонтальное совпадение не требуется."),
       });
       if (event) return event;
     }

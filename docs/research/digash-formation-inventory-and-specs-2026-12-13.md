@@ -307,3 +307,22 @@ Use chronological train/validation/test splits and walk-forward evaluation. Free
 - Repository client analysis: `docs/research/digash-client-re-analysis-2026-12-13.md`
 
 The Digash public sources support names, broad feature descriptions and selected visual examples. They do not publish private server-side detector formulas or thresholds.
+
+
+## Additional public product evidence found on 2026-12-13
+
+The official Digash launch announcement describes ten core trading strategies and explicitly groups them into scalping, medium-term and long-term timeframe categories. This is stronger evidence for the original strategy taxonomy than the broader 13-key website taxonomy; the two should remain separate in FoWi's data model.
+
+The official channel later described:
+- a market replay/simulator that hides future candles and steps through history, including historical order-book density snapshots and second-based intervals;
+- per-strategy performance statistics over 24h, 7d and 30d, filterable by exchange, timeframe and strategy;
+- a broad algorithm refresh, but without publishing numeric detector thresholds.
+
+These features are potential sources for manual ground-truth capture if the user has access. They do not disclose private detector formulas.
+
+Additional public sources:
+- Official launch announcement with ten strategy labels and three timeframe groups: https://t.me/s/DigashLive?before=130
+- Official simulator and historical density replay announcement: https://t.me/s/DigashLive
+- Official formation statistics announcement: https://t.me/s/DigashLive
+
+Reference capture schema: docs/research/digash-reference-event.schema.json. It records source, exact Digash label, timeframe, event lifecycle, visible geometry, OHLCV availability and whether historical order-book replay is available.

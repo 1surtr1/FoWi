@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/1surtr1/FoWi/blob/research/digash-formation-catalog-specs/docs/research/digash-reference-event.schema.json",
+  "title": "FoWi Digash reference event",
+  "description": "A manually labelled, publicly observable Digash formation example. This schema records observable evidence, not private backend data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "source",
+    "market",
+    "label",
+    "observation",
+    "evidence"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "kind",
+        "capturedAt"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "kind": {
+          "enum": [
+            "public_video",
+            "public_screenshot",
+            "user_screenshot",
+            "digash_simulator",
+            "public_announcement"
+          ]
+        },
+        "capturedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "videoTimeSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "market": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbol",
+        "exchange",
+        "marketType",
+        "interval"
+      ],
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{2,30}$"
+        },
+        "exchange": {
+          "type": "string"
+        },
+        "marketType": {
+          "enum": [
+            "spot",
+            "usd_m",
+            "coin_m",
+            "unknown"
+          ]
+        },
+        "interval": {
+          "enum": [
+            "1s",
+            "5s",
+            "15s",
+            "30s",
+            "1m",
+            "3m",
+            "5m",
+            "15m",
+            "30m",
+            "1h",
+            "2h",
+            "4h",
+            "1d",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "displayedName",
+        "normalizedType",
+        "confidence"
+      ],
+      "properties": {
+        "displayedName": {
+          "type": "string"
+        },
+        "normalizedType": {
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "confirmed",
+            "inferred",
+            "ambiguous"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "long",
+            "short",
+            "neutral",
+            "unknown"
+          ]
+        },
+        "tradeHorizon": {
+          "enum": [
+            "scalping",
+            "medium_term",
+            "long_term",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "firstVisibleAt"
+      ],
+      "properties": {
+        "firstVisibleAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "candidateAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "confirmedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "invalidatedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "expiredAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "entryPrice": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "stopPrice": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "targetPrice": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "resolution": {
+          "enum": [
+            "target",
+            "stop",
+            "expired",
+            "still_open",
+            "unknown"
+          ]
+        },
+        "outcomePercent": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "geometry": {
+          "type": "object",
+          "description": "Observed level, line anchors, range boundaries, pivots or wall properties; keep raw values and units explicit.",
+          "additionalProperties": true
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "screenshotOrClip",
+        "ohlcvAvailable",
+        "orderbookReplayAvailable"
+      ],
+      "properties": {
+        "screenshotOrClip": {
+          "type": "string"
+        },
+        "ohlcvAvailable": {
+          "type": "boolean"
+        },
+        "ohlcvFile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "orderbookReplayAvailable": {
+          "type": "boolean"
+        },
+        "orderbookFile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "annotator": {
+          "type": "string"
+        },
+        "reviewedBy": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

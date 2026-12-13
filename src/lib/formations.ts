@@ -24,8 +24,17 @@ function hydrate() {
       events = previous.filter((event) =>
         isFormationSymbolAllowed(event.symbol) &&
         (event.kind !== "Level breakout" || event.detectorVersion === "level-breakout-pair/0.5.0")
-      );
-      if (events.length !== previous.length) {
+      ).map((event) => ({
+        ...event,
+        lifecycleStage: event.lifecycleStage ?? (
+          event.kind === "Level breakout" && event.isContextOnly ? "watch"
+            : event.status === "forming" ? "candidate"
+              : event.status === "confirmed" ? "confirmed"
+              : event.status === "expired" ? "expired"
+                : event.status === "invalidated" ? "invalidated" : "resolved"
+        ),
+      }));
+      if (events.length !== previous.length || previous.some((event) => !event.lifecycleStage)) {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(events.slice(0, 300)));
       }
     }
@@ -111,6 +120,7 @@ function buildConfirmedEvent(args: {
     targetPrice,
     riskReward: 2,
     status: "confirmed",
+    lifecycleStage: "confirmed",
     detectorVersion,
     description,
     structureSnapshot: cloneStructure(structure),
@@ -203,6 +213,7 @@ export function updateFormationOutcome(
       return {
         ...event,
         status: nextStatus,
+        lifecycleStage: nextStatus === "confirmed" ? "confirmed" : "expired",
         resolvedAt: candle.time,
         description: event.description + (
           levelBroken
@@ -241,7 +252,13 @@ export function updateFormationOutcome(
       ? event.riskReward
       : -1;
     changed = true;
-    return { ...event, status, outcomeR, resolvedAt: candle.time };
+    return {
+      ...event,
+      status,
+      lifecycleStage: status === "target_reached" ? "resolved" : "invalidated",
+      outcomeR,
+      resolvedAt: candle.time,
+    };
   });
   if (changed) publish();
 }

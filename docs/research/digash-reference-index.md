@@ -217,3 +217,22 @@ A new isolated lifecycle model was added in `src/lib/digashLevelBounceLifecycle.
 States: `watching → approaching → touched → confirmed`, with `failed` and explicit optional `expired` branches. The evaluator preserves one-touch vs multi-touch context and density alignment (on-level / nearby / behind-level). A wall behind the level is flagged for possible sweep review, not silently counted as clean confluence.
 
 The model also records optional post-confirmation cues for an opposing-level approach and fading activity; these request an exit review but never auto-close a trade. An explicit `asOf` timestamp prevents future/unfinished candles from entering point-in-time replay. The model is research-only. The existing production `detectLevelBounce`, ATR, structure engine, UI and event schema remain unchanged. No historical precision/recall or profitability claim is made because the public examples do not expose timestamp-aligned alert payloads and historical order-book snapshots.
+
+
+## 12. Trendline bounce lifecycle — 14 December 2026
+
+The official Digash channel announced a dedicated video about bouncing from inclined lines and pre-positioning from them ahead of a horizontal-level breakout: https://t.me/s/DigashLive?before=58 and https://youtu.be/8F90ETDB0hA.
+
+A third-party VideoHighlight page provides a timestamped AI summary of the video (the page itself warns AI summaries may contain inaccuracies): https://videohighlight.com/v/8F90ETDB0hA. That summary reports a CHZ example with two initial slope contacts and an entry after the third contact plus a strong directional candle, targets at nearby liquidity/long-side levels, and a trade exit after a round-number area showed a pullback/weakening. This is treated as an example to verify, not a universal detector rule.
+
+Digash's official update describes a trendline source selector: High/Low searches wick extrema; Close searches candle closing values, which changes how wick pokes are represented. It also exposes a trendline period setting (official channel post: https://t.me/s/DigashLive?before=18 and follow-up explanation https://t.me/s/DigashLive?before=31).
+
+FoWi audit:
+- The chart renderer uses `calculateDigashTrendLines`, which builds a line from three ordered, confirmed pivots and validates the whole wick path.
+- Chart UI currently exposes period/history controls and High/Low source; Open/Close remains disabled as “soon”.
+- Production `detectTrendlineReaction` hardcodes a 400-bar history and period 20, independently of chart controls, then waits for a new reaction candle after the three-pivot line is available.
+- The CHZ example summary instead describes two initial contacts and a third-contact entry. This potential touch-count/latency mismatch needs point-in-time examples before any production change.
+
+Added isolated evaluator `src/lib/digashTrendlineBounceLifecycle.ts`, tests `scripts/digash-trendline-bounce-lifecycle-smoke.ts` and spec `digash-trendline-bounce-lifecycle-spec-2026-12-14.md`. It begins from two confirmed anchors and tests a third contact; it records direct bounce separately from pre-positioning for a later horizontal breakout. It preserves anchor source metadata, rejects future/unconfirmed anchors, and uses explicit optional expiry/no-lookahead `asOf`.
+
+This model is research-only. The existing chart builder, production `detectTrendlineReaction`, ATR, event schema and UI remain unchanged. The CHZ touch sequence is not yet independently verified from the original caption stream, and no precision or profitability claim is made.

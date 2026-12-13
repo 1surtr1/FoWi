@@ -119,3 +119,21 @@ Additional operational details beyond the earlier category summary:
 The demonstrated preset uses a period of 20 and shows touch-count choices for one-touch swing extremes versus levels with two touches. A density preset shows different notional examples for active and less-active coins, distance and wall-lifetime controls. These are example settings; they do not prove Digash's private detector thresholds or a universal wall-age/size rule.
 
 The isolated FoWi state model is documented in `digash-level-bounce-lifecycle-spec-2026-12-14.md`. It is not connected to production and leaves all current detector thresholds untouched.
+
+
+## Trendline bounce — official Digash video + settings cross-check (14 December 2026)
+
+Official video announcement: https://t.me/s/DigashLive?before=58
+Video: https://youtu.be/8F90ETDB0hA
+Third-party timestamped summary: https://videohighlight.com/v/8F90ETDB0hA
+
+The video summary reports a CHZ example with two initial line contacts and an entry on the third contact after a strong directional candle. It also describes targets at nearby liquidity/long-side levels and an exit after a round-number area showed a pullback/weakening. The summary page warns that its summaries are AI-generated and may be inaccurate; treat this as an observed example, not a universal rule.
+
+The official Digash channel separately documents trendline period and source settings:
+- High/Low finds pivots from wick extremes.
+- Close finds pivots from close values and changes how wick pokes appear.
+References: https://t.me/s/DigashLive?before=18 and https://t.me/s/DigashLive?before=31.
+
+FoWi currently draws trendlines using a three-pivot, full-path wick-validation builder. The chart UI exposes period/history but the source is currently High/Low; Open/Close is disabled. The production trade detector independently hardcodes 400 history bars and period 20, then waits for a new reaction after the three-pivot line is available. The CHZ summary describes two initial contacts followed by the third contact as the entry. This is a material mismatch to validate, not an instruction to change production immediately.
+
+An isolated research evaluator starts from two confirmed anchors and tests the third contact, while keeping the later horizontal breakout as a separate continuation event. The production builder/detector are not changed. See `digash-trendline-bounce-lifecycle-spec-2026-12-14.md`.

@@ -236,3 +236,19 @@ FoWi audit:
 Added isolated evaluator `src/lib/digashTrendlineBounceLifecycle.ts`, tests `scripts/digash-trendline-bounce-lifecycle-smoke.ts` and spec `digash-trendline-bounce-lifecycle-spec-2026-12-14.md`. It begins from two confirmed anchors and tests a third contact; it records direct bounce separately from pre-positioning for a later horizontal breakout. It preserves anchor source metadata, rejects future/unconfirmed anchors, and uses explicit optional expiry/no-lookahead `asOf`.
 
 This model is research-only. The existing chart builder, production `detectTrendlineReaction`, ATR, event schema and UI remain unchanged. The CHZ touch sequence is not yet independently verified from the original caption stream, and no precision or profitability claim is made.
+
+
+## 13. Trendline break lifecycle — 14 December 2026
+
+The public Digash channel confirms a dedicated `Трендовые уровни` formation/sort and a separate horizontal-level breakout hint feature, but the reviewed posts do not disclose the exact private trigger for breaking an inclined line:
+- https://t.me/s/DigashLive?before=100
+- https://t.me/s/DigashLive?before=87
+- https://t.me/s/DigashLive?before=124
+
+The public catalogue lists level breakout, level fakeout/закол, retest, trendline levels and structure break as distinct categories. The official trendline strategy clip reviewed in the previous phase focuses on bouncing from inclined lines and pre-positioning for a later horizontal breakout; it does not establish a universal trendline-break confirmation rule.
+
+FoWi production currently draws three-pivot lines and has a trendline-reaction/bounce detector, but no dedicated trendline-break lifecycle detector. Horizontal-level breakout/fakeout/retest events are not substitutes for diagonal-line breaks.
+
+Added isolated evaluator `src/lib/digashTrendlineBreakLifecycle.ts` and tests `scripts/digash-trendline-break-lifecycle-smoke.ts`. It distinguishes wick-pierce, first close candidate, optional later follow-through, accepted break, post-break retest, and reclaim/failure. Both first-close and follow-through confirmation modes are explicit test variants, not claimed Digash rules. Tolerances, optional body filter and expiry are caller-supplied; no arbitrary defaults or universal TTL are assumed.
+
+The model requires three confirmed anchors, validates their chronology and line geometry, filters future/unclosed candles by `asOf`, and keeps diagonal break, horizontal breakout and line retest as separate events. It remains research-only; production scanner, chart builder, detector, ATR, UI and schema are unchanged. No historical precision or profitability claim is made. Full spec: `digash-trendline-break-lifecycle-spec-2026-12-14.md`.

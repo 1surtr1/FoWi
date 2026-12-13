@@ -137,3 +137,19 @@ References: https://t.me/s/DigashLive?before=18 and https://t.me/s/DigashLive?be
 FoWi currently draws trendlines using a three-pivot, full-path wick-validation builder. The chart UI exposes period/history but the source is currently High/Low; Open/Close is disabled. The production trade detector independently hardcodes 400 history bars and period 20, then waits for a new reaction after the three-pivot line is available. The CHZ summary describes two initial contacts followed by the third contact as the entry. This is a material mismatch to validate, not an instruction to change production immediately.
 
 An isolated research evaluator starts from two confirmed anchors and tests the third contact, while keeping the later horizontal breakout as a separate continuation event. The production builder/detector are not changed. See `digash-trendline-bounce-lifecycle-spec-2026-12-14.md`.
+
+
+## Trendline break lifecycle — public-source boundary and FoWi model (14 December 2026)
+
+Official Digash update: https://t.me/s/DigashLive?before=100 describes the new trendline-level algorithm and a dedicated `Трендовые уровни` formation/sort. The same public update distinguishes horizontal levels and horizontal-breakout hints. The public formation catalogue also lists level breakout, level fakeout, retest, trendline levels and structure break as separate categories: https://t.me/s/DigashLive?before=124.
+
+The previously reviewed official video on trendline strategy (https://youtu.be/8F90ETDB0hA; announcement https://t.me/s/DigashLive?before=58) focuses on bounces from inclined lines and pre-positioning ahead of a later horizontal-level breakout. It does not disclose a precise trendline-break trigger or acceptance policy. Thus no first-close, two-close, body-ratio, volume, or TTL setting below is described as a Digash fact.
+
+The isolated evaluator models an inclined-line break separately from a horizontal breakout:
+- Rising lower support can be broken to the downside (short); falling upper resistance can be broken to the upside (long).
+- A wick-only pierce is distinct from a closed-candle break.
+- The first closed candle beyond an explicit buffer can be treated as a candidate. The caller must explicitly choose either first-close acceptance or later follow-through acceptance. These are replay hypotheses, not a verified Digash rule.
+- After acceptance, a return to the line that closes on the new side is a retest; a close reclaiming the original side fails the candidate or accepted break.
+- Three confirmed pivots, the pivot source, period, line tolerance, optional body filter, expiry and `asOf` are explicit; no universal numeric threshold or TTL is assumed.
+
+Code: `src/lib/digashTrendlineBreakLifecycle.ts`; test: `scripts/digash-trendline-break-lifecycle-smoke.ts`; full spec: `digash-trendline-break-lifecycle-spec-2026-12-14.md`. This remains research-only. The production `calculateDigashTrendLines`, `detectTrendlineReaction`, horizontal breakout/fakeout/retest detectors, event schema and UI are unchanged. Synthetic tests validate state transitions but do not establish precision, profitability or equivalence to Digash's private implementation.

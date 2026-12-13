@@ -198,3 +198,22 @@ New isolated evaluators and tests:
 - `docs/research/digash-retest-fakeout-lifecycle-spec-2026-12-14.md`
 
 The evaluators are research-only and are not connected to the production scanner. Existing `detectRetest` and `detectLevelFakeout` remain unchanged pending timestamp-aligned labelled examples and chronological holdout validation. In particular, the current production fakeout detector models same-candle reclaim; the research evaluator also models delayed reclaim. Existing production retest thresholds and its 20-bar search window remain FoWi hypotheses, not claimed Digash settings.
+
+
+## 11. Level Bounce lifecycle — 14 December 2026
+
+The official Digash video [Как торговать отскоки от уровней](https://youtu.be/x4AFfrvjjjM) covers the visible variants and execution workflow (official announcement: https://t.me/s/DigashLive?before=67). Russian auto-captions were reviewed at 00:44–10:07.
+
+Key observations:
+- Three contexts are demonstrated: horizontal level, swing high/low, and level with a density located at it.
+- Both a two-touch horizontal level and a single swing extreme are shown as possible references. Repeated touches can build liquidity behind a level; the narrator says single highs/lows can sometimes be preferable. Touch count is context, not a hard minimum.
+- A wall aligned with the level can support a direct-bounce thesis. A wall behind the level may instead require a sweep/закол interpretation.
+- Entry can be pre-touch, limit-at-level, or after a reaction; the video shows both fast approach and slower approach with a pause/turn. These are execution variants, not mandatory conditions.
+- A target is often the next opposing structural level. When price reaches that area rapidly and activity fades, the trader exits rather than forcing the full target.
+- Sample settings (period 20, touch configuration, $200k/$400k wall examples, 5% distance and 5-minute wall life) are context-specific presets, not recovered private detector thresholds.
+
+A new isolated lifecycle model was added in `src/lib/digashLevelBounceLifecycle.ts`, with synthetic tests in `scripts/digash-level-bounce-lifecycle-smoke.ts` and the detailed research spec `digash-level-bounce-lifecycle-spec-2026-12-14.md`.
+
+States: `watching → approaching → touched → confirmed`, with `failed` and explicit optional `expired` branches. The evaluator preserves one-touch vs multi-touch context and density alignment (on-level / nearby / behind-level). A wall behind the level is flagged for possible sweep review, not silently counted as clean confluence.
+
+The model also records optional post-confirmation cues for an opposing-level approach and fading activity; these request an exit review but never auto-close a trade. An explicit `asOf` timestamp prevents future/unfinished candles from entering point-in-time replay. The model is research-only. The existing production `detectLevelBounce`, ATR, structure engine, UI and event schema remain unchanged. No historical precision/recall or profitability claim is made because the public examples do not expose timestamp-aligned alert payloads and historical order-book snapshots.

@@ -102,3 +102,20 @@ All extra numeric gates are FoWi hypotheses informed by examples and client-side
 ## FoWi instrument exclusion rule
 
 For the user's Digash-style formation universe, BTCUSDT, ETHUSDT and SOLUSDT are hard excluded: no chart formation, context alert or saved formation event is produced for these contracts. The FoWi chart can still display their ordinary candles/indicators. The rule is implemented in the app's selection, scan subscription, chart detection and event-store paths.
+
+
+## Level Bounce — direct strategy-video extraction (14 December 2026)
+
+The official Digash video [Как торговать отскоки от уровней](https://youtu.be/x4AFfrvjjjM) was reviewed from its Russian auto-captions. The official Telegram post describes the video as covering entries, stops, targets and scanner configuration: https://t.me/s/DigashLive?before=67.
+
+Additional operational details beyond the earlier category summary:
+- The creator shows clean horizontal levels, single swing highs/lows and levels with on-level order-book density as separate bounce contexts.
+- A two-touch level can be valid when supported by a wall at the same price, but repeated tests may accumulate liquidity behind the level. Single swing extremes can sometimes offer a cleaner bounce; therefore no universal two-touch minimum should be imposed.
+- A wall located behind rather than at the level changes the setup interpretation toward a sweep/закол.
+- The examples show pre-touch positioning/scale-in, limit-at-level and reaction-based entry timing. A fast approach and a slow approach with a pause/reaction are treated as different discretionary entry contexts.
+- Stops are contextual: one example places the stop beyond the aligned wall/level, another uses the structural level itself. The video does not give one mandatory stop formula.
+- The next opposing structural level is used as a practical target area. A sharp approach with fading activity prompts an early exit rather than mechanically holding for a fixed target.
+
+The demonstrated preset uses a period of 20 and shows touch-count choices for one-touch swing extremes versus levels with two touches. A density preset shows different notional examples for active and less-active coins, distance and wall-lifetime controls. These are example settings; they do not prove Digash's private detector thresholds or a universal wall-age/size rule.
+
+The isolated FoWi state model is documented in `digash-level-bounce-lifecycle-spec-2026-12-14.md`. It is not connected to production and leaves all current detector thresholds untouched.

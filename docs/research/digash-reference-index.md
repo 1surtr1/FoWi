@@ -180,3 +180,21 @@ The V2 historical lifecycle audit now separately records first near/far wick, fa
 The historical sample does not establish a universal Formation alert TTL. Do not confuse the tutorial's order-book density lifetime or visible level lifetime settings with the lifecycle of the public Formation alert.
 
 Research-only state evaluator: `src/lib/digashLevelBreakoutLifecycle.ts`; smoke test: `scripts/digash-level-breakout-lifecycle-smoke.ts`; full spec: `digash-breakout-lifecycle-spec-2026-12-14.md`; V2 analysis: `digash-public-breakout-lifecycle-v2-2026-12-14.md`. This model is not connected to the production scanner.
+
+
+## 10. Level Retest + Level Fakeout lifecycle — 14 December 2026
+
+The next research phase separates the two catalogue labels from the preceding multi-level breakout lifecycle.
+
+**Level Retest:** a confirmed break is already in place; price holds on the new side, returns to the broken level for the first meaningful touch, and the level holds in its new role. The official dedicated video is https://youtu.be/B-pM6EURHL0; the official channel says it covers variants, entries, stops and targets (https://t.me/s/DigashLive?before=76). The reviewed material distinguishes limit-at-level, rejection-candle, order-flow and micro-range entry styles. These are alternatives, not four mandatory confirmations. The KAIUSDT 5m chart at 09:38 in the formation walkthrough is retained as a labelled visual example, but exact OHLC event timing is unavailable.
+
+**Level Fakeout / Закол:** price sweeps beyond an established level and reclaims the original side. Same-candle sweep/reclaim and delayed reclaim are separate timing patterns. A sweep without reclaim remains only a candidate. The official Digash channel links a dedicated video about trading level sweeps/заколы (https://youtu.be/QLysW0EsKmg; https://t.me/s/DigashLive?before=39). No public evidence establishes a universal wick ratio, penetration threshold or detector TTL.
+
+Do not conflate standalone Level Retest with the `retesting` state in the previous multi-level breakout lifecycle: one is a separate trade formation after an established break; the other is a lifecycle observation after price returns inside a published breakout band.
+
+New isolated evaluators and tests:
+- `src/lib/digashRetestFakeoutLifecycle.ts`
+- `scripts/digash-retest-fakeout-lifecycle-smoke.ts`
+- `docs/research/digash-retest-fakeout-lifecycle-spec-2026-12-14.md`
+
+The evaluators are research-only and are not connected to the production scanner. Existing `detectRetest` and `detectLevelFakeout` remain unchanged pending timestamp-aligned labelled examples and chronological holdout validation. In particular, the current production fakeout detector models same-candle reclaim; the research evaluator also models delayed reclaim. Existing production retest thresholds and its 20-bar search window remain FoWi hypotheses, not claimed Digash settings.

@@ -11,7 +11,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b && tsc -p tsconfig.node.json --noEmit",
     "start": "tsx server/index.ts",
-    "test:structure": "tsx scripts/structure-smoke.ts && tsx scripts/digash-chart-structure-smoke.ts && tsx scripts/formation-v2-smoke.ts && tsx scripts/digash-level-breakout-lifecycle-smoke.ts",
+    "test:structure": "tsx scripts/structure-smoke.ts && tsx scripts/digash-chart-structure-smoke.ts && tsx scripts/formation-v2-smoke.ts && tsx scripts/digash-level-breakout-lifecycle-smoke.ts && tsx scripts/digash-retest-fakeout-lifecycle-smoke.ts",
     "backtest:formations": "tsx scripts/formation-backtest.ts",
     "dev:desktop": "concurrently -k -n api,web,desktop \"npm:dev:api\" \"npm:dev:web\" \"wait-on http://127.0.0.1:5173 && electron .\"",
     "build:server": "esbuild server/index.ts --bundle --platform=node --target=node22 --format=cjs --packages=external --outfile=dist-electron/server.cjs",

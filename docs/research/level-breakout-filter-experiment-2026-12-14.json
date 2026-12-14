@@ -1,0 +1,1102 @@
+{
+  "createdAt": "2026-12-14T13:00:28.535337+00:00",
+  "baseline": {
+    "id": "close-confirmed|stop-1ATR|target-1.0R",
+    "train": {
+      "trades": 7390,
+      "net_expectancy_R": -0.40500322731828875,
+      "gross_expectancy_R": -0.014712845528557656,
+      "profit_factor": 0.4282924774547786,
+      "win_rate_pct": 48.78213802435724,
+      "net_R": -2992.973849882154,
+      "stress_expectancy_R": -0.7952936091080198,
+      "lanes": 12
+    },
+    "holdout": {
+      "trades": 2865,
+      "net_expectancy_R": -0.35272356302497065,
+      "gross_expectancy_R": -0.01711280174698996,
+      "profit_factor": 0.48136246371073926,
+      "win_rate_pct": 48.90052356020942,
+      "net_R": -1010.5530080665409,
+      "stress_expectancy_R": -0.6883343243029514,
+      "lanes": 12
+    },
+    "candidate_count": 10455
+  },
+  "depth_coverage": {
+    "requested_symbol_days": 1972,
+    "available_candidate_snapshots": 9842,
+    "candidate_count": 10455,
+    "coverage_pct": 94.13677666188427,
+    "failed_files": [
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-08",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-04",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-07",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-10",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-03",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-13",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-06",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-01",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-14",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-12",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-09",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-11",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-02",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-01-05",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "1000PEPEUSDT",
+        "date": "2026-10-08",
+        "error": "curl: (56) The requested URL returned error: 404\n"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-02",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-03",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-04",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-05",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-12",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-06",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-09",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-07",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-11",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-10",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-08",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-14",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-01-13",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ARBUSDT",
+        "date": "2026-10-08",
+        "error": "curl: (56) The requested URL returned error: 404\n"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-02",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-05",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-06",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-07",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-03",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-10",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-12",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-08",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-04",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-09",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-13",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-11",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-01-14",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "HYPEUSDT",
+        "date": "2026-10-08",
+        "error": "curl: (56) The requested URL returned error: 404\n"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-02",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-03",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-05",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-08",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-04",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-06",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-07",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-10",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-14",
+        "error": "curl: (56) The requested URL returned error: 404\n"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-09",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-12",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-13",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-01-11",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "INJUSDT",
+        "date": "2026-10-08",
+        "error": "curl: (56) The requested URL returned error: 404\n"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-14",
+        "error": "curl: (56) The requested URL returned error: 404\n"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-05",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-03",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-02",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-07",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-06",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-08",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-09",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-12",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-11",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-01-13",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "STRKUSDT",
+        "date": "2026-10-08",
+        "error": "curl: (56) The requested URL returned error: 404\n"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-02",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-06",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-05",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-03",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-07",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-08",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-09",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-14",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-11",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-10",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-13",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-01-12",
+        "error": "empty archive"
+      },
+      {
+        "symbol": "ZECUSDT",
+        "date": "2026-10-08",
+        "error": "curl: (56) The requested URL returned error: 404\n"
+      }
+    ]
+  },
+  "dom_matched_baseline": {
+    "candidate_count": 9842,
+    "train": {
+      "trades": 6854,
+      "net_expectancy_R": -0.4078033927820029,
+      "gross_expectancy_R": -0.01441507219065807,
+      "profit_factor": 0.4257765742599281,
+      "win_rate_pct": 48.75984826378757,
+      "net_R": -2795.084454127848,
+      "stress_expectancy_R": -0.8011917133733478,
+      "lanes": 12
+    },
+    "holdout": {
+      "trades": 2799,
+      "net_expectancy_R": -0.3525176237751377,
+      "gross_expectancy_R": -0.0175058110898251,
+      "profit_factor": 0.48185691853552964,
+      "win_rate_pct": 48.87459807073955,
+      "net_R": -986.6968289466104,
+      "stress_expectancy_R": -0.6875294364604503,
+      "lanes": 12
+    },
+    "replay": {
+      "blocked_by_open_trade": 188,
+      "invalid_entry_skipped": 0
+    }
+  },
+  "strategies": [
+    {
+      "name": "baseline",
+      "candidate_count": 10455,
+      "candidate_retention_pct": 100.0,
+      "train": {
+        "trades": 7390,
+        "net_expectancy_R": -0.40500322731828875,
+        "gross_expectancy_R": -0.014712845528557656,
+        "profit_factor": 0.4282924774547786,
+        "win_rate_pct": 48.78213802435724,
+        "net_R": -2992.973849882154,
+        "stress_expectancy_R": -0.7952936091080198,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 2865,
+        "net_expectancy_R": -0.35272356302497065,
+        "gross_expectancy_R": -0.01711280174698996,
+        "profit_factor": 0.48136246371073926,
+        "win_rate_pct": 48.90052356020942,
+        "net_R": -1010.5530080665409,
+        "stress_expectancy_R": -0.6883343243029514,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 199,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": 0.0
+    },
+    {
+      "name": "volume_RVOL_ge_1.2",
+      "candidate_count": 6926,
+      "candidate_retention_pct": 66.24581539933047,
+      "train": {
+        "trades": 4983,
+        "net_expectancy_R": -0.4114657814743779,
+        "gross_expectancy_R": -0.017315567807380233,
+        "profit_factor": 0.4221243749661876,
+        "win_rate_pct": 48.60525787678105,
+        "net_R": -2050.333989086825,
+        "stress_expectancy_R": -0.8056159951413755,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 1909,
+        "net_expectancy_R": -0.35587133811036387,
+        "gross_expectancy_R": -0.020413673632327795,
+        "profit_factor": 0.47783352520158234,
+        "win_rate_pct": 48.768988999476164,
+        "net_R": -679.3583844526846,
+        "stress_expectancy_R": -0.6913290025883999,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 33,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": -0.003147775085393212
+    },
+    {
+      "name": "volume_RVOL_ge_1.5",
+      "candidate_count": 5724,
+      "candidate_retention_pct": 54.748923959827835,
+      "train": {
+        "trades": 4116,
+        "net_expectancy_R": -0.39928270085617845,
+        "gross_expectancy_R": -0.0022228857118861836,
+        "profit_factor": 0.432755040943354,
+        "win_rate_pct": 49.44120505344995,
+        "net_R": -1643.4475967240305,
+        "stress_expectancy_R": -0.7963425160004707,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 1593,
+        "net_expectancy_R": -0.36548232164143457,
+        "gross_expectancy_R": -0.030740554277535435,
+        "profit_factor": 0.46853903283680165,
+        "win_rate_pct": 48.2736974262398,
+        "net_R": -582.2133383748053,
+        "stress_expectancy_R": -0.7002240890053336,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 14,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": -0.012758758616463917
+    },
+    {
+      "name": "taker_delta_aligned_ge_0",
+      "candidate_count": 9489,
+      "candidate_retention_pct": 90.76040172166428,
+      "train": {
+        "trades": 6709,
+        "net_expectancy_R": -0.40461820556813277,
+        "gross_expectancy_R": -0.016320001180551866,
+        "profit_factor": 0.429220859852291,
+        "win_rate_pct": 48.75540318974512,
+        "net_R": -2714.5835411566027,
+        "stress_expectancy_R": -0.7929164099557137,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 2628,
+        "net_expectancy_R": -0.3564631914128798,
+        "gross_expectancy_R": -0.019797632041524522,
+        "profit_factor": 0.47833066018767934,
+        "win_rate_pct": 48.74429223744292,
+        "net_R": -936.7852670330481,
+        "stress_expectancy_R": -0.693128750784235,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 151,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": -0.003739628387909144
+    },
+    {
+      "name": "taker_delta_aligned_ge_0.10",
+      "candidate_count": 8277,
+      "candidate_retention_pct": 79.16786226685797,
+      "train": {
+        "trades": 5865,
+        "net_expectancy_R": -0.41110839969877133,
+        "gross_expectancy_R": -0.016591657085749518,
+        "profit_factor": 0.42264707647256905,
+        "win_rate_pct": 48.67860187553282,
+        "net_R": -2411.150764233294,
+        "stress_expectancy_R": -0.8056251423117933,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 2287,
+        "net_expectancy_R": -0.3642707249765295,
+        "gross_expectancy_R": -0.02142490828177535,
+        "profit_factor": 0.4708219144810736,
+        "win_rate_pct": 48.666375163970265,
+        "net_R": -833.087148021323,
+        "stress_expectancy_R": -0.7071165416712837,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 124,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": -0.01154716195155886
+    },
+    {
+      "name": "taker_delta_aligned_ge_0.20",
+      "candidate_count": 6268,
+      "candidate_retention_pct": 59.95217599234816,
+      "train": {
+        "trades": 4451,
+        "net_expectancy_R": -0.41495614767708056,
+        "gross_expectancy_R": -0.0010872933417429749,
+        "profit_factor": 0.41629857331970116,
+        "win_rate_pct": 49.337227589305776,
+        "net_R": -1846.9698133106856,
+        "stress_expectancy_R": -0.8288250020124183,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 1741,
+        "net_expectancy_R": -0.3782102997122474,
+        "gross_expectancy_R": -0.022387945391874275,
+        "profit_factor": 0.4568128548341769,
+        "win_rate_pct": 48.5353245261344,
+        "net_R": -658.4641317990228,
+        "stress_expectancy_R": -0.7340326540326205,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 75,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": -0.025486736687276745
+    },
+    {
+      "name": "VWAP_direction_aligned",
+      "candidate_count": 8006,
+      "candidate_retention_pct": 76.57580105212817,
+      "train": {
+        "trades": 5715,
+        "net_expectancy_R": -0.39294094956304804,
+        "gross_expectancy_R": -0.008339391174306335,
+        "profit_factor": 0.4393508179963806,
+        "win_rate_pct": 49.116360454943134,
+        "net_R": -2245.6575267528196,
+        "stress_expectancy_R": -0.7775425079517898,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 2182,
+        "net_expectancy_R": -0.3307332630791809,
+        "gross_expectancy_R": 0.0008457315367848553,
+        "profit_factor": 0.5035245252813202,
+        "win_rate_pct": 49.725022914757105,
+        "net_R": -721.6599800387727,
+        "stress_expectancy_R": -0.6623122576951467,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 109,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": 0.02199029994578977
+    },
+    {
+      "name": "BTC_4H_regime_aligned",
+      "candidate_count": 4365,
+      "candidate_retention_pct": 41.75035868005739,
+      "train": {
+        "trades": 2986,
+        "net_expectancy_R": -0.39856006529364024,
+        "gross_expectancy_R": -0.01498859919260499,
+        "profit_factor": 0.4325625100786261,
+        "win_rate_pct": 48.62692565304756,
+        "net_R": -1190.1003549668098,
+        "stress_expectancy_R": -0.7821315313946756,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 1304,
+        "net_expectancy_R": -0.3273892046296509,
+        "gross_expectancy_R": 0.009216850590856834,
+        "profit_factor": 0.5020665634767567,
+        "win_rate_pct": 50.15337423312884,
+        "net_R": -426.9155228370647,
+        "stress_expectancy_R": -0.6639952598501585,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 75,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": 0.025334358395319778
+    },
+    {
+      "name": "depth_0.2pct_aligned",
+      "candidate_count": 4716,
+      "candidate_retention_pct": 45.107604017216644,
+      "train": {
+        "trades": 3383,
+        "net_expectancy_R": -0.38227526530344164,
+        "gross_expectancy_R": -0.0023812070365093335,
+        "profit_factor": 0.4498512910850423,
+        "win_rate_pct": 49.45314809340822,
+        "net_R": -1293.2372225215431,
+        "stress_expectancy_R": -0.7621693235703739,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 1285,
+        "net_expectancy_R": -0.353736981231333,
+        "gross_expectancy_R": -0.049047157869600004,
+        "profit_factor": 0.48092553028065144,
+        "win_rate_pct": 47.39299610894942,
+        "net_R": -454.5520208822629,
+        "stress_expectancy_R": -0.658426804593066,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 48,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": -0.0010134182063623598
+    },
+    {
+      "name": "depth_1.0pct_aligned",
+      "candidate_count": 3760,
+      "candidate_retention_pct": 35.9636537541846,
+      "train": {
+        "trades": 2750,
+        "net_expectancy_R": -0.45053587639053944,
+        "gross_expectancy_R": -0.04193920960819563,
+        "profit_factor": 0.38898151141061366,
+        "win_rate_pct": 47.30909090909091,
+        "net_R": -1238.9736600739834,
+        "stress_expectancy_R": -0.8591325431728832,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 961,
+        "net_expectancy_R": -0.36371011990290725,
+        "gross_expectancy_R": -0.03630251936849898,
+        "profit_factor": 0.46977530337609097,
+        "win_rate_pct": 47.97086368366285,
+        "net_R": -349.52542522669387,
+        "stress_expectancy_R": -0.6911177204373155,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 49,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": -0.010986556877936593
+    },
+    {
+      "name": "volume1.2_plus_delta0",
+      "candidate_count": 6379,
+      "candidate_retention_pct": 61.013868962219036,
+      "train": {
+        "trades": 4589,
+        "net_expectancy_R": -0.41471469489892104,
+        "gross_expectancy_R": -0.022738454025586347,
+        "profit_factor": 0.42002940242551096,
+        "win_rate_pct": 48.37655262584441,
+        "net_R": -1903.1257348911486,
+        "stress_expectancy_R": -0.8066909357722557,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 1762,
+        "net_expectancy_R": -0.35661773799529145,
+        "gross_expectancy_R": -0.020414133350802444,
+        "profit_factor": 0.4773597979052445,
+        "win_rate_pct": 48.751418842224744,
+        "net_R": -628.3604543477036,
+        "stress_expectancy_R": -0.6928213426397806,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 27,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": -0.003894174970320796
+    },
+    {
+      "name": "volume1.2_plus_delta0.10",
+      "candidate_count": 5644,
+      "candidate_retention_pct": 53.983739837398375,
+      "train": {
+        "trades": 4069,
+        "net_expectancy_R": -0.42237064917417527,
+        "gross_expectancy_R": -0.024150876699741728,
+        "profit_factor": 0.41250715051215764,
+        "win_rate_pct": 48.242811501597444,
+        "net_R": -1718.6261714897191,
+        "stress_expectancy_R": -0.8205904216486087,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 1550,
+        "net_expectancy_R": -0.3660518084016089,
+        "gross_expectancy_R": -0.021915937396202394,
+        "profit_factor": 0.4678306454366473,
+        "win_rate_pct": 48.645161290322584,
+        "net_R": -567.3803030224938,
+        "stress_expectancy_R": -0.7101876794070154,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 24,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": -0.013328245376638237
+    },
+    {
+      "name": "flow_plus_VWAP",
+      "candidate_count": 4674,
+      "candidate_retention_pct": 44.705882352941174,
+      "train": {
+        "trades": 3375,
+        "net_expectancy_R": -0.4115273823778476,
+        "gross_expectancy_R": -0.02078872929033985,
+        "profit_factor": 0.4220547344833392,
+        "win_rate_pct": 48.474074074074075,
+        "net_R": -1388.9049155252355,
+        "stress_expectancy_R": -0.8022660354653551,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 1281,
+        "net_expectancy_R": -0.3602274507574081,
+        "gross_expectancy_R": -0.018029773415865043,
+        "profit_factor": 0.47350355387584325,
+        "win_rate_pct": 48.79000780640125,
+        "net_R": -461.45136442023977,
+        "stress_expectancy_R": -0.7024251280989512,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 18,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": -0.007503887732437431
+    },
+    {
+      "name": "flow_VWAP_BTC_regime",
+      "candidate_count": 1939,
+      "candidate_retention_pct": 18.546150167384027,
+      "train": {
+        "trades": 1360,
+        "net_expectancy_R": -0.40901791359313405,
+        "gross_expectancy_R": -0.022256407123067232,
+        "profit_factor": 0.4223422778411002,
+        "win_rate_pct": 48.161764705882355,
+        "net_R": -556.2643624866623,
+        "stress_expectancy_R": -0.7957794200632009,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 573,
+        "net_expectancy_R": -0.2971000676607274,
+        "gross_expectancy_R": 0.047066304097839934,
+        "profit_factor": 0.5346925045175914,
+        "win_rate_pct": 52.00698080279232,
+        "net_R": -170.2383387695968,
+        "stress_expectancy_R": -0.6412664394192947,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 6,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": 0.05562349536424327
+    },
+    {
+      "name": "flow_VWAP_BTC_depth0.2",
+      "candidate_count": 1005,
+      "candidate_retention_pct": 9.612625538020087,
+      "train": {
+        "trades": 704,
+        "net_expectancy_R": -0.3797675157350023,
+        "gross_expectancy_R": -0.0144423300661167,
+        "profit_factor": 0.45012715698483663,
+        "win_rate_pct": 48.72159090909091,
+        "net_R": -267.3563310774416,
+        "stress_expectancy_R": -0.7450927014038878,
+        "lanes": 12
+      },
+      "holdout": {
+        "trades": 300,
+        "net_expectancy_R": -0.293323989577385,
+        "gross_expectancy_R": 0.03333333333333431,
+        "profit_factor": 0.5389248860021576,
+        "win_rate_pct": 51.333333333333336,
+        "net_R": -87.9971968732155,
+        "stress_expectancy_R": -0.6199813124881044,
+        "lanes": 12
+      },
+      "replay": {
+        "blocked_by_open_trade": 1,
+        "invalid_entry_skipped": 0
+      },
+      "holdout_delta_vs_baseline_R": 0.059399573447585674
+    }
+  ],
+  "best_filter_selected_on_train_only": {
+    "name": "depth_0.2pct_aligned",
+    "minimum_train_trades": 1847,
+    "minimum_train_lanes": 8,
+    "train": {
+      "trades": 3383,
+      "net_expectancy_R": -0.38227526530344164,
+      "gross_expectancy_R": -0.0023812070365093335,
+      "profit_factor": 0.4498512910850423,
+      "win_rate_pct": 49.45314809340822,
+      "net_R": -1293.2372225215431,
+      "stress_expectancy_R": -0.7621693235703739,
+      "lanes": 12
+    },
+    "holdout": {
+      "trades": 1285,
+      "net_expectancy_R": -0.353736981231333,
+      "gross_expectancy_R": -0.049047157869600004,
+      "profit_factor": 0.48092553028065144,
+      "win_rate_pct": 47.39299610894942,
+      "net_R": -454.5520208822629,
+      "stress_expectancy_R": -0.658426804593066,
+      "lanes": 12
+    },
+    "holdout_bootstrap": {
+      "replications": 5000,
+      "block_days": 7,
+      "ci95_low": -0.41342038552002314,
+      "ci95_high": -0.2977072566961772,
+      "share_positive": 0.0
+    }
+  },
+  "baseline_holdout_bootstrap": {
+    "replications": 5000,
+    "block_days": 7,
+    "ci95_low": -0.3995430009063378,
+    "ci95_high": -0.31138495714179043,
+    "share_positive": 0.0
+  },
+  "by_timeframe": [
+    {
+      "interval": "5m",
+      "baseline_train": {
+        "trades": 5450,
+        "net_expectancy_R": -0.4583971368547053,
+        "gross_expectancy_R": -0.012941421074692004,
+        "profit_factor": 0.37723239831518524,
+        "win_rate_pct": 48.69724770642202,
+        "net_R": -2498.264395858144,
+        "stress_expectancy_R": -0.9038528526347186,
+        "lanes": 6
+      },
+      "filtered_train": {
+        "trades": 2407,
+        "net_expectancy_R": -0.4397728279453832,
+        "gross_expectancy_R": 0.0008745831980826075,
+        "profit_factor": 0.39265784995746955,
+        "win_rate_pct": 49.439135853759865,
+        "net_R": -1058.5331968645373,
+        "stress_expectancy_R": -0.8804202390888489,
+        "lanes": 6
+      },
+      "baseline_holdout": {
+        "trades": 2172,
+        "net_expectancy_R": -0.3974367238319156,
+        "gross_expectancy_R": -0.017500942897269,
+        "profit_factor": 0.4348627868085457,
+        "win_rate_pct": 48.80294659300184,
+        "net_R": -863.2325641629207,
+        "stress_expectancy_R": -0.7773725047665622,
+        "lanes": 6
+      },
+      "filtered_holdout": {
+        "trades": 906,
+        "net_expectancy_R": -0.40666846220178543,
+        "gross_expectancy_R": -0.05299058369776813,
+        "profit_factor": 0.4266675605171687,
+        "win_rate_pct": 47.13024282560706,
+        "net_R": -368.4416267548176,
+        "stress_expectancy_R": -0.7603463407058028,
+        "lanes": 6
+      }
+    },
+    {
+      "interval": "15m",
+      "baseline_train": {
+        "trades": 1940,
+        "net_expectancy_R": -0.2550048732082525,
+        "gross_expectancy_R": -0.01968926989637611,
+        "profit_factor": 0.595692485475125,
+        "win_rate_pct": 49.02061855670103,
+        "net_R": -494.70945402400986,
+        "stress_expectancy_R": -0.4903204765201289,
+        "lanes": 6
+      },
+      "filtered_train": {
+        "trades": 976,
+        "net_expectancy_R": -0.24047543612398137,
+        "gross_expectancy_R": -0.010410599551532698,
+        "profit_factor": 0.6138532757255183,
+        "win_rate_pct": 49.48770491803279,
+        "net_R": -234.70402565700581,
+        "stress_expectancy_R": -0.47054027269643006,
+        "lanes": 6
+      },
+      "baseline_holdout": {
+        "trades": 693,
+        "net_expectancy_R": -0.21258361313653726,
+        "gross_expectancy_R": -0.015896290089838335,
+        "profit_factor": 0.6500719708312814,
+        "win_rate_pct": 49.20634920634921,
+        "net_R": -147.32044390362032,
+        "stress_expectancy_R": -0.4092709361832361,
+        "lanes": 6
+      },
+      "filtered_holdout": {
+        "trades": 379,
+        "net_expectancy_R": -0.2272042061410166,
+        "gross_expectancy_R": -0.039620393224955364,
+        "profit_factor": 0.6305311646073585,
+        "win_rate_pct": 48.02110817941953,
+        "net_R": -86.11039412744529,
+        "stress_expectancy_R": -0.41478801905707785,
+        "lanes": 6
+      }
+    }
+  ],
+  "feature_definitions": {
+    "rvol": "Confirmation candle quote volume divided by mean quote volume of previous 20 completed chart candles; current candle excluded.",
+    "taker_delta": "2*taker_buy_quote_volume/quote_volume-1, direction-adjusted so positive means taker flow agrees with the breakout.",
+    "VWAP": "UTC-day cumulative quote volume / base volume using 1m bars through the completed confirmation candle; long above, short below.",
+    "BTC_regime": "Last fully closed BTCUSDT 4h candle; bull = close>EMA200 and EMA50>EMA200; bear = close<EMA200 and EMA50<EMA200; otherwise neutral.",
+    "depth_0.2pct": "Latest Binance bookDepth snapshot strictly before entry, no older than 60 seconds; signed (bid notional-ask notional)/total at +/-0.2%.",
+    "depth_1.0pct": "Same calculation at +/-1.0%; cumulative depth bands, not a level-by-level L2 book."
+  },
+  "fixed_rules": {
+    "entry": "close-confirmed; next 1m open remains beyond trigger",
+    "stop": "1.0 ATR",
+    "target": "1.0R",
+    "watch_ttl_chart_bars": 72,
+    "horizon_chart_bars": 72,
+    "fee_bps_per_side": 5.0,
+    "slippage_bps_per_side": 2.0,
+    "train": "2026-01-01 through 2026-08-31 UTC",
+    "holdout": "2026-09-01 through 2026-11-30 UTC",
+    "selection": "Train net expectancy only; minimum 25% of baseline train trades and 8/12 lanes."
+  },
+  "interpretation": {
+    "all_holdout_variants_negative": true,
+    "train_selected_filter": "depth_0.2pct_aligned",
+    "train_selected_holdout_delta_vs_baseline_R": -0.0010134182063623598,
+    "vwap_holdout_delta_vs_baseline_R": 0.02199029994578977,
+    "btc_regime_holdout_delta_vs_baseline_R": 0.025334358395319778,
+    "flow_vwap_regime_train_trades": 1360,
+    "flow_vwap_regime_holdout": {
+      "trades": 573,
+      "net_expectancy_R": -0.2971000676607274,
+      "gross_expectancy_R": 0.047066304097839934,
+      "profit_factor": 0.5346925045175914,
+      "win_rate_pct": 52.00698080279232,
+      "net_R": -170.2383387695968,
+      "stress_expectancy_R": -0.6412664394192947,
+      "lanes": 12
+    },
+    "flow_vwap_depth_train_trades": 704,
+    "flow_vwap_depth_holdout": {
+      "trades": 300,
+      "net_expectancy_R": -0.293323989577385,
+      "gross_expectancy_R": 0.03333333333333431,
+      "profit_factor": 0.5389248860021576,
+      "win_rate_pct": 51.333333333333336,
+      "net_R": -87.9971968732155,
+      "stress_expectancy_R": -0.6199813124881044,
+      "lanes": 12
+    },
+    "minimum_train_trades_for_selection": 1847
+  },
+  "source": "Binance Vision USD-M futures monthly 1m/5m/15m klines, BTCUSDT 4h klines and daily bookDepth archives."
+}

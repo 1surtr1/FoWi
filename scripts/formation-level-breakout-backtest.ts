@@ -49,6 +49,9 @@ const CHART_DATA_DIR = process.env.CHART_DATA_DIR ?? "data/historical/formation-
 const MINUTE_DATA_DIR = process.env.MINUTE_DATA_DIR ?? "data/historical/formation-breakout-1m-2026";
 const OUTPUT = process.env.OUTPUT ?? "docs/research/level-breakout-backtest-2026-12-14.md";
 const JSON_OUTPUT = process.env.JSON_OUTPUT ?? OUTPUT.replace(/\.md$/i, ".json");
+const CANDIDATES_OUTPUT = process.env.CANDIDATES_OUTPUT;
+const OUTPUT_PATH = path.isAbsolute(OUTPUT) ? OUTPUT : path.join(ROOT, OUTPUT);
+const JSON_OUTPUT_PATH = path.isAbsolute(JSON_OUTPUT) ? JSON_OUTPUT : path.join(ROOT, JSON_OUTPUT);
 const SYMBOLS = (process.env.SYMBOLS ?? "1000PEPEUSDT,ARBUSDT,HYPEUSDT,INJUSDT,STRKUSDT,ZECUSDT").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
 const TIMEFRAMES: Interval[] = ["5m", "15m"];
 const MINUTES: Record<Interval, number> = { "1m": 1, "3m": 3, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "2h": 120, "4h": 240, "1d": 1440 };
@@ -593,6 +596,18 @@ async function main() {
     }
   }
 
+  if (CANDIDATES_OUTPUT) {
+    const candidatePath = path.isAbsolute(CANDIDATES_OUTPUT) ? CANDIDATES_OUTPUT : path.join(ROOT, CANDIDATES_OUTPUT);
+    const closeConfirmedCandidates = allCandidates.filter((candidate) => candidate.entryMode === "close-confirmed");
+    await mkdir(path.dirname(candidatePath), { recursive: true });
+    await writeFile(candidatePath, JSON.stringify({
+      createdAt: new Date().toISOString(), symbols: SYMBOLS, timeframes: TIMEFRAMES,
+      holdoutFrom: HOLDOUT_DATE, count: closeConfirmedCandidates.length,
+      candidates: closeConfirmedCandidates,
+    }), "utf8");
+    process.stdout.write("EXPORTED_CLOSE_CONFIRMED_CANDIDATES " + closeConfirmedCandidates.length + " -> " + candidatePath + "\n");
+  }
+
   const variants: Array<Record<string, unknown>> = [];
   const outputs: Array<{ id: string; trades: Trade[]; train: ReturnType<typeof summarize>; holdout: ReturnType<typeof summarize>; all: ReturnType<typeof summarize>; blocked: number; skipped: number; stopAtr: number; target: string; mode: Candidate["entryMode"] }> = [];
   for (const mode of ["touch", "close-confirmed"] as const) {
@@ -713,9 +728,9 @@ async function main() {
     ],
   };
 
-  await mkdir(path.dirname(path.join(ROOT, OUTPUT)), { recursive: true });
-  await mkdir(path.dirname(path.join(ROOT, JSON_OUTPUT)), { recursive: true });
-  await writeFile(path.join(ROOT, JSON_OUTPUT), JSON.stringify(report, null, 2) + "\n", "utf8");
+  await mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
+  await mkdir(path.dirname(JSON_OUTPUT_PATH), { recursive: true });
+  await writeFile(JSON_OUTPUT_PATH, JSON.stringify(report, null, 2) + "\n", "utf8");
 
   const lines = [
     "# FoWi classic level-breakout backtest — 14 December 2026",
@@ -794,7 +809,7 @@ async function main() {
     ...report.caveats.map((line) => "- " + line),
     "",
   ];
-  await writeFile(path.join(ROOT, OUTPUT), lines.join("\n"), "utf8");
+  await writeFile(OUTPUT_PATH, lines.join("\n"), "utf8");
   process.stdout.write("LEVEL_BREAKOUT_BACKTEST_COMPLETE " + JSON.stringify({
     output: OUTPUT, json: JSON_OUTPUT, selected: report.selected.id,
     train: report.selected.train, holdout: report.selected.holdout,

@@ -4,7 +4,11 @@ import type { Candle, Interval } from "../src/types";
 import { calculateStructure } from "../src/lib/structure";
 import { DEFAULT_STRUCTURE_SETTINGS } from "../src/lib/structureSettings";
 import { detectLevelBreakout } from "../src/lib/formationDetectors";
-import { evaluateDigashBreakoutLifecycle } from "../src/lib/digashLevelBreakoutLifecycle";
+import {
+  DIGASH_BREAKOUT_WATCH_TTL_BARS,
+  evaluateDigashBreakoutLifecycle,
+  getDigashBreakoutWatchExpiry,
+} from "../src/lib/digashLevelBreakoutLifecycle";
 
 type Candidate = {
   symbol: string;
@@ -140,10 +144,11 @@ function findTouchCandidate(
   minute: Candle[],
   atr: number,
   pairKey: string,
+  entryDeadline: number,
 ): Candidate | null {
   const setupTime = setupObservationTime;
   const start = lowerBound(minute, setupTime);
-  for (let index = start; index < minute.length; index += 1) {
+  for (let index = start; index < minute.length && minute[index].time < entryDeadline; index += 1) {
     const bar = minute[index];
     const crossed = event.direction === "long" ? bar.high >= event.levelPrice : bar.low <= event.levelPrice;
     if (!crossed) continue;
@@ -300,12 +305,12 @@ async function generateCandidates(
   interval: Interval,
   chart: Candle[],
   minute: Candle[],
-): Promise<{ candidates: Candidate[]; setups: number; noTouch: number; activeAtEnd: number; failed: number; invalidLevelPairs: number; activeDetails: Array<Record<string, unknown>>; lifecycleValidated: number }> {
+): Promise<{ candidates: Candidate[]; setups: number; noTouch: number; activeAtEnd: number; failed: number; expired: number; completedAtEnd: number; invalidLevelPairs: number; activeDetails: Array<Record<string, unknown>>; lifecycleValidated: number }> {
   type Watch = {
     event: NonNullable<ReturnType<typeof detectLevelBreakout>>;
     setupIndex: number;
     atr: number;
-    stage: "watch" | "triggered" | "progressing" | "completed" | "retesting" | "failed";
+    stage: "watch" | "triggered" | "progressing" | "completed" | "retesting" | "failed" | "expired";
     terminal: boolean;
     terminalIndex?: number;
     observationTime: number;
@@ -320,6 +325,16 @@ async function generateCandidates(
 
   const advanceWatch = (watch: Watch, candle: Candle, index: number) => {
     if (watch.terminal) return;
+    const expiresAt = getDigashBreakoutWatchExpiry(watch.event.triggerTime, interval);
+    // Completed releases the one-active-watch gate, but the stored lifecycle
+    // is still updated and can later become a retest or failure. TTL only
+    // expires incomplete stages, matching evaluateDigashBreakoutLifecycle().
+    if (watch.stage !== "completed" && candle.time >= expiresAt) {
+      watch.stage = "expired";
+      watch.terminal = true;
+      watch.terminalIndex = index;
+      return;
+    }
     const long = watch.event.direction === "long";
     const crosses = (price: number, level: number) => long ? price >= level : price <= level;
     const nearLevel = watch.levels[0];
@@ -428,6 +443,7 @@ async function generateCandidates(
       direction: watch.event.direction,
       levels: watch.levels,
       issuedAt: watch.event.triggerTime,
+      expiresAt: getDigashBreakoutWatchExpiry(watch.event.triggerTime, interval),
       candles: chart.slice(watch.setupIndex, endIndex + 1),
       intervalSeconds: MINUTES[interval] * 60,
       asOf: chart[endIndex].time + MINUTES[interval] * 60,
@@ -442,12 +458,22 @@ async function generateCandidates(
   let noTouch = 0;
   for (const watch of watches) {
     const pairKey = watch.event.id;
+    const expiresAt = getDigashBreakoutWatchExpiry(watch.event.triggerTime, interval);
+    const entryDeadline = watch.stage === "expired"
+      ? expiresAt
+      : watch.terminalIndex !== undefined
+        ? chart[watch.terminalIndex].time + MINUTES[interval] * 60
+        : expiresAt;
     const touch = findTouchCandidate(
-      watch.event, symbol, interval, watch.setupIndex, watch.observationTime, minute, watch.atr, pairKey,
+      watch.event, symbol, interval, watch.setupIndex, watch.observationTime,
+      minute, watch.atr, pairKey, entryDeadline,
     );
+    const lastAllowedCloseIndex = watch.stage === "expired" && watch.terminalIndex !== undefined
+      ? watch.terminalIndex - 1
+      : watch.terminalIndex;
     const close = findCloseCandidate(
       watch.event, symbol, interval, watch.setupIndex, chart, minute, watch.atr,
-      pairKey, watch.observationTime, watch.terminalIndex,
+      pairKey, watch.observationTime, lastAllowedCloseIndex,
     );
     if (!touch && !close) noTouch += 1;
     if (touch) candidates.push(touch);
@@ -459,6 +485,8 @@ async function generateCandidates(
     noTouch,
     activeAtEnd: watches.filter((watch) => !watch.terminal && activeStages.has(watch.stage)).length,
     failed: watches.filter((watch) => watch.terminal && watch.stage === "failed").length,
+    expired: watches.filter((watch) => watch.terminal && watch.stage === "expired").length,
+    completedAtEnd: watches.filter((watch) => !watch.terminal && watch.stage === "completed").length,
     invalidLevelPairs: invalidPairIds.size,
     activeDetails: watches
       .filter((watch) => !watch.terminal && activeStages.has(watch.stage))
@@ -523,6 +551,8 @@ async function main() {
   let noTouch = 0;
   let activeAtEnd = 0;
   let failedWatches = 0;
+  let expiredWatches = 0;
+  let completedWatchesAtEnd = 0;
   let invalidLevelPairs = 0;
   let lifecycleValidated = 0;
   const activeWatchDetails: Array<Record<string, unknown>> = [];
@@ -547,6 +577,8 @@ async function main() {
       noTouch += generated.noTouch;
       activeAtEnd += generated.activeAtEnd;
       failedWatches += generated.failed;
+      expiredWatches += generated.expired;
+      completedWatchesAtEnd += generated.completedAtEnd;
       invalidLevelPairs += generated.invalidLevelPairs;
       lifecycleValidated += generated.lifecycleValidated;
       activeWatchDetails.push(...generated.activeDetails);
@@ -618,6 +650,12 @@ async function main() {
     train: summarize(selectedTrain.filter((row) => row.symbol === symbol)),
     holdout: summarize(selectedHoldout.filter((row) => row.symbol === symbol)),
   }));
+  const byLane = SYMBOLS.flatMap((symbol) => TIMEFRAMES.map((interval) => ({
+    symbol,
+    interval,
+    train: summarize(selectedTrain.filter((row) => row.symbol === symbol && row.interval === interval)),
+    holdout: summarize(selectedHoldout.filter((row) => row.symbol === symbol && row.interval === interval)),
+  })));
 
   const report = {
     createdAt: new Date().toISOString(),
@@ -638,16 +676,15 @@ async function main() {
       "Stop distance is 0.5 or 1.0 ATR measured before the setup; fixed targets are 1R, 1.5R, 2R and 3R, plus the farther paired level.",
       "Trade exits are replayed on 1m bars for 72 chart bars (6h on 5m, 18h on 15m). If stop and target both occur in one 1m candle, stop wins.",
       "The replay mirrors the current FormationEventStore rule: only one active Level breakout watch per symbol/timeframe while lifecycle is watch, triggered, progressing or retesting. New setups are suppressed until the prior watch leaves those stages.",
-      "The current event-store update path does not configure an explicit watch TTL; a setup that never crosses/reclaims its levels can keep suppressing later setups. This replay preserves that behavior rather than inventing an expiry.",
-      "As a consequence, only five of twelve symbol/timeframe lanes produced selected-strategy trades in the holdout; seven lanes were blocked by watches that remained active. Holdout results must be interpreted with this coverage limitation.",
-      "Detector candidates with two equal/invalid prices are counted and skipped because evaluateDigashBreakoutLifecycle requires at least two unique positive levels; the live code path should guard against this malformed pair.",
-      "Every incremental replay lifecycle state was cross-checked against the production evaluateDigashBreakoutLifecycle() reference on the same closed candles; a mismatch aborts the run.",
+      "Incomplete Level breakout watches expire after " + DIGASH_BREAKOUT_WATCH_TTL_BARS + " chart bars. On 5m this is six hours; on 15m this is eighteen hours. This is a FoWi operational policy, not a claim about Digash's private TTL.",
+      "Detector candidates with equal, non-finite, non-positive or inconsistent nearest levels are rejected before event creation; malformed persisted events are invalidated during hydration/update.",
+      "Every incremental replay lifecycle state was cross-checked against the production evaluateDigashBreakoutLifecycle() reference with the same 72-bar TTL and closed candles; a mismatch aborts the run.",
       "Costs: 5 bps commission + 2 bps slippage each side; stress doubles both. Funding, order-book queue, spread dynamics and market impact are not modeled.",
       "Training period is 2026-01-01 through 2026-08-31 UTC. Holdout is 2026-09-01 onward; the best variant is chosen using train expectancy only.",
       "Train trades that cross into the holdout window are excluded from both split summaries.",
       "One-minute OHLC samples are not tick data: exact signal time inside the minute is unknown, and any stop/target ambiguity inside a minute is treated pessimistically.",
     ],
-    counts: { distinctSetups: setups, watchesWithoutAnyEntry: noTouch, activeWatchesAtEnd: activeAtEnd, failedWatches: failedWatches, invalidLevelPairs: invalidLevelPairs, entryCandidates: allCandidates.length, activeWatchDetails, lifecycleStatesCrossChecked: lifecycleValidated },
+    counts: { distinctSetups: setups, watchesWithoutAnyEntry: noTouch, activeWatchesAtEnd: activeAtEnd, completedWatchesAtEnd: completedWatchesAtEnd, failedWatches: failedWatches, expiredWatches: expiredWatches, invalidLevelPairs: invalidLevelPairs, entryCandidates: allCandidates.length, activeWatchDetails, lifecycleStatesCrossChecked: lifecycleValidated },
     variants,
     diagnostics: {
       allHoldoutVariantsNegative,
@@ -664,7 +701,7 @@ async function main() {
       chosenBy: "Highest train net expectancy among variants with at least 100 train trades and four active symbol/timeframe lanes; holdout not used for selection.",
       train: summarize(selectedTrain), holdout: summarize(selectedHoldout), all: summarize(selectedAll),
       holdoutStressExpectancyR: summarize(selectedHoldout.map((row) => ({ ...row, netR: row.stressNetR }))).netExpectancyR,
-      byTimeframe, bySymbol, lanes: laneSummary(selectedAll),
+      byTimeframe, bySymbol, byLane, lanes: laneSummary(selectedAll),
       boundaryTradesExcluded: selected.boundaryTradesExcluded,
       trades: selectedAll,
     },
@@ -687,8 +724,9 @@ async function main() {
     "",
     "- Distinct pre-breakout setups: " + setups.toLocaleString("en-US") + ".",
     "- Candidate entries: " + allCandidates.length.toLocaleString("en-US") + ".",
-    "- Watches failed by lifecycle: " + failedWatches + "; still active at the end of replay: " + activeAtEnd + ".",
-    "- Detector outputs rejected because the two published levels were not distinct: " + invalidLevelPairs + ".",
+    "- Lifecycle outcomes: " + failedWatches + " failed, " + expiredWatches + " expired, "
+      + completedWatchesAtEnd + " completed at archive end, " + activeAtEnd + " still active.",
+    "- Malformed level pairs reaching replay (must be zero after production validation): " + invalidLevelPairs + ".",
     "- Chosen on train only: **" + selected.id + "**.",
     "- Train: " + selected.train.trades + " trades; expectancy " + fmt(selected.train.netExpectancyR) + "R; PF " + fmt(selected.train.profitFactor, 2) + ".",
     "- Holdout: " + selected.holdout.trades + " trades; expectancy " + fmt(selected.holdout.netExpectancyR) + "R; PF " + fmt(selected.holdout.profitFactor, 2) + ".",
@@ -735,6 +773,14 @@ async function main() {
     "|---|---|---|---:|---:|---|",
     ...activeWatchDetails.map((row) => "| " + row.symbol + " | " + row.interval + " | " + row.stage + " | " + fmt(Number(row.ageDaysAtDatasetEnd), 1)
       + " | " + fmt(Number(row.triggerLevel), 6) + " | " + (row.pairedLevels as number[]).map((price) => fmt(price, 6)).join(" / ") + " |"),
+    "",
+    "## Selected strategy — all 12 symbol/timeframe lanes",
+    "",
+    "| Symbol | TF | Train n | Train exp. | Holdout n | Holdout exp. | Holdout PF |",
+    "|---|---|---:|---:|---:|---:|---:|",
+    ...byLane.map((row) => "| " + row.symbol + " | " + row.interval + " | " + row.train.trades + " | "
+      + fmt(row.train.netExpectancyR) + "R | " + row.holdout.trades + " | "
+      + fmt(row.holdout.netExpectancyR) + "R | " + fmt(row.holdout.profitFactor, 2) + " |"),
     "",
     "## Dataset coverage",
     "",

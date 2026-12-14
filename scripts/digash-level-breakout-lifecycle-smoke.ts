@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import type { Candle } from "../src/types";
-import { evaluateDigashBreakoutLifecycle } from "../src/lib/digashLevelBreakoutLifecycle";
+import {
+  DIGASH_BREAKOUT_WATCH_TTL_BARS,
+  evaluateDigashBreakoutLifecycle,
+  getDigashBreakoutWatchExpiry,
+  isValidDigashBreakoutLevelPair,
+} from "../src/lib/digashLevelBreakoutLifecycle";
 
 function candle(
   time: number,
@@ -147,6 +152,32 @@ const expired = evaluateDigashBreakoutLifecycle({
 assert.equal(expired.stage, "expired");
 assert.equal(expired.expiredAt, 200);
 
+// FoWi uses a fixed 72-chart-bar TTL for incomplete watches.
+assert.equal(DIGASH_BREAKOUT_WATCH_TTL_BARS, 72);
+assert.equal(getDigashBreakoutWatchExpiry(100, "5m"), 100 + 72 * 300);
+assert.equal(getDigashBreakoutWatchExpiry(100, "15m"), 100 + 72 * 900);
+const triggeredThenExpired = evaluateDigashBreakoutLifecycle({
+  direction: "long",
+  levels: [100, 101],
+  issuedAt: 100,
+  expiresAt: 220,
+  intervalSeconds: 60,
+  candles: [candle(100, { open: 99.8, high: 100.2, low: 99.7, close: 100.1 })],
+  asOf: 220,
+});
+assert.equal(triggeredThenExpired.stage, "expired", "TTL also closes a watch that triggered but never completed");
+assert.equal(triggeredThenExpired.expiredAt, 220);
+
+// Invalid pairs are rejected; the validator must not silently deduplicate or repair them.
+assert.equal(isValidDigashBreakoutLevelPair([101, 100], "long", 100), true);
+assert.equal(isValidDigashBreakoutLevelPair([100, 100], "long", 100), false);
+assert.equal(isValidDigashBreakoutLevelPair([100, Number.NaN], "long", 100), false);
+assert.equal(isValidDigashBreakoutLevelPair([100, 101], "long", 101), false);
+assert.equal(isValidDigashBreakoutLevelPair([99, 98], "short", 99), true);
+assert.throws(() => evaluateDigashBreakoutLifecycle({
+  direction: "long", levels: [100, 100], issuedAt: 100,
+}), /distinct levels/);
+
 // Mirrored short-side progression and full reclaim.
 const short = evaluateDigashBreakoutLifecycle({
   direction: "short",
@@ -171,5 +202,7 @@ console.log("DIGASH_LIFECYCLE_SMOKE_OK", JSON.stringify({
   retest: retest.stage,
   fullReclaim: fullReclaim.stage,
   expired: expired.stage,
+  triggeredThenExpired: triggeredThenExpired.stage,
+  levelPairValidation: "ok",
   shortMirror: short.stage,
 }));

@@ -24,7 +24,7 @@ const history: Candle[] = Array.from({ length: 240 }, (_, index) => {
   return {
     time: now - (240 - index) * 60,
     open: close - 0.12,
-    high: close + 0.45,
+    high: close + (close === 104 ? 0.45 + (240 - index) * 0.001 : 0.45),
     low: close - 0.45,
     close,
     volume: 100 + (index % 7) * 12,
@@ -72,7 +72,7 @@ assert.equal(setup?.kind, "Level breakout");
 assert.equal(setup?.status, "forming");
 assert.equal(setup?.isContextOnly, true);
 assert.equal(setup?.targetPrice, undefined, "A setup alert must not fabricate a target");
-assert.ok((setup?.levelPrices?.length ?? 0) >= 1, "The setup should preserve one or more distinct horizontal levels");
+assert.equal(setup?.levelPrices?.length, 2, "A valid setup must preserve exactly two distinct horizontal levels");
 assert.ok(setup && setup.structureSnapshot.resistance.length > 0, "Event must preserve its source structure snapshot");
 assert.equal(setup?.sourceCandles.length, 240, "Formation detail should preserve a full 240-candle source snapshot");
 assert.ok(setup?.structureSnapshot.pivots?.length, "Formation snapshot should preserve confirmed pivots");
@@ -80,6 +80,11 @@ assert.ok(setup?.structureSnapshot.rays?.length, "Formation snapshot should pres
 assert.equal(setup?.sourceCandles.at(-1)?.time, setup?.triggerTime, "Source candles should include the live setup candle");
 addFormationEvent(setup!);
 assert.equal(getFormationEvents().length, 1, "Setup event should be recorded once");
+const malformedSetup = {
+  ...setup!, id: setup!.id + ":malformed", levelPrices: [setup!.levelPrice, setup!.levelPrice],
+};
+assert.equal(addFormationEvent(malformedSetup), false, "Duplicate levels must be rejected before event storage");
+assert.equal(getFormationEvents().length, 1, "Rejected malformed setup must not enter the event store");
 
 const swingHigh = getLatestActivePivot(structure, "resistance");
 assert.ok(swingHigh, "A confirmed active swing high should be available for structure-break detection");
@@ -148,6 +153,22 @@ assert.equal(stats?.averageR, 2);
 const levelBreakoutStats = getFormationStats(getFormationEvents()).find((row) => row.kind === "Level breakout");
 assert.equal(levelBreakoutStats?.total, 0, "A pre-breakout setup must not be counted as a trade sample");
 assert.equal(levelBreakoutStats?.contextAlerts, 1, "A pre-breakout setup must be reported separately");
+
+// A stale watch is expired after 72 bars and no longer blocks a fresh setup.
+const expiredSetupTime = setup!.triggerTime + 72 * 60;
+const freshSetup = {
+  ...setup!,
+  id: setup!.id + ":fresh-after-ttl",
+  triggerTime: expiredSetupTime,
+  detectedAt: Date.now(),
+  sourceCandles: [
+    ...setup!.sourceCandles.slice(-239),
+    { ...setup!.sourceCandles.at(-1)!, time: expiredSetupTime, closed: false },
+  ],
+};
+assert.equal(addFormationEvent(freshSetup), true, "A completed TTL must release the one-active-watch gate");
+assert.equal(getFormationEvents().find((event) => event.id === setup!.id)?.lifecycleStage, "expired",
+  "A stale event must be marked expired when a newer setup attempts to occupy the slot");
 
 // Retest: breakout is already established on the previous close; current bar
 // taps the old resistance and closes back above it.

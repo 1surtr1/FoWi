@@ -1,4 +1,39 @@
-import type { Candle } from "../types";
+import type { Candle, Interval } from "../types";
+
+/** FoWi policy: expire an incomplete breakout watch after 72 chart bars. */
+export const DIGASH_BREAKOUT_WATCH_TTL_BARS = 72;
+
+const INTERVAL_SECONDS: Record<Interval, number> = {
+  "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800,
+  "1h": 3600, "2h": 7200, "4h": 14400, "1d": 86400,
+};
+
+export function getDigashBreakoutWatchExpiry(
+  issuedAt: number,
+  interval: Interval,
+  ttlBars = DIGASH_BREAKOUT_WATCH_TTL_BARS,
+): number {
+  if (!Number.isFinite(issuedAt) || issuedAt < 0) {
+    throw new Error("issuedAt must be a non-negative Unix timestamp in seconds");
+  }
+  if (!Number.isFinite(ttlBars) || ttlBars <= 0) {
+    throw new Error("ttlBars must be a positive finite number");
+  }
+  return issuedAt + INTERVAL_SECONDS[interval] * ttlBars;
+}
+
+/** Validate a two-or-more level breakout pair without silently repairing it. */
+export function isValidDigashBreakoutLevelPair(
+  levels: unknown,
+  direction: "long" | "short",
+  nearestLevel: number,
+): levels is number[] {
+  if (!Array.isArray(levels) || levels.length < 2) return false;
+  if (!levels.every((level) => typeof level === "number" && Number.isFinite(level) && level > 0)) return false;
+  if (new Set(levels).size !== levels.length) return false;
+  const ordered = [...levels].sort((a, b) => direction === "long" ? a - b : b - a);
+  return ordered[0] === nearestLevel;
+}
 
 export type DigashBreakoutLifecycleStage =
   | "watch"
@@ -88,11 +123,12 @@ export function evaluateDigashBreakoutLifecycle(
     throw new Error("expiresAt must be later than issuedAt");
   }
 
-  const uniqueLevels = [...new Set(input.levels)]
-    .filter((level) => Number.isFinite(level) && level > 0);
-  if (uniqueLevels.length < 2) {
-    throw new Error("At least two positive, finite, unique levels are required");
+  if (!Array.isArray(input.levels) || input.levels.length < 2
+    || !input.levels.every((level) => Number.isFinite(level) && level > 0)
+    || new Set(input.levels).size !== input.levels.length) {
+    throw new Error("At least two positive, finite, distinct levels are required");
   }
+  const uniqueLevels = [...input.levels];
 
   const levels = direction === "long"
     ? uniqueLevels.sort((a, b) => a - b)
@@ -197,7 +233,8 @@ export function evaluateDigashBreakoutLifecycle(
   }
 
   const processExpiry = (time: number): boolean => {
-    if (stage === "watch" && expiresAt !== undefined && time >= expiresAt) {
+    const incomplete = stage !== "completed" && stage !== "failed" && stage !== "expired";
+    if (incomplete && expiresAt !== undefined && time >= expiresAt) {
       stage = "expired";
       expiredAt = expiresAt;
       return true;
@@ -238,7 +275,9 @@ export function evaluateDigashBreakoutLifecycle(
     ...allCandles.map((candle) => candle.time + (candle.closed ? (intervalSeconds ?? 0) : 0)),
     input.asOf ?? issuedAt,
   );
-  if (stage === "watch" && expiresAt !== undefined && latestObservationTime >= expiresAt) {
+  const stageAtEnd = stage as DigashBreakoutLifecycleStage;
+  const incompleteAtEnd = stageAtEnd !== "completed" && stageAtEnd !== "failed" && stageAtEnd !== "expired";
+  if (incompleteAtEnd && expiresAt !== undefined && latestObservationTime >= expiresAt) {
     stage = "expired";
     expiredAt = expiresAt;
   }

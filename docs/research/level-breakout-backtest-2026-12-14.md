@@ -2,16 +2,16 @@
 
 ## Result at a glance
 
-- Distinct pre-breakout setups: 582.
-- Candidate entries: 814.
-- Watches failed by lifecycle: 569; still active at the end of replay: 12.
-- Detector outputs rejected because the two published levels were not distinct: 46.
+- Distinct pre-breakout setups: 28,593.
+- Candidate entries: 33,862.
+- Lifecycle outcomes: 22313 failed, 6211 expired, 66 completed at archive end, 3 still active.
+- Malformed level pairs reaching replay (must be zero after production validation): 0.
 - Chosen on train only: **close-confirmed|stop-1ATR|target-1.0R**.
-- Train: 181 trades; expectancy -0.366R; PF 0.47.
-- Holdout: 54 trades; expectancy -0.387R; PF 0.46.
-- Holdout stress expectancy (double fees/slippage): -0.515R.
-- Holdout coverage: 5/12 symbol/timeframe lanes.
-- Best holdout-only diagnostic (not a selection): close-confirmed|stop-1ATR|target-next-level; n=37; net -0.055R; gross 0.072R; PF 0.88.
+- Train: 7390 trades; expectancy -0.405R; PF 0.43.
+- Holdout: 2865 trades; expectancy -0.353R; PF 0.48.
+- Holdout stress expectancy (double fees/slippage): -0.688R.
+- Holdout coverage: 12/12 symbol/timeframe lanes.
+- Best holdout-only diagnostic (not a selection): close-confirmed|stop-1ATR|target-1.5R; n=2825; net -0.349R; gross -0.014R; PF 0.57.
 - All tested holdout variants net-negative: yes.
 
 ## Method
@@ -24,10 +24,9 @@
 - Stop distance is 0.5 or 1.0 ATR measured before the setup; fixed targets are 1R, 1.5R, 2R and 3R, plus the farther paired level.
 - Trade exits are replayed on 1m bars for 72 chart bars (6h on 5m, 18h on 15m). If stop and target both occur in one 1m candle, stop wins.
 - The replay mirrors the current FormationEventStore rule: only one active Level breakout watch per symbol/timeframe while lifecycle is watch, triggered, progressing or retesting. New setups are suppressed until the prior watch leaves those stages.
-- The current event-store update path does not configure an explicit watch TTL; a setup that never crosses/reclaims its levels can keep suppressing later setups. This replay preserves that behavior rather than inventing an expiry.
-- As a consequence, only five of twelve symbol/timeframe lanes produced selected-strategy trades in the holdout; seven lanes were blocked by watches that remained active. Holdout results must be interpreted with this coverage limitation.
-- Detector candidates with two equal/invalid prices are counted and skipped because evaluateDigashBreakoutLifecycle requires at least two unique positive levels; the live code path should guard against this malformed pair.
-- Every incremental replay lifecycle state was cross-checked against the production evaluateDigashBreakoutLifecycle() reference on the same closed candles; a mismatch aborts the run.
+- Incomplete Level breakout watches expire after 72 chart bars. On 5m this is six hours; on 15m this is eighteen hours. This is a FoWi operational policy, not a claim about Digash's private TTL.
+- Detector candidates with equal, non-finite, non-positive or inconsistent nearest levels are rejected before event creation; malformed persisted events are invalidated during hydration/update.
+- Every incremental replay lifecycle state was cross-checked against the production evaluateDigashBreakoutLifecycle() reference with the same 72-bar TTL and closed candles; a mismatch aborts the run.
 - Costs: 5 bps commission + 2 bps slippage each side; stress doubles both. Funding, order-book queue, spread dynamics and market impact are not modeled.
 - Training period is 2026-01-01 through 2026-08-31 UTC. Holdout is 2026-09-01 onward; the best variant is chosen using train expectancy only.
 - Train trades that cross into the holdout window are excluded from both split summaries.
@@ -37,61 +36,69 @@
 
 | Entry | Stop | Target | Train n | Train exp. | Train PF | Holdout n | Holdout exp. | Holdout PF | Holdout stress |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| touch | 0.5 ATR | next-level | 426 | -1.565R | 0.11 | 121 | -0.993R | 0.24 | -1.258R |
-| touch | 0.5 ATR | 1.0R | 437 | -1.377R | 0.11 | 124 | -0.967R | 0.21 | -1.233R |
-| touch | 0.5 ATR | 1.5R | 434 | -1.373R | 0.16 | 123 | -0.973R | 0.26 | -1.239R |
-| touch | 0.5 ATR | 2.0R | 428 | -1.433R | 0.18 | 119 | -0.993R | 0.29 | -1.259R |
-| touch | 0.5 ATR | 3.0R | 423 | -1.474R | 0.20 | 119 | -1.081R | 0.27 | -1.347R |
-| touch | 1 ATR | next-level | 364 | -0.717R | 0.25 | 105 | -0.506R | 0.31 | -0.633R |
-| touch | 1 ATR | 1.0R | 380 | -0.592R | 0.35 | 107 | -0.438R | 0.45 | -0.568R |
-| touch | 1 ATR | 1.5R | 362 | -0.661R | 0.37 | 103 | -0.591R | 0.39 | -0.718R |
-| touch | 1 ATR | 2.0R | 355 | -0.666R | 0.40 | 101 | -0.671R | 0.35 | -0.798R |
-| touch | 1 ATR | 3.0R | 334 | -0.674R | 0.44 | 97 | -0.786R | 0.30 | -0.914R |
-| close-confirmed | 0.5 ATR | next-level | 134 | -0.851R | 0.23 | 37 | -0.318R | 0.56 | -0.571R |
-| close-confirmed | 0.5 ATR | 1.0R | 187 | -0.742R | 0.21 | 55 | -0.454R | 0.40 | -0.709R |
-| close-confirmed | 0.5 ATR | 1.5R | 187 | -0.764R | 0.28 | 55 | -0.482R | 0.45 | -0.736R |
-| close-confirmed | 0.5 ATR | 2.0R | 187 | -0.700R | 0.37 | 55 | -0.491R | 0.48 | -0.745R |
-| close-confirmed | 0.5 ATR | 3.0R | 185 | -0.719R | 0.41 | 55 | -0.454R | 0.55 | -0.708R |
-| close-confirmed | 1 ATR | next-level | 128 | -0.436R | 0.36 | 37 | -0.055R | 0.88 | -0.181R |
-| close-confirmed | 1 ATR | 1.0R | 181 | -0.366R | 0.47 | 54 | -0.387R | 0.46 | -0.515R |
-| close-confirmed | 1 ATR | 1.5R | 172 | -0.473R | 0.45 | 54 | -0.387R | 0.51 | -0.515R |
-| close-confirmed | 1 ATR | 2.0R | 171 | -0.484R | 0.48 | 54 | -0.350R | 0.58 | -0.478R |
-| close-confirmed | 1 ATR | 3.0R | 166 | -0.576R | 0.45 | 52 | -0.557R | 0.42 | -0.684R |
+| touch | 0.5 ATR | next-level | 16550 | -1.388R | 0.16 | 5953 | -1.127R | 0.21 | -1.787R |
+| touch | 0.5 ATR | 1.0R | 16918 | -1.361R | 0.07 | 6082 | -1.103R | 0.12 | -1.762R |
+| touch | 0.5 ATR | 1.5R | 16801 | -1.356R | 0.13 | 6026 | -1.100R | 0.19 | -1.760R |
+| touch | 0.5 ATR | 2.0R | 16695 | -1.352R | 0.17 | 5973 | -1.099R | 0.24 | -1.758R |
+| touch | 0.5 ATR | 3.0R | 16462 | -1.359R | 0.21 | 5896 | -1.084R | 0.29 | -1.743R |
+| touch | 1 ATR | next-level | 14479 | -0.545R | 0.35 | 5267 | -0.428R | 0.42 | -0.754R |
+| touch | 1 ATR | 1.0R | 14863 | -0.518R | 0.35 | 5361 | -0.418R | 0.43 | -0.745R |
+| touch | 1 ATR | 1.5R | 14211 | -0.526R | 0.44 | 5132 | -0.403R | 0.53 | -0.730R |
+| touch | 1 ATR | 2.0R | 13693 | -0.522R | 0.48 | 4948 | -0.405R | 0.57 | -0.731R |
+| touch | 1 ATR | 3.0R | 12860 | -0.549R | 0.51 | 4640 | -0.433R | 0.59 | -0.758R |
+| close-confirmed | 0.5 ATR | next-level | 5607 | -0.857R | 0.29 | 2155 | -0.748R | 0.33 | -1.435R |
+| close-confirmed | 0.5 ATR | 1.0R | 7514 | -0.824R | 0.15 | 2926 | -0.724R | 0.20 | -1.397R |
+| close-confirmed | 0.5 ATR | 1.5R | 7506 | -0.820R | 0.26 | 2922 | -0.711R | 0.31 | -1.384R |
+| close-confirmed | 0.5 ATR | 2.0R | 7494 | -0.811R | 0.33 | 2914 | -0.712R | 0.38 | -1.385R |
+| close-confirmed | 0.5 ATR | 3.0R | 7468 | -0.823R | 0.39 | 2905 | -0.691R | 0.45 | -1.364R |
+| close-confirmed | 1 ATR | next-level | 5480 | -0.431R | 0.41 | 2109 | -0.360R | 0.46 | -0.701R |
+| close-confirmed | 1 ATR | 1.0R | 7390 | -0.405R | 0.43 | 2865 | -0.353R | 0.48 | -0.688R |
+| close-confirmed | 1 ATR | 1.5R | 7262 | -0.409R | 0.52 | 2825 | -0.349R | 0.57 | -0.685R |
+| close-confirmed | 1 ATR | 2.0R | 7153 | -0.426R | 0.55 | 2792 | -0.353R | 0.61 | -0.688R |
+| close-confirmed | 1 ATR | 3.0R | 6947 | -0.441R | 0.58 | 2697 | -0.351R | 0.65 | -0.685R |
 
 ## Selected strategy — by timeframe
 
 | TF | Train n | Train exp. | Train PF | Holdout n | Holdout exp. | Holdout PF |
 |---|---:|---:|---:|---:|---:|---:|
-| 5m | 102 | -0.472R | 0.37 | 22 | -0.577R | 0.29 |
-| 15m | 79 | -0.228R | 0.64 | 32 | -0.257R | 0.60 |
+| 5m | 5450 | -0.458R | 0.38 | 2172 | -0.397R | 0.43 |
+| 15m | 1940 | -0.255R | 0.60 | 693 | -0.213R | 0.65 |
 
 ## Selected strategy — by symbol
 
 | Symbol | Train n | Train exp. | Holdout n | Holdout exp. | Holdout PF |
 |---|---:|---:|---:|---:|---:|
-| 1000PEPEUSDT | 22 | -0.393R | 0 | —R | — |
-| ARBUSDT | 11 | -0.187R | 38 | -0.508R | 0.35 |
-| HYPEUSDT | 22 | -0.733R | 0 | —R | — |
-| INJUSDT | 59 | -0.325R | 3 | 0.171R | 1.42 |
-| STRKUSDT | 14 | -0.230R | 13 | -0.163R | 0.72 |
-| ZECUSDT | 53 | -0.319R | 0 | —R | — |
+| 1000PEPEUSDT | 1264 | -0.419R | 478 | -0.484R | 0.37 |
+| ARBUSDT | 1129 | -0.474R | 473 | -0.311R | 0.53 |
+| HYPEUSDT | 1312 | -0.412R | 486 | -0.478R | 0.35 |
+| INJUSDT | 1242 | -0.381R | 536 | -0.314R | 0.52 |
+| STRKUSDT | 1200 | -0.432R | 490 | -0.224R | 0.63 |
+| ZECUSDT | 1243 | -0.320R | 402 | -0.303R | 0.54 |
 
 ## Active watches at dataset end
 
 | Symbol | TF | Stage | Age (days) | Trigger | Pair |
 |---|---|---|---:|---:|---|
-| 1000PEPEUSDT | 5m | watch | 319.3 | 0.006002 | 0.006002 / 0.006057 |
-| 1000PEPEUSDT | 15m | watch | 318.1 | 0.005986 | 0.005986 / 0.006000 |
-| ARBUSDT | 5m | watch | 62.4 | 0.213770 | 0.213770 / 0.214760 |
-| ARBUSDT | 15m | watch | 41.3 | 0.198840 | 0.198840 / 0.199470 |
-| HYPEUSDT | 5m | watch | 308.0 | 24.817000 | 24.817000 / 24.630000 |
-| HYPEUSDT | 15m | watch | 308.2 | 23.352000 | 23.352000 / 22.353000 |
-| INJUSDT | 5m | watch | 103.3 | 4.233000 | 4.233000 / 4.223000 |
-| INJUSDT | 15m | watch | 74.9 | 5.443000 | 5.443000 / 5.335000 |
-| STRKUSDT | 5m | watch | 49.6 | 0.107970 | 0.107970 / 0.108280 |
-| STRKUSDT | 15m | watch | 44.8 | 0.074750 | 0.074750 / 0.077760 |
-| ZECUSDT | 5m | watch | 103.1 | 547.460000 | 547.460000 / 547.120000 |
-| ZECUSDT | 15m | watch | 178.2 | 302.190000 | 302.190000 / 293.000000 |
+| INJUSDT | 5m | watch | 0.2 | 5.846000 | 5.846000 / 5.828000 |
+| STRKUSDT | 5m | watch | 0.0 | 0.029900 | 0.029900 / 0.029910 |
+| STRKUSDT | 15m | watch | 0.0 | 0.029330 | 0.029330 / 0.028220 |
+
+## Selected strategy — all 12 symbol/timeframe lanes
+
+| Symbol | TF | Train n | Train exp. | Holdout n | Holdout exp. | Holdout PF |
+|---|---|---:|---:|---:|---:|---:|
+| 1000PEPEUSDT | 5m | 908 | -0.449R | 366 | -0.508R | 0.34 |
+| 1000PEPEUSDT | 15m | 356 | -0.341R | 112 | -0.403R | 0.44 |
+| ARBUSDT | 5m | 823 | -0.516R | 336 | -0.334R | 0.50 |
+| ARBUSDT | 15m | 306 | -0.358R | 137 | -0.256R | 0.59 |
+| HYPEUSDT | 5m | 1008 | -0.461R | 387 | -0.545R | 0.30 |
+| HYPEUSDT | 15m | 304 | -0.248R | 99 | -0.215R | 0.64 |
+| INJUSDT | 5m | 929 | -0.458R | 418 | -0.332R | 0.50 |
+| INJUSDT | 15m | 313 | -0.150R | 118 | -0.250R | 0.61 |
+| STRKUSDT | 5m | 860 | -0.508R | 367 | -0.276R | 0.56 |
+| STRKUSDT | 15m | 340 | -0.237R | 123 | -0.070R | 0.87 |
+| ZECUSDT | 5m | 922 | -0.366R | 298 | -0.382R | 0.45 |
+| ZECUSDT | 15m | 321 | -0.189R | 104 | -0.076R | 0.86 |
 
 ## Dataset coverage
 
@@ -125,7 +132,7 @@
 
 | Holdout trades | Net exp. | Net 95% CI | Gross exp. | Gross 95% CI | P(net > 0) |
 |---:|---:|---:|---:|---:|---:|
-| 54 | -0.387R | [-0.601, -0.065] | -0.259R | [-0.469, +0.067] | 0.015 |
+| 2865 | -0.353R | [-0.398, -0.311] | -0.017R | [-0.063, +0.022] | 0.000 |
 
 This is a robustness interval, not an independence-based p-value. It retains short weekly clustering and same-day cross-asset dependence, but cannot remove overlap dependence, model error or unobserved market regimes.
 ## Limitations

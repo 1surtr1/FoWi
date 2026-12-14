@@ -10,7 +10,12 @@ import type {
 import type { DensityWall } from "./depthRadar";
 import { getLatestActivePivot } from "./structure";
 import { isFormationSymbolAllowed } from "./formationPolicy";
-import { evaluateDigashBreakoutLifecycle } from "./digashLevelBreakoutLifecycle";
+import {
+  DIGASH_BREAKOUT_WATCH_TTL_BARS,
+  evaluateDigashBreakoutLifecycle,
+  getDigashBreakoutWatchExpiry,
+  isValidDigashBreakoutLevelPair,
+} from "./digashLevelBreakoutLifecycle";
 import { evaluateDigashRetestLifecycle } from "./digashRetestFakeoutLifecycle";
 import { evaluateDigashTrendlineBreak } from "./digashTrendlineBreakLifecycle";
 
@@ -24,20 +29,43 @@ function hydrate() {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored) {
       const previous = JSON.parse(stored) as FormationEvent[];
+      const nowSeconds = Math.floor(Date.now() / 1000);
       events = previous.filter((event) =>
         isFormationSymbolAllowed(event.symbol) &&
         (event.kind !== "Level breakout" || event.detectorVersion === "level-breakout-pair/0.5.0")
-      ).map((event) => ({
-        ...event,
-        lifecycleStage: event.lifecycleStage ?? (
+      ).map((event) => {
+        const lifecycleStage = event.lifecycleStage ?? (
           event.kind === "Level breakout" && event.isContextOnly ? "watch"
             : event.status === "forming" ? "candidate"
               : event.status === "confirmed" ? "confirmed"
               : event.status === "expired" ? "expired"
                 : event.status === "invalidated" ? "invalidated" : "resolved"
-        ),
-      }));
-      if (events.length !== previous.length || previous.some((event) => !event.lifecycleStage)) {
+        );
+        if (event.kind !== "Level breakout" || !event.isContextOnly) {
+          return { ...event, lifecycleStage };
+        }
+        if (!isValidDigashBreakoutLevelPair(event.levelPrices, event.direction, event.levelPrice)) {
+          return {
+            ...event, status: "invalidated" as const, lifecycleStage: "invalidated" as const,
+            lifecycleDetail: "INVALID LEVEL PAIR · EVENT IGNORED",
+            description: event.description + " Некорректная пара уровней: событие отключено.",
+            resolvedAt: event.resolvedAt ?? event.triggerTime,
+          };
+        }
+        const expiresAt = getDigashBreakoutWatchExpiry(event.triggerTime, event.interval);
+        const terminal = ["completed", "failed", "expired", "invalidated"].includes(lifecycleStage);
+        if (!terminal && nowSeconds >= expiresAt) {
+          return {
+            ...event, status: "expired" as const, lifecycleStage: "expired" as const,
+            lifecycleDetail: "EXPIRED · WATCH TTL (" + DIGASH_BREAKOUT_WATCH_TTL_BARS + " BARS)",
+            resolvedAt: event.resolvedAt ?? event.triggerTime + intervalSecondsFor(event.interval) * DIGASH_BREAKOUT_WATCH_TTL_BARS,
+          };
+        }
+        return { ...event, lifecycleStage };
+      });
+      if (events.length !== previous.length || previous.some((event) => !event.lifecycleStage)
+        || events.some((event, index) => event.status !== previous[index]?.status
+          || event.lifecycleStage !== previous[index]?.lifecycleStage)) {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(events.slice(0, 300)));
       }
     }
@@ -172,9 +200,39 @@ export function subscribeFormationEvents(listener: () => void): () => void {
   return () => { listeners.delete(listener); };
 }
 
+function expireStaleBreakoutWatches(asOfSeconds: number) {
+  let changed = false;
+  events = events.map((existing) => {
+    if (existing.kind !== "Level breakout" || !existing.isContextOnly
+      || !["watch", "triggered", "progressing", "retesting"].includes(existing.lifecycleStage ?? "watch")
+      || !["forming", "confirmed"].includes(existing.status)) return existing;
+    if (!isValidDigashBreakoutLevelPair(existing.levelPrices, existing.direction, existing.levelPrice)) {
+      changed = true;
+      return {
+        ...existing, status: "invalidated" as const, lifecycleStage: "invalidated" as const,
+        lifecycleDetail: "INVALID LEVEL PAIR · EVENT IGNORED",
+        resolvedAt: existing.resolvedAt ?? asOfSeconds,
+      };
+    }
+    const expiresAt = getDigashBreakoutWatchExpiry(existing.triggerTime, existing.interval);
+    if (asOfSeconds < expiresAt) return existing;
+    changed = true;
+    return {
+      ...existing, status: "expired" as const, lifecycleStage: "expired" as const,
+      lifecycleDetail: "EXPIRED · WATCH TTL (" + DIGASH_BREAKOUT_WATCH_TTL_BARS + " BARS)",
+      resolvedAt: expiresAt,
+    };
+  });
+  if (changed) publish();
+}
+
 export function addFormationEvent(event: FormationEvent): boolean {
   hydrate();
   if (!isFormationSymbolAllowed(event.symbol)) return false;
+  if (event.kind === "Level breakout" && event.isContextOnly) {
+    if (!isValidDigashBreakoutLevelPair(event.levelPrices, event.direction, event.levelPrice)) return false;
+    expireStaleBreakoutWatches(event.triggerTime);
+  }
   if (events.some((existing) => existing.id === event.id)) return false;
   if (
     event.kind === "Level breakout" && event.isContextOnly && event.status === "forming"
@@ -218,12 +276,22 @@ export function updateFormationOutcome(
     ) {
       if (candle.time < event.triggerTime || !candle.closed) return event;
       const history = mergeEventCandles(event, candle);
-      const levels = (event.levelPrices ?? [event.levelPrice]).filter((value) => Number.isFinite(value) && value > 0);
-      if (levels.length < 2) return event;
+      if (!isValidDigashBreakoutLevelPair(event.levelPrices, event.direction, event.levelPrice)) {
+        changed = true;
+        return {
+          ...event, status: "invalidated" as const, lifecycleStage: "invalidated" as const,
+          lifecycleDetail: "INVALID LEVEL PAIR · EVENT IGNORED",
+          description: event.description + " Некорректная пара уровней: событие отключено.",
+          resolvedAt: candle.time,
+        };
+      }
+      const levels = event.levelPrices;
+      const expiresAt = getDigashBreakoutWatchExpiry(event.triggerTime, interval);
       const lifecycle = evaluateDigashBreakoutLifecycle({
         direction: event.direction,
         levels,
         issuedAt: event.triggerTime,
+        expiresAt,
         candles: history,
         intervalSeconds: seconds,
         asOf: closeTime,
@@ -237,10 +305,14 @@ export function updateFormationOutcome(
         ...event,
         status,
         lifecycleStage: lifecycle.stage,
-        lifecycleDetail: breakoutStageLabel(lifecycle.stage) +
-          ` · ${lifecycle.crossedLevels.length}/${lifecycle.levels.length} LEVELS · CLOSE ${lifecycle.closeAcceptance}`,
+        lifecycleDetail: lifecycle.stage === "expired"
+          ? "EXPIRED · WATCH TTL (" + DIGASH_BREAKOUT_WATCH_TTL_BARS + " BARS)"
+          : breakoutStageLabel(lifecycle.stage) +
+            ` · ${lifecycle.crossedLevels.length}/${lifecycle.levels.length} LEVELS · CLOSE ${lifecycle.closeAcceptance}`,
         sourceCandles: history,
-        resolvedAt: terminal ? candle.time : event.resolvedAt,
+        resolvedAt: lifecycle.stage === "expired"
+          ? lifecycle.expiredAt ?? candle.time
+          : terminal ? candle.time : event.resolvedAt,
         description: lifecycle.stage === "failed"
           ? event.description + ` Сетап провален: ${lifecycle.failureReason === "same-candle-wick-rejection" ? "прокол был отвергнут той же свечой" : "цена вернулась на исходную сторону"}.`
           : event.description,

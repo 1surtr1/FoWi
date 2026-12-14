@@ -13,6 +13,7 @@ import { evaluateDigashFakeoutLifecycle, evaluateDigashRetestLifecycle } from ".
 import { evaluateDigashTrendlineBounce } from "./digashTrendlineBounceLifecycle";
 import { evaluateDigashTrendlineBreak } from "./digashTrendlineBreakLifecycle";
 import { DIGASH_TRENDLINE_TOLERANCE_PERCENT } from "./digashVisualStructure";
+import { isValidDigashBreakoutLevelPair } from "./digashLevelBreakoutLifecycle";
 
 export interface FormationMarketContext {
   activity?: { quoteVolume: number; trades24h?: number; changePercent?: number };
@@ -613,6 +614,9 @@ export function detectLevelBreakout(
   if (!selected) return null;
 
   const direction = selected.side === "resistance" ? "long" : "short";
+  // Duplicate / malformed pivot prices must never become a lifecycle event.
+  // Validate before event creation so an invalid pair cannot occupy the active slot.
+  if (!isValidDigashBreakoutLevelPair(selected.levels, direction, selected.nearest)) return null;
   const distanceAtr = selected.nearestDistance / structure.atr;
   const safeSymbol = symbol.toUpperCase();
   const levelKey = selected.levels.map((value) => value.toPrecision(12)).join("-");

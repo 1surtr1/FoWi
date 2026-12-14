@@ -194,6 +194,27 @@ const expired = evaluateDigashTrendlineBreak({
 assert.equal(expired.stage, "expired");
 assert.equal(expired.expiredAt, 500);
 
+// A falling line that eventually extrapolates to zero is retired cleanly;
+// it must not throw and take down the formation event updater.
+const expiredByProjection = evaluateDigashTrendlineBreak({
+  side: "upper",
+  anchors: [
+    { time: 100, price: 110, confirmedAt: 150 },
+    { time: 200, price: 109, confirmedAt: 250 },
+    { time: 300, price: 108, confirmedAt: 350 },
+  ],
+  anchorSource: "high-low",
+  period: 20,
+  anchorTolerance: 0.02,
+  breakTolerance: 0.1,
+  issuedAt: 360,
+  asOf: 12_000,
+  confirmationMode: "first-close",
+});
+assert.equal(expiredByProjection.stage, "expired");
+assert.equal(expiredByProjection.linePriceAtAsOf, null);
+assert.equal(expiredByProjection.expiredAt, 12_000);
+
 // Invalid geometry, pivot confirmation, and middle-pivot validation are rejected.
 assert.throws(() => evaluateDigashTrendlineBreak({
   ...risingSupport,

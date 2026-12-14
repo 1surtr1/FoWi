@@ -28,7 +28,10 @@
     "data:digash-alerts:lookback": "python3 scripts/fetch-digash-alert-lookback.py",
     "data:digash-alerts:followups": "python3 scripts/fetch-digash-alert-followups.py",
     "analyse:digash:breakout-lifecycle": "python3 scripts/analyse-digash-breakout-lifecycle-v2.py",
-    "analyse:digash:breakout-lifecycle:first-pass": "python3 scripts/analyse-digash-breakout-lifecycle.py"
+    "analyse:digash:breakout-lifecycle:first-pass": "python3 scripts/analyse-digash-breakout-lifecycle.py",
+    "backtest:formations:v2": "tsx scripts/formation-backtest-v2.ts",
+    "backtest:formations:v2:merge": "tsx scripts/merge-formation-backtest-v2.ts",
+    "backtest:formations:v2:bootstrap": "python3 scripts/formation-backtest-bootstrap.py"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

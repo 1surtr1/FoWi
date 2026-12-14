@@ -53,7 +53,7 @@ export interface DigashTrendlineBreakResult {
   anchorSource: "high-low" | "close";
   period: number;
   confirmationMode: DigashTrendlineBreakConfirmation;
-  linePriceAtAsOf: number;
+  linePriceAtAsOf: number | null;
   breakoutAt?: number;
   confirmedAt?: number;
   wickPiercedAt?: number;
@@ -289,9 +289,17 @@ export function evaluateDigashTrendlineBreak(
     expiredAt = expiresAt;
   }
 
-  const linePriceAtAsOf = linePriceAt(asOf ?? latestCloseTime);
-  if (!Number.isFinite(linePriceAtAsOf) || linePriceAtAsOf <= 0) {
-    throw new Error("Projected trendline price at evaluation time must remain positive and finite");
+  const projectedLinePrice = linePriceAt(asOf ?? latestCloseTime);
+  const linePriceAtAsOf = Number.isFinite(projectedLinePrice) && projectedLinePrice > 0
+    ? projectedLinePrice
+    : null;
+  // Trendlines are local geometric models, not infinite rays. Once a falling
+  // line extrapolates to zero or below, stop tracking that line instead of
+  // throwing from the event store and interrupting the scanner.
+  if (linePriceAtAsOf === null && !terminal) {
+    stage = "expired";
+    expiredAt = evaluationTime;
+    terminal = true;
   }
 
   return {

@@ -1160,6 +1160,7 @@ export function detectTrendlineBreak(
             asOf: closeTime,
           });
 
+          if (lifecycle.linePriceAtAsOf === null) continue;
           if (lifecycle.stage === "confirmed" && lifecycle.confirmedAt === closeTime) {
             const base = candles.slice(-7, -1);
             const stopPrice = lifecycle.direction === "long"

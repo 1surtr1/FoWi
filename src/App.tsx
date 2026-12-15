@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity, ArrowDown, ArrowUp, Bell, Bookmark, ChartNoAxesCombined,
   ChevronDown, Columns2, Grid2X2, Layers, LineChart, Lock, Magnet, Maximize2, Minus, MousePointer2, Paintbrush,
-  Palette, RefreshCw, Ruler, Search, SlidersHorizontal, Square, Trash2, Type, UserRound,
+  Palette, RefreshCw, Ruler, SlidersHorizontal, Square, Trash2, Type, UserRound,
 } from "lucide-react";
 import { MarketChart, useMarketConnection } from "./components/MarketChart";
 import { DensityMapPage, DocsPage, ListingsPage, NotificationsSettingsPage, UpdatesPage, WorkspaceConstructorPage } from "./components/DigashProductPages";
 import { FormationBrowser } from "./components/FormationBrowser";
+import { ScreenerPage } from "./components/ScreenerPage";
 import { ChartAppearanceModal, IndicatorCatalogModal, WatchlistSettingsDrawer } from "./components/DigashPanels";
 import { fetchTopTickers } from "./lib/api";
 import { marketStream } from "./lib/realtime";
@@ -320,36 +321,6 @@ function DigashChartWorkspace({
 }
 
 
-function CoinsPage({ tickers, onPick }: { tickers: MarketTicker[]; onPick: (symbol: string) => void }) {
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<"volume" | "change" | "symbol">("volume");
-  const rows = useMemo(() => tickers
-    .filter((ticker) => ticker.symbol.toLowerCase().includes(query.toLowerCase()))
-    .sort((a, b) => sort === "change" ? b.changePercent - a.changePercent : sort === "symbol" ? a.symbol.localeCompare(b.symbol) : b.quoteVolume - a.quoteVolume), [tickers, query, sort]);
-
-  return (
-    <div className="page-content">
-      <div className="page-heading-row"><div><span className="eyebrow">BINANCE USD-M</span><h1>Markets</h1><p>Perpetual USDT contracts · live 24-hour market statistics</p></div><ConnectionBadge state={marketStream.getState()} /></div>
-      <div className="market-page-toolbar">
-        <div className="formation-search"><Search size={14} /><input placeholder="Search symbols…" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
-        <div className="sort-tabs"><button className={sort === "volume" ? "active" : ""} onClick={() => setSort("volume")}>Volume</button><button className={sort === "change" ? "active" : ""} onClick={() => setSort("change")}>24h change</button><button className={sort === "symbol" ? "active" : ""} onClick={() => setSort("symbol")}>Symbol</button></div>
-      </div>
-      <div className="market-table">
-        <div className="market-table-head"><span>CONTRACT</span><span>LAST PRICE</span><span>24H CHANGE</span><span>24H HIGH</span><span>24H LOW</span><span>QUOTE VOLUME</span><span>VOLATILITY RANGE</span></div>
-        {rows.map((ticker, index) => (
-          <button className="market-table-row" key={ticker.symbol} onClick={() => onPick(ticker.symbol)}>
-            <span className="market-contract"><i className={"coin-initial coin-" + (index % 5)}>{ticker.symbol.slice(0, 1)}</i><strong>{ticker.symbol}</strong><small>PERPETUAL</small></span>
-            <strong>{priceText(ticker.price)}</strong>
-            <span className={ticker.changePercent >= 0 ? "positive" : "negative"}>{ticker.changePercent >= 0 ? "+" : ""}{ticker.changePercent.toFixed(2)}%</span>
-            <span>{priceText(ticker.high)}</span><span>{priceText(ticker.low)}</span><span>{compactVolume(ticker.quoteVolume)}</span>
-            <span className="volatility-cell">{((ticker.high - ticker.low) / Math.max(ticker.price, 0.00000001) * 100).toFixed(2)}%</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function StructureSettingsPanel() {
   const [settings, setSettings] = useState<StructureSettings>(() => getStructureSettings());
   useEffect(() => subscribeStructureSettings(setSettings), []);
@@ -447,7 +418,7 @@ export default function App() {
   const [activeIndicators, setActiveIndicators] = useState<string[]>(["technical", "rsi", "liquidations"]);
   const [drawingTool, setDrawingTool] = useState<DrawingTool>("cursor");
   const [magnetEnabled, setMagnetEnabled] = useState(false);
-  const [columns, setColumns] = useState(["alerts", "favorites", "volume", "change", "volatility"]);
+  const [columns, setColumns] = useState(["alerts", "favorites", "volume", "change", "volatility", "correlation"]);
   const [watchFilters, setWatchFilters] = useState({ blacklist: "", onlyFavorites: false, onlyActive: false, showHints: false });
   const [alertSymbols, setAlertSymbols] = useState<Set<string>>(new Set());
   const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>(() => getPriceAlerts());
@@ -529,7 +500,7 @@ export default function App() {
     return () => { window.removeEventListener("fowi-levels", level); window.removeEventListener("fowi-trendlines", trend); window.removeEventListener("fowi-drawing-tool", drawing); window.removeEventListener("fowi-magnet-toggle", magnet); window.removeEventListener("fowi-technical-toggle", technical); window.removeEventListener("fowi-liquidations-toggle", liquidations); window.removeEventListener("fowi-trades-toggle", trades); window.removeEventListener("fowi-notifications-toggle", notifications); window.removeEventListener("fowi-open-alerts", openAlerts); };
   }, []);
 
-  const onPickSymbol = useCallback((value: string) => { setSymbol(value); setActivePage("Screener"); }, []);
+  const onPickSymbol = useCallback((value: string, selectedInterval?: Interval) => { setSymbol(value); if (selectedInterval) setInterval(selectedInterval); setActivePage("Coins"); }, []);
   const toggleIndicator = (id: string) => setActiveIndicators((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
   const toggleFavorite = (value: string) => setFavoriteSymbols((current) => { const next = new Set(current); if (next.has(value)) next.delete(value); else next.add(value); return next; });
   const toggleAlert = (value: string) => setAlertSymbols((current) => { const next = new Set(current); if (next.has(value)) next.delete(value); else next.add(value); return next; });
@@ -547,7 +518,7 @@ export default function App() {
   return (
     <div className={`app-shell digash-fowi-shell ${isElectronMac ? "electron-mac" : ""}`}>
       <DigashTopbar activePage={activePage} onNavigate={onNav} connection={connection} onOpenChartSettings={() => setShowChartSettings(true)} onToggleLayout={() => setLayout((value) => value === 1 ? 4 : 1)} alertCount={alertSymbols.size} onOpenWatchSettings={() => setShowWatchSettings(true)} />
-      {activePage === "Screener" && (
+      {activePage === "Coins" && (
         <>
           <ChartToolbar
             symbol={symbol} onSymbolChange={setSymbol} interval={interval} onIntervalChange={setInterval}
@@ -569,23 +540,23 @@ export default function App() {
           />
         </>
       )}
-      {activePage === "Coins" && <CoinsPage tickers={tickers} onPick={onPickSymbol} />}
+      {activePage === "Screener" && <ScreenerPage tickers={tickers} connection={connection} favoriteSymbols={favoriteSymbols} alertSymbols={alertSymbols} onToggleFavorite={toggleFavorite} onToggleAlert={toggleAlert} onOpenChart={onPickSymbol} onRefresh={() => { setRefreshKey((value) => value + 1); void fetchTopTickers(150).then(setTickers).catch(() => undefined); }} />}
       {activePage === "Formations" && <FormationsPage tickers={tickers} favoriteSymbols={favoriteSymbols} />}
       {activePage === "Levels" && <LevelsPage />}
-      {activePage === "Density" && <DensityMapPage tickers={tickers} onOpenDocs={() => setActivePage("Docs")} onOpenScreener={() => setActivePage("Screener")} />}
+      {activePage === "Density" && <DensityMapPage tickers={tickers} onOpenDocs={() => setActivePage("Docs")} onOpenScreener={() => setActivePage("Coins")} />}
       {activePage === "Constructor" && <WorkspaceConstructorPage onApply={(value, preset) => {
         setLayout(value);
         if (preset === "Scalping 1m–5m") setInterval("1m");
         else if (preset === "Intraday 15m–1h") setInterval("15m");
         else if (preset === "Higher Timeframes") setInterval("1h");
         else setInterval("1m");
-        setActivePage("Screener");
+        setActivePage("Coins");
       }} />}
       {activePage === "Listings" && <ListingsPage onOpenAlerts={() => setActivePage("Alerts")} />}
       {activePage === "Updates" && <UpdatesPage />}
       {activePage === "Docs" && <DocsPage />}
-      {activePage === "Alerts" && <NotificationsSettingsPage alertSymbols={alertSymbols} onRemoveSymbol={toggleAlert} onAddSymbol={() => setActivePage("Screener")} priceAlerts={priceAlerts} onRemovePriceAlert={deletePriceAlert} />}
-      {activePage !== "Screener" && <footer className="app-footer"><span>FoWi <b>0.2.0</b></span><span><i className={connection === "live" ? "status-dot good" : "status-dot"} />{connection === "live" ? "Market stream operational" : "Waiting for Binance stream"}</span><span>PUBLIC MARKET DATA · READ ONLY</span></footer>}
+      {activePage === "Alerts" && <NotificationsSettingsPage alertSymbols={alertSymbols} onRemoveSymbol={toggleAlert} onAddSymbol={() => setActivePage("Coins")} priceAlerts={priceAlerts} onRemovePriceAlert={deletePriceAlert} />}
+      {activePage !== "Screener" && activePage !== "Coins" && <footer className="app-footer"><span>FoWi <b>0.2.0</b></span><span><i className={connection === "live" ? "status-dot good" : "status-dot"} />{connection === "live" ? "Market stream operational" : "Waiting for Binance stream"}</span><span>PUBLIC MARKET DATA · READ ONLY</span></footer>}
 
       {showChartSettings && <ChartAppearanceModal appearance={appearance} onClose={() => setShowChartSettings(false)} onSave={(value) => { setAppearance(value); setShowChartSettings(false); }} onReset={() => setAppearance(defaultAppearance)} />}
       {showIndicatorCatalog && <IndicatorCatalogModal active={activeIndicators} onToggle={toggleIndicator} onClose={() => setShowIndicatorCatalog(false)} />}

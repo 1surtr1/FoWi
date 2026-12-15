@@ -1340,3 +1340,87 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .fowi-screener-table-head > :nth-child(6), .fowi-screener-row > :nth-child(6) { display: none; }
   .fowi-screener-table-footer span:last-child { display: none; }
 }
+
+
+/* Grid-based live scanner workspace */
+.fowi-screener-content { overflow: hidden; }
+.fowi-screener-grid { min-height: 0; flex: 1 1 auto; display: grid; grid-auto-rows: minmax(225px, 1fr); align-content: start; gap: 10px; overflow: auto; padding: 1px 2px 6px 1px; scrollbar-width: thin; scrollbar-color: #3a3548 #111119; }
+.fowi-screener-coin-card { min-width: 0; min-height: 210px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #2c2936; border-radius: 9px; background: #101018; transition: border-color .14s, background .14s; }
+.fowi-screener-coin-card:hover { border-color: #51436f; background: #12111b; }
+.fowi-screener-coin-head { min-height: 43px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 9px; border-bottom: 1px solid rgba(255,255,255,.045); background: #15141e; }
+.fowi-screener-coin-open { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: #e8e4ef; text-align: left; }
+.fowi-screener-coin-open > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fowi-screener-coin-open strong { color: #e5e0ed; font-size: 11px; font-weight: 750; }
+.fowi-screener-coin-open small { color: #757080; font-size: 7px; letter-spacing: .55px; white-space: nowrap; }
+.fowi-screener-coin-open:hover strong { color: #c3b3ff; }
+.fowi-screener-coin-actions { display: flex; align-items: center; gap: 3px; }
+.fowi-screener-coin-actions button { width: 25px; height: 25px; display: grid; place-items: center; border: 0; border-radius: 5px; background: transparent; color: #696575; }
+.fowi-screener-coin-actions button:hover { color: #c1b4e6; background: #272331; }
+.fowi-screener-coin-actions button.selected { color: #bdabff; background: #29233b; }
+.fowi-screener-coin-actions button.favorite.selected { color: #e6ba69; background: #2b261f; }
+.fowi-mini-chart-wrap { min-height: 0; flex: 1 1 auto; position: relative; overflow: hidden; background: #0b0b11; }
+.fowi-mini-chart { width: 100%; height: 100%; min-height: 110px; }
+.fowi-mini-chart-state { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: #797584; font-size: 9px; background: rgba(8,8,11,.16); }
+.fowi-mini-chart-state.error { color: #bb7881; }
+.fowi-mini-chart-open { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; cursor: crosshair; }
+.fowi-mini-chart-open:hover { outline: 1px solid rgba(157,132,232,.16); outline-offset: -2px; }
+.fowi-screener-coin-stats { min-height: 43px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; padding: 5px 8px 6px; border-top: 1px solid rgba(255,255,255,.045); background: #12111a; }
+.fowi-screener-coin-stats > div { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.fowi-screener-coin-stats small { overflow: hidden; color: #706b7a; font-size: 7px; font-weight: 750; letter-spacing: .45px; white-space: nowrap; text-overflow: ellipsis; }
+.fowi-screener-coin-stats strong { overflow: hidden; color: #d3cedb; font-size: 9px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
+.fowi-screener-coin-stats strong.positive { color: #42bd8b; }
+.fowi-screener-coin-stats strong.negative { color: #e36a7c; }
+.fowi-screener-bottom-note { min-height: 24px; flex: 0 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #706b79; font-size: 8px; }
+.fowi-screener-grid-size { height: 38px; min-width: 89px; display: flex; align-items: center; gap: 8px; padding: 0 9px; border: 1px solid #302d3a; border-radius: 8px; background: #171720; }
+.fowi-screener-grid-size span { color: #757181; font-size: 8px; font-weight: 750; letter-spacing: .55px; }
+.fowi-screener-grid-size select { width: 44px; appearance: none; border: 0; outline: 0; background: transparent; color: #f0edf8; font-size: 11px; font-weight: 700; }
+.fowi-screener-check { min-width: 150px !important; height: 34px; display: flex !important; flex-direction: row !important; align-items: center; gap: 8px !important; padding: 0 10px; border: 1px solid #343140; border-radius: 6px; background: #191822; color: #c9c4d2 !important; font-size: 10px !important; font-weight: 550 !important; letter-spacing: 0 !important; }
+.fowi-screener-check input { width: 14px; height: 14px; min-width: 14px; accent-color: #9274e0; }
+.fowi-screener-modal-backdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.68); backdrop-filter: blur(7px); }
+.fowi-screener-create-modal { width: min(440px,100%); padding: 19px; border: 1px solid #393346; border-radius: 13px; background: #14131d; box-shadow: 0 24px 90px rgba(0,0,0,.55); }
+.fowi-screener-create-modal > header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+.fowi-screener-create-modal h2 { margin: 6px 0 0; color: #efedf4; font-size: 19px; }
+.fowi-screener-create-modal > header button { width: 31px; height: 31px; display: grid; place-items: center; border: 0; border-radius: 6px; background: #23212d; color: #aaa4b5; }
+.fowi-screener-create-modal > label, .fowi-screener-create-grid label { display: flex; flex-direction: column; gap: 7px; color: #928b9f; font-size: 10px; font-weight: 650; }
+.fowi-screener-create-modal input, .fowi-screener-create-modal select { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #393444; border-radius: 7px; outline: 0; background: #0e0d15; color: #ece9f2; font-size: 12px; }
+.fowi-screener-create-modal input:focus, .fowi-screener-create-modal select:focus { border-color: #8265c8; }
+.fowi-screener-create-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 14px; }
+.fowi-screener-create-modal p { margin: 15px 0; color: #777181; font-size: 10px; line-height: 1.5; }
+.fowi-screener-create-modal > footer { display: flex; justify-content: flex-end; gap: 8px; }
+.fowi-screener-create-modal > footer button { height: 36px; display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; border: 1px solid #393443; border-radius: 7px; background: transparent; color: #b7b0c1; font-size: 11px; }
+.fowi-screener-create-modal > footer button.primary { border-color: #7354bf; background: #38285f; color: #e1d7ff; }
+.fowi-screener-create-modal > footer button.primary:hover { background: #443174; }
+@media (max-width: 1150px) {
+  .fowi-screener-grid { grid-auto-rows: minmax(205px, 1fr); gap: 8px; }
+  .fowi-screener-coin-stats { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 4px; }
+  .fowi-screener-coin-stats > div:nth-child(n+3) { display: none; }
+}
+@media (max-width: 800px) {
+  .fowi-screener-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; grid-auto-rows: 220px; }
+  .fowi-screener-content { overflow-y: auto; }
+  .fowi-screener-bottom-note span:first-child { display: none; }
+  .fowi-screener-filters { max-height: 230px; overflow: auto; }
+}
+@media (max-width: 560px) {
+  .fowi-screener-grid { grid-template-columns: minmax(0,1fr) !important; grid-auto-rows: 230px; }
+  .fowi-screener-grid-size { display: none; }
+  .fowi-screener-bottom-note { font-size: 7px; }
+}
+
+
+.fowi-mini-chart-wrap { min-height: 0; flex: 1 1 auto; position: relative; overflow: hidden; background: #0b0b11; }
+.fowi-mini-chart-svg { width: 100%; height: 100%; min-height: 110px; display: block; }
+.fowi-mini-chart-guides line { stroke: rgba(255,255,255,.055); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+
+.fowi-screener-coin-stats { grid-template-columns: repeat(6,minmax(0,1fr)); }
+@media (max-width: 1150px) {
+  .fowi-screener-coin-stats { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 5px; }
+  .fowi-screener-coin-stats > div:nth-child(n+3) { display: flex; }
+}
+@media (max-width: 600px) {
+  .fowi-screener-coin-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+
+.fowi-screener-scan-progress { color: #b6a3e6; font-size: 9px; font-variant-numeric: tabular-nums; white-space: nowrap; }

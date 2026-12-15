@@ -9,13 +9,13 @@ import { DensityMapPage, DocsPage, ListingsPage, NotificationsSettingsPage, Upda
 import { FormationBrowser } from "./components/FormationBrowser";
 import { ScreenerPage } from "./components/ScreenerPage";
 import { ChartAppearanceModal, IndicatorCatalogModal, WatchlistSettingsDrawer } from "./components/DigashPanels";
-import { fetchTopTickers } from "./lib/api";
+import { fetchKlines, fetchTopTickers } from "./lib/api";
 import { marketStream } from "./lib/realtime";
 import { checkPriceAlerts, createPriceAlert as createStoredPriceAlert, getPriceAlerts, removePriceAlert, subscribePriceAlerts } from "./lib/priceAlerts";
 import type { PriceAlert } from "./lib/priceAlerts";
 import { getStructureSnapshots, subscribeStructures } from "./lib/structureStore";
 import { getStructureSettings, resetStructureSettings, subscribeStructureSettings, updateStructureSettings } from "./lib/structureSettings";
-import type { ChartAppearance, ConnectionState, DrawingTool, Interval, MarketTicker, StructureSettings, StructureSnapshot } from "./types";
+import type { Candle, ChartAppearance, ConnectionState, DrawingTool, Interval, MarketTicker, StructureSettings, StructureSnapshot } from "./types";
 import "./styles.css";
 
 type Page = "Screener" | "Coins" | "Density" | "Alerts" | "Formations" | "Levels" | "Constructor" | "Listings" | "Updates" | "Docs";
@@ -66,6 +66,37 @@ function compactVolume(value: number): string {
   if (value >= 1000) return (value / 1000).toFixed(0) + "K$";
   return value.toFixed(0) + "$";
 }
+function correlationPercent(candles: Candle[], btcCandles: Candle[]): number | null {
+  if (candles.length < 13 || btcCandles.length < 13) return null;
+  const btcByTime = new Map(btcCandles.map((candle) => [candle.time, candle.close]));
+  const coinReturns: number[] = [];
+  const btcReturns: number[] = [];
+  for (let index = 1; index < candles.length; index += 1) {
+    const previous = candles[index - 1];
+    const current = candles[index];
+    const btcPrevious = btcByTime.get(previous.time);
+    const btcCurrent = btcByTime.get(current.time);
+    if (!btcPrevious || !btcCurrent || previous.close <= 0 || current.close <= 0 || btcPrevious <= 0 || btcCurrent <= 0) continue;
+    coinReturns.push(Math.log(current.close / previous.close));
+    btcReturns.push(Math.log(btcCurrent / btcPrevious));
+  }
+  if (coinReturns.length < 12) return null;
+  const meanCoin = coinReturns.reduce((sum, value) => sum + value, 0) / coinReturns.length;
+  const meanBtc = btcReturns.reduce((sum, value) => sum + value, 0) / btcReturns.length;
+  let covariance = 0;
+  let varianceCoin = 0;
+  let varianceBtc = 0;
+  for (let index = 0; index < coinReturns.length; index += 1) {
+    const coinDelta = coinReturns[index] - meanCoin;
+    const btcDelta = btcReturns[index] - meanBtc;
+    covariance += coinDelta * btcDelta;
+    varianceCoin += coinDelta * coinDelta;
+    varianceBtc += btcDelta * btcDelta;
+  }
+  const denominator = Math.sqrt(varianceCoin * varianceBtc);
+  return denominator > 0 ? Math.max(-1, Math.min(1, covariance / denominator)) * 100 : null;
+}
+
 function ConnectionBadge({ state }: { state: ConnectionState }) {
   const live = state === "live";
   return <span className={"digash-connection " + (live ? "live" : "") }><i />{live ? "LIVE" : state === "reconnecting" ? "RECONNECTING" : state === "connecting" ? "CONNECTING" : "OFFLINE"}</span>;
@@ -197,6 +228,32 @@ function MarketWatchTable({
     .filter((ticker) => preset !== "favorites" || favoriteSymbols.has(ticker.symbol))
     .filter((ticker) => preset !== "gainers" || ticker.changePercent > 0)
     .filter((ticker) => preset !== "losers" || ticker.changePercent < 0), [tickers, search, preset, favoriteSymbols, watchFilters]);
+  const [correlations, setCorrelations] = useState<Record<string, number | null>>({});
+  const correlationKey = columns.includes("correlation") ? rows.slice(0, 15).map((ticker) => ticker.symbol).sort().join("|") : "";
+
+  useEffect(() => {
+    if (!correlationKey) return;
+    let disposed = false;
+    const symbols = correlationKey.split("|");
+    const scan = async () => {
+      const btcCandles = await fetchKlines("BTCUSDT", "1h", 25).catch(() => [] as Candle[]);
+      if (disposed || !btcCandles.length) return;
+      for (const coinSymbol of symbols) {
+        if (disposed) return;
+        if (coinSymbol === "BTCUSDT") {
+          setCorrelations((current) => ({ ...current, [coinSymbol]: 100 }));
+          continue;
+        }
+        const candles = await fetchKlines(coinSymbol, "1h", 25).catch(() => [] as Candle[]);
+        if (disposed) return;
+        const value = candles.length ? correlationPercent(candles, btcCandles) : null;
+        setCorrelations((current) => ({ ...current, [coinSymbol]: value }));
+      }
+    };
+    void scan();
+    return () => { disposed = true; };
+  }, [correlationKey]);
+
   const visible = (column: string) => columns.includes(column);
   const grid = [...(visible("alerts") ? ["22px"] : []), ...(visible("favorites") ? ["22px"] : []), "minmax(100px,1.3fr)", ...(visible("volume") ? ["minmax(88px,1fr)"] : []), ...(visible("change") ? ["minmax(82px,.85fr)"] : []), ...(visible("volatility") ? ["minmax(74px,.8fr)"] : []), ...(visible("correlation") ? ["minmax(72px,.8fr)"] : []), ...(visible("trades") ? ["minmax(60px,.7fr)"] : [])].join(" ");
   return (
@@ -223,8 +280,8 @@ function MarketWatchTable({
             {visible("volume") && <span className={ticker.quoteVolume >= 100000000 ? "digash-watch-volume high" : "digash-watch-volume"}>{compactVolume(ticker.quoteVolume)}</span>}
             {visible("change") && <span className={ticker.changePercent >= 0 ? "digash-watch-positive" : "digash-watch-negative"}>{ticker.changePercent >= 0 ? "+" : ""}{ticker.changePercent.toFixed(2)}%</span>}
             {visible("volatility") && <span className="digash-watch-neutral">{vol.toFixed(2)}%</span>}
-            {visible("correlation") && <span className="digash-watch-neutral">—</span>}
-            {visible("trades") && <span className="digash-watch-neutral">—</span>}
+            {visible("correlation") && <span className="digash-watch-neutral" title="Корреляция Пирсона по 24 последним часовым доходностям">{correlations[ticker.symbol] === null || correlations[ticker.symbol] === undefined ? "—" : correlations[ticker.symbol]!.toFixed(0)}</span>}
+            {visible("trades") && <span className="digash-watch-neutral">{ticker.trades24h === undefined ? "—" : ticker.trades24h.toLocaleString("en-US")}</span>}
           </div>;
         })}
         {!rows.length && <div className="digash-empty-state">Нет монет по выбранному фильтру</div>}

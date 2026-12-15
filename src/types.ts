@@ -237,3 +237,22 @@ export interface LiquidationEvent {
   notional: number;
   status: string;
 }
+
+export interface MarkPriceUpdate {
+  symbol: string;
+  markPrice: number;
+  indexPrice: number;
+  fundingRate: number;
+  nextFundingTime: number;
+  updatedAt: number;
+}
+
+export interface OpenInterestMetric {
+  symbol: string;
+  openInterest: number;
+  openInterestValue: number;
+  change1h: number | null;
+  change4h: number | null;
+  change24h: number | null;
+  timestamp: number;
+}

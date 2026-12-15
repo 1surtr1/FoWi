@@ -1,4 +1,4 @@
-import type { Candle, Interval, MarketTicker } from "../types";
+import type { Candle, Interval, MarketTicker, OpenInterestMetric } from "../types";
 
 type RawKline = [
   number, string, string, string, string, string,
@@ -76,6 +76,26 @@ export async function fetchTopTickers(limit = 80, signal?: AbortSignal): Promise
     trades24h: Number(row.count ?? 0),
     updatedAt: Date.now(),
   }));
+}
+
+export async function fetchOpenInterestMetrics(
+  symbols: string[],
+  signal?: AbortSignal,
+): Promise<OpenInterestMetric[]> {
+  const unique = [...new Set(symbols.map((symbol) => symbol.toUpperCase()))]
+    .filter((symbol) => /^[A-Z0-9]{3,30}$/.test(symbol));
+  if (!unique.length) return [];
+  const params = new URLSearchParams({ symbols: unique.join(",") });
+  const response = await fetch(`/api/open-interest?${params}`, {
+    cache: "no-store",
+    signal,
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { error?: string; detail?: string } | null;
+    throw new Error(payload?.detail || payload?.error || `Open-interest request failed: HTTP ${response.status}`);
+  }
+  const payload = await response.json() as { metrics?: OpenInterestMetric[] };
+  return Array.isArray(payload.metrics) ? payload.metrics : [];
 }
 
 export async function checkGateway(): Promise<boolean> {

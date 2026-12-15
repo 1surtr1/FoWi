@@ -18,7 +18,7 @@ function mergeCandle(candles: Candle[], next: Candle): Candle[] {
     return updated;
   }
   if (candles.length && next.time < candles[candles.length - 1].time) return candles;
-  return [...candles, next].slice(-100);
+  return [...candles, next].slice(-125);
 }
 
 function priceY(value: number, min: number, span: number): number {
@@ -71,7 +71,7 @@ export function MiniMarketChart({
 
     // Do not cancel a shared in-flight request on unmount: React StrictMode can
     // remount the same card immediately and reuse the exact same API promise.
-    void fetchKlines(symbol, interval, 100)
+    void fetchKlines(symbol, interval, 125)
       .then((loaded) => {
         if (disposed) return;
         const ordered = [...loaded].sort((a, b) => a.time - b.time);
@@ -87,7 +87,7 @@ export function MiniMarketChart({
           setLoading(false);
           return;
         }
-        const next = ordered.slice(-100);
+        const next = ordered.slice(-125);
         candlesRef.current = next;
         setCandles(next);
         callbackRef.current?.(symbol, interval, next);

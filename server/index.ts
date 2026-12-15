@@ -53,13 +53,19 @@ async function enqueueUpstream<T>(task: () => Promise<T>, signal?: AbortSignal):
   }
 }
 
-async function cachedBinance<T>(key: string, url: URL, ttlMs: number, signal?: AbortSignal): Promise<T> {
+async function cachedBinance<T>(
+  key: string,
+  url: URL,
+  ttlMs: number,
+  signal?: AbortSignal,
+  skipRateQueue = false,
+): Promise<T> {
   const existing = cache.get(key);
   if (existing && existing.expiresAt > Date.now()) return existing.value as T;
   const running = inFlight.get(key);
   if (running) return running as Promise<T>;
 
-  const request = enqueueUpstream(async () => {
+  const fetchValue = async () => {
     if (signal?.aborted) throw new Error("Client disconnected before Binance request");
     if (Date.now() < binanceBlockedUntil) {
       if (existing) return existing.value as T;
@@ -89,7 +95,10 @@ async function cachedBinance<T>(key: string, url: URL, ttlMs: number, signal?: A
     const value = await upstream.json() as T;
     cache.set(key, { value, expiresAt: Date.now() + ttlMs });
     return value;
-  }, signal);
+  };
+  // Open Interest Statistics has Binance IP weight 0 (separate 1,000 requests / 5 min limit).
+  // It uses its own small-concurrency batch below, not the conservative candle REST queue.
+  const request = skipRateQueue ? fetchValue() : enqueueUpstream(fetchValue, signal);
   inFlight.set(key, request);
   try {
     return await request;
@@ -178,6 +187,85 @@ app.get("/api/tickers", async (req: Request, res: Response) => {
       .slice(0, limit);
     res.setHeader("Cache-Control", "private, max-age=15");
     res.json(filtered);
+  } catch (error) {
+    if (res.destroyed) return;
+    sendUpstreamError(res, error);
+  }
+});
+
+app.get("/api/open-interest", async (req: Request, res: Response) => {
+  const rawSymbols = String(req.query.symbols ?? "");
+  const symbols = [...new Set(rawSymbols.split(",").map((symbol) => symbol.trim().toUpperCase()).filter(Boolean))];
+  if (!symbols.length || symbols.length > 200 || symbols.some((symbol) => !/^[A-Z0-9]{3,30}$/.test(symbol))) {
+    res.status(400).json({ error: "Provide 1-200 valid USD-M futures symbols" });
+    return;
+  }
+
+  const controller = new AbortController();
+  res.on("close", () => { if (!res.writableEnded) controller.abort(); });
+
+  type OpenInterestRow = {
+    symbol: string;
+    sumOpenInterest: string;
+    sumOpenInterestValue: string;
+    timestamp: number;
+  };
+
+  const changeFrom = (rows: OpenInterestRow[], latestValue: number, latestTime: number, lookbackMs: number) => {
+    const targetTime = latestTime - lookbackMs;
+    let baseline: OpenInterestRow | undefined;
+    for (const row of rows) {
+      if (row.timestamp <= targetTime) baseline = row;
+      else break;
+    }
+    if (!baseline) return null;
+    if (targetTime - baseline.timestamp > 30 * 60_000) return null;
+    const value = Number(baseline.sumOpenInterest);
+    if (!Number.isFinite(value) || value <= 0) return null;
+    return (latestValue / value - 1) * 100;
+  };
+
+  const loadSymbol = async (symbol: string) => {
+    const url = new URL("/futures/data/openInterestHist", BINANCE_FUTURES);
+    url.searchParams.set("symbol", symbol);
+    url.searchParams.set("period", "5m");
+    url.searchParams.set("limit", "289"); // 24h plus the current 5m observation.
+    const rows = await cachedBinance<OpenInterestRow[]>(`open-interest:${symbol}:5m:289`, url, 4 * 60_000, controller.signal, true);
+    if (!rows.length) return null;
+    const ordered = [...rows].sort((a, b) => a.timestamp - b.timestamp);
+    const latest = ordered[ordered.length - 1];
+    const openInterest = Number(latest.sumOpenInterest);
+    const openInterestValue = Number(latest.sumOpenInterestValue);
+    if (!Number.isFinite(openInterest) || !Number.isFinite(openInterestValue) || openInterestValue <= 0) return null;
+    return {
+      symbol,
+      openInterest,
+      openInterestValue,
+      change1h: changeFrom(ordered, openInterest, latest.timestamp, 60 * 60_000),
+      change4h: changeFrom(ordered, openInterest, latest.timestamp, 4 * 60 * 60_000),
+      change24h: changeFrom(ordered, openInterest, latest.timestamp, 24 * 60 * 60_000),
+      timestamp: latest.timestamp,
+    };
+  };
+
+  try {
+    const metrics: Array<NonNullable<Awaited<ReturnType<typeof loadSymbol>>>> = [];
+    // Eight concurrent weight-0 history requests; cache entries are shared across clients.
+    for (let index = 0; index < symbols.length; index += 8) {
+      if (controller.signal.aborted) return;
+      const batch = await Promise.all(symbols.slice(index, index + 8).map(async (symbol) => {
+        try { return await loadSymbol(symbol); }
+        catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          if (message.includes("HTTP 418") || message.includes("HTTP 429")) throw error;
+          return null;
+        }
+      }));
+      metrics.push(...batch.filter((item): item is NonNullable<typeof item> => item !== null));
+    }
+    if (res.destroyed) return;
+    res.setHeader("Cache-Control", "private, max-age=60");
+    res.json({ period: "5m", requested: symbols.length, returned: metrics.length, metrics });
   } catch (error) {
     if (res.destroyed) return;
     sendUpstreamError(res, error);

@@ -1424,3 +1424,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 
 .fowi-screener-scan-progress { color: #b6a3e6; font-size: 9px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+
+/* Expanded derivatives metrics: 10 live fields across two compact rows. */
+.fowi-screener-grid { grid-auto-rows: minmax(244px, 1fr); }
+.fowi-screener-coin-stats { min-height: 58px; grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 6px; padding-top: 6px; padding-bottom: 6px; }
+.fowi-screener-coin-stats > div { gap: 2px; }
+.fowi-screener-coin-stats small { font-size: 7px; }
+.fowi-screener-coin-stats strong { font-size: 9px; }
+@media (max-width: 1150px) {
+  .fowi-screener-grid { grid-auto-rows: minmax(236px, 1fr); }
+  .fowi-screener-coin-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); min-height: 58px; }
+  .fowi-screener-coin-stats > div:nth-child(n+3) { display: flex; }
+}
+@media (max-width: 560px) {
+  .fowi-screener-coin-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

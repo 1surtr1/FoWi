@@ -4,6 +4,9 @@ import net from "node:net";
 
 const originalFetch = globalThis.fetch;
 const upstreamCalls = [];
+let signalIsolationCalls = 0;
+let signalIsolationStartedResolve;
+const signalIsolationStarted = new Promise((resolve) => { signalIsolationStartedResolve = resolve; });
 
 globalThis.fetch = async (input) => {
   const url = new URL(String(input));
@@ -50,6 +53,11 @@ globalThis.fetch = async (input) => {
     return { ok: true, status: 200, json: async () => rows, text: async () => "" };
   }
   assert.equal(url.pathname, "/fapi/v1/klines");
+  if (url.searchParams.get("symbol") === "STRICTTESTUSDT") {
+    signalIsolationCalls += 1;
+    signalIsolationStartedResolve();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
   const limit = Number(url.searchParams.get("limit"));
   const endTime = url.searchParams.has("endTime") ? Number(url.searchParams.get("endTime")) : undefined;
   const firstOpenTime = endTime === undefined ? 3000 : endTime - limit + 1;
@@ -90,6 +98,18 @@ try {
       });
     }).on("error", reject);
   });
+  // Simulate React StrictMode: one HTTP client disconnects while a second
+  // component still awaits the same in-flight cached Binance request.
+  const abandonedClient = http.get(`http://127.0.0.1:${port}/api/klines?symbol=STRICTTESTUSDT&interval=1m&limit=5`);
+  abandonedClient.on("error", (error) => {
+    if (error.code !== "ECONNRESET") throw error;
+  });
+  await signalIsolationStarted;
+  abandonedClient.destroy();
+  const recoveredPayload = await getJson("/api/klines?symbol=STRICTTESTUSDT&interval=1m&limit=5");
+  assert.equal(recoveredPayload.length, 50, "a second client should receive the shared in-flight result after the first disconnects");
+  assert.equal(signalIsolationCalls, 1, "concurrent clients should share one upstream request");
+
   const payload = await new Promise((resolve, reject) => {
     http.get(`http://127.0.0.1:${port}/api/klines?symbol=BTCUSDT&interval=1m&limit=2000`, (response) => {
       let body = "";
@@ -105,9 +125,10 @@ try {
   assert.equal(payload.length, 2000, "two pages should produce the requested bar count");
   assert.equal(payload[0][0], 2500, "older page must be first");
   assert.equal(payload.at(-1)[0], 4499, "latest page must be last");
-  assert.equal(upstreamCalls.length, 2, "2,000 bars should use exactly two REST calls");
-  assert.deepEqual(upstreamCalls.map((url) => Number(url.searchParams.get("limit"))), [1500, 500]);
-  assert.equal(Number(upstreamCalls[1].searchParams.get("endTime")), 2999);
+  const btcKlineCalls = upstreamCalls.filter((url) => url.pathname === "/fapi/v1/klines" && url.searchParams.get("symbol") === "BTCUSDT");
+  assert.equal(btcKlineCalls.length, 2, "2,000 BTC bars should use exactly two REST calls");
+  assert.deepEqual(btcKlineCalls.map((url) => Number(url.searchParams.get("limit"))), [1500, 500]);
+  assert.equal(Number(btcKlineCalls[1].searchParams.get("endTime")), 2999);
 
   const oiPayload = await new Promise((resolve, reject) => {
     http.get("http://127.0.0.1:" + port + "/api/open-interest?symbols=BTCUSDT,ETHUSDT", (response) => {
@@ -124,6 +145,7 @@ try {
   assert.equal(oiPayload.requested, 2);
   assert.equal(oiPayload.returned, 2);
   assert.ok(oiPayload.metrics.every((item) => item.openInterest > 0 && item.openInterestValue > 0));
+  assert.ok(oiPayload.metrics.every((item) => item.change5m !== null && item.change15m !== null));
   assert.ok(oiPayload.metrics.every((item) => item.change1h !== null && item.change4h !== null && item.change24h !== null));
   assert.equal(upstreamCalls.filter((url) => url.pathname === "/futures/data/openInterestHist").length, 2);
 

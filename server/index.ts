@@ -28,20 +28,18 @@ function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
 }
 
-async function enqueueUpstream<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+async function enqueueUpstream<T>(task: () => Promise<T>): Promise<T> {
   let release!: () => void;
   const turn = new Promise<void>((resolve) => { release = resolve; });
   const previous = upstreamQueue;
   upstreamQueue = previous.then(() => turn, () => turn);
   await previous.catch(() => undefined);
   try {
-    if (signal?.aborted) throw new Error("Client disconnected before Binance request");
     if (Date.now() < binanceBlockedUntil) {
       throw new Error(`Binance rate-limit cooldown active until ${new Date(binanceBlockedUntil).toISOString()}`);
     }
     const delay = Math.max(nextUpstreamAt - Date.now(), 0);
     if (delay > 0) await wait(delay);
-    if (signal?.aborted) throw new Error("Client disconnected before Binance request");
     // A previous queued request may have hit 418/429 while this one waited.
     if (Date.now() < binanceBlockedUntil) {
       throw new Error(`Binance rate-limit cooldown active until ${new Date(binanceBlockedUntil).toISOString()}`);
@@ -57,7 +55,7 @@ async function cachedBinance<T>(
   key: string,
   url: URL,
   ttlMs: number,
-  signal?: AbortSignal,
+  _signal?: AbortSignal,
   skipRateQueue = false,
 ): Promise<T> {
   const existing = cache.get(key);
@@ -66,14 +64,18 @@ async function cachedBinance<T>(
   if (running) return running as Promise<T>;
 
   const fetchValue = async () => {
-    if (signal?.aborted) throw new Error("Client disconnected before Binance request");
     if (Date.now() < binanceBlockedUntil) {
       if (existing) return existing.value as T;
       throw new Error(`Binance rate-limit cooldown active until ${new Date(binanceBlockedUntil).toISOString()}`);
     }
+    // The upstream fetch belongs to the shared cache key, not to one HTTP
+    // client. React StrictMode and simultaneous chart cards can disconnect one
+    // waiter while another still needs the same in-flight Binance result.
+    // Keep only the bounded upstream timeout; response handlers still avoid
+    // writing to disconnected clients.
     const upstream = await fetch(url, {
       headers: { Accept: "application/json" },
-      signal: signal ? AbortSignal.any([AbortSignal.timeout(12_000), signal]) : AbortSignal.timeout(12_000),
+      signal: AbortSignal.timeout(12_000),
     });
     if (upstream.status === 418 || upstream.status === 429) {
       const body = await upstream.text();
@@ -98,7 +100,7 @@ async function cachedBinance<T>(
   };
   // Open Interest Statistics has Binance IP weight 0 (separate 1,000 requests / 5 min limit).
   // It uses its own small-concurrency batch below, not the conservative candle REST queue.
-  const request = skipRateQueue ? fetchValue() : enqueueUpstream(fetchValue, signal);
+  const request = skipRateQueue ? fetchValue() : enqueueUpstream(fetchValue);
   inFlight.set(key, request);
   try {
     return await request;
@@ -241,6 +243,8 @@ app.get("/api/open-interest", async (req: Request, res: Response) => {
       symbol,
       openInterest,
       openInterestValue,
+      change5m: changeFrom(ordered, openInterest, latest.timestamp, 5 * 60_000),
+      change15m: changeFrom(ordered, openInterest, latest.timestamp, 15 * 60_000),
       change1h: changeFrom(ordered, openInterest, latest.timestamp, 60 * 60_000),
       change4h: changeFrom(ordered, openInterest, latest.timestamp, 4 * 60 * 60_000),
       change24h: changeFrom(ordered, openInterest, latest.timestamp, 24 * 60 * 60_000),

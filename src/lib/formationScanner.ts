@@ -1,10 +1,11 @@
-import type { Candle, Interval, MarketTicker, StructureSnapshot } from "../types";
-import { fetchKlines } from "./api";
+import type { Candle, Interval, MarketTicker, OpenInterestMetric, StructureSnapshot } from "../types";
+import { fetchKlines, fetchOpenInterestMetrics } from "./api";
 import { marketStream } from "./realtime";
 import { calculateStructure } from "./structure";
 import { getStructureSettings } from "./structureSettings";
 import { addFormationEvent, updateFormationOutcome } from "./formations";
 import { detectLevelBreakout, getLevelStructureInterval } from "./formationDetectors";
+import { detectVwapDvaFormation } from "./vwapDva";
 import { isFormationSymbolAllowed } from "./formationPolicy";
 
 export interface FormationScannerStatus {
@@ -20,6 +21,7 @@ interface PairScan {
   key: string;
   symbol: string;
   interval: Interval;
+  maxHistoryBars: number;
   candles: Candle[];
   levelInterval: Interval;
   levelCandles: Candle[];
@@ -42,12 +44,15 @@ const LOAD_CONCURRENCY = 5;
 
 /**
  * Scans only the explicit symbol/timeframe selection made in Formation Browser.
- * It uses Binance USD-M public candles and the Level breakout detector
- * only. It is not a full-market backend or an execution/trading service.
+ * It uses Binance USD-M public candles for Level breakout and VWAP DVA.
+ * It is not a full-market backend or an execution/trading service.
  */
 class FormationScanner {
   private pairs = new Map<string, PairScan>();
   private marketActivity = new Map<string, MarketTicker>();
+  private openInterestBySymbol = new Map<string, OpenInterestMetric>();
+  private openInterestRefreshTimer: number | null = null;
+  private openInterestController: AbortController | null = null;
   private marketUnsubscribe: (() => void) | null = null;
   private klineUnsubscribe: (() => void) | null = null;
   private onStatus: ((status: FormationScannerStatus) => void) | null = null;
@@ -68,6 +73,19 @@ class FormationScanner {
 
   setMarketTickers(tickers: MarketTicker[]) {
     this.marketActivity = new Map(tickers.map((ticker) => [ticker.symbol.toUpperCase(), ticker]));
+  }
+
+  private async refreshOpenInterest(symbols: string[], runId: number) {
+    this.openInterestController?.abort();
+    const controller = new AbortController();
+    this.openInterestController = controller;
+    try {
+      const metrics = await fetchOpenInterestMetrics(symbols, controller.signal);
+      if (this.stopped || runId !== this.runId || controller.signal.aborted) return;
+      this.openInterestBySymbol = new Map(metrics.map((metric) => [metric.symbol, metric]));
+    } catch {
+      // A stale/unavailable OI sample must not stop price-based DVA detection.
+    }
   }
 
   private publish(patch: Partial<FormationScannerStatus>) {
@@ -109,6 +127,11 @@ class FormationScanner {
       this.publish({ marketConnection: state });
     });
 
+    void this.refreshOpenInterest(symbols, runId);
+    this.openInterestRefreshTimer = window.setInterval(() => {
+      void this.refreshOpenInterest(symbols, runId);
+    }, 4 * 60_000);
+
     // Create every pair and register its listener first, then subscribe to the
     // whole universe in one WebSocket control message.
     const pairs: PairScan[] = combinations.map(({ symbol, interval }) => {
@@ -116,6 +139,7 @@ class FormationScanner {
         key: `${symbol}:${interval}`,
         symbol,
         interval,
+        maxHistoryBars: interval === "1m" ? 1500 : HISTORY_BARS,
         candles: [],
         levelInterval: getLevelStructureInterval(interval),
         levelCandles: [],
@@ -172,6 +196,13 @@ class FormationScanner {
     this.runId += 1;
     this.marketUnsubscribe?.();
     this.marketUnsubscribe = null;
+    if (this.openInterestRefreshTimer !== null) {
+      window.clearInterval(this.openInterestRefreshTimer);
+      this.openInterestRefreshTimer = null;
+    }
+    this.openInterestController?.abort();
+    this.openInterestController = null;
+    this.openInterestBySymbol.clear();
     this.klineUnsubscribe?.();
     this.klineUnsubscribe = null;
     for (const pair of this.pairs.values()) pair.controller.abort();
@@ -202,14 +233,14 @@ class FormationScanner {
 
   private async loadPair(pair: PairScan, runId: number) {
     try {
-      const historyPromise = fetchKlines(pair.symbol, pair.interval, HISTORY_BARS, pair.controller.signal);
+      const historyPromise = fetchKlines(pair.symbol, pair.interval, pair.maxHistoryBars, pair.controller.signal);
       const levelHistoryPromise = pair.levelInterval === pair.interval
         ? historyPromise
         : fetchKlines(pair.symbol, pair.levelInterval, HISTORY_BARS, pair.controller.signal)
           .catch(() => [] as Candle[]);
       const [history, levelHistory] = await Promise.all([historyPromise, levelHistoryPromise]);
       if (this.stopped || runId !== this.runId) return;
-      pair.candles = history.slice(-HISTORY_BARS);
+      pair.candles = history.slice(-pair.maxHistoryBars);
       // Keep the breakout reference series separate from the chart series.
       // The first-pass detector currently uses the chart timeframe to avoid an
       // artificial higher-timeframe candle-close delay.
@@ -260,7 +291,7 @@ class FormationScanner {
     if (previous && candle.time < previous.time) return;
     if (previous?.time === candle.time) pair.candles[pair.candles.length - 1] = candle;
     else pair.candles.push(candle);
-    if (pair.candles.length > HISTORY_BARS + 20) pair.candles.splice(0, pair.candles.length - HISTORY_BARS);
+    if (pair.candles.length > pair.maxHistoryBars + 20) pair.candles.splice(0, pair.candles.length - pair.maxHistoryBars);
 
     if (pair.candles.length < 30) return;
     const settings = getStructureSettings();
@@ -297,11 +328,21 @@ class FormationScanner {
     );
     if (setup) addFormationEvent(setup);
 
-    // Only Level breakout is active. Other detector implementations remain
-    // available for research but are not run by the live scanner.
+    // Level Breakout and VWAP DVA are the only active formation detectors.
+    // Other detector implementations remain available for research.
     if (!candle.closed || candle.time <= pair.lastProcessedClosedTime) return;
     pair.lastProcessedClosedTime = candle.time;
     updateFormationOutcome(pair.symbol, pair.interval, candle);
+    if (setupStructure) {
+      const vwapSetup = detectVwapDvaFormation(
+        pair.candles,
+        setupStructure,
+        pair.symbol,
+        pair.interval,
+        this.openInterestBySymbol.get(pair.symbol) ?? null,
+      );
+      if (vwapSetup) addFormationEvent(vwapSetup);
+    }
   }
 }
 

@@ -453,7 +453,7 @@ function FormationsPage({ tickers, favoriteSymbols }: { tickers: MarketTicker[];
   }, []);
   return (
     <div className="digash-secondary-page digash-formations-page">
-      <div className="page-heading-row"><div><span className="eyebrow">FORMATION DETECTORS</span><h1>Formation Browser</h1><p>Live scan of selected Binance USD-M contracts · multi-stage formation lifecycles</p></div><div className="engine-pill"><span className="status-dot good" /> 15 LIVE FORMATION TYPES</div></div>
+      <div className="page-heading-row"><div><span className="eyebrow">FORMATION DETECTORS</span><h1>Formation Browser</h1><p>Live scan of selected Binance USD-M contracts · Level Breakout + VWAP DVA</p></div><div className="engine-pill"><span className="status-dot good" /> 2 ACTIVE FORMATIONS</div></div>
       <FormationBrowser tickers={universe.length ? universe : tickers} favoriteSymbols={[...favoriteSymbols]} />
     </div>
   );

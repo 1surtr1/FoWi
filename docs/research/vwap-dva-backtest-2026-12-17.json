@@ -1,0 +1,1839 @@
+{
+  "source": "Local Binance Vision USD-M 1m CSV archives aggregated into 5m candles",
+  "symbols": [
+    "1000PEPEUSDT",
+    "ARBUSDT",
+    "HYPEUSDT",
+    "INJUSDT",
+    "STRKUSDT",
+    "ZECUSDT"
+  ],
+  "interval": "5m",
+  "period": {
+    "train": "2026-01 through 2026-08",
+    "holdout": "2026-09 through 2026-11"
+  },
+  "parameters": {
+    "anchorHourUtc": 0,
+    "minimumSessionAgeMinutes": 60,
+    "minimumSessionBars": 4,
+    "minimumBandWidthPercent": 0.05,
+    "acceptanceBars": 2,
+    "acceptanceMinutes": 10
+  },
+  "execution": {
+    "entry": "next 5m candle open after closed-candle setup",
+    "stop": "detector invalidation price; if stop and target touched in same candle, stop wins",
+    "target": "detector VWAP mean or ±2σ target",
+    "maxHoldBars": 180,
+    "commissionPerSide": 0.0005,
+    "slippagePerSide": 0.0002,
+    "roundTripCost": 0.0014,
+    "oi": "not available in historical kline archives; only candle taker-delta variants can be evaluated",
+    "assumption": "one active trade per symbol/session/variant at a time",
+    "variants": [
+      {
+        "key": "price-only",
+        "description": "All price-based DVA events; Delta/OI are recorded but are not a gate."
+      },
+      {
+        "key": "delta-aligned",
+        "description": "Require candle taker Delta to be in the direction of the setup (flowQuality partial or confirmed)."
+      },
+      {
+        "key": "delta-flip",
+        "description": "Require candle taker Delta to flip from the prior candle against the setup to with the setup (flowQuality confirmed). Historical OI is unavailable."
+      },
+      {
+        "key": "value-rejection-only",
+        "description": "Price-only events from rotational edge rejection; no Delta gate."
+      },
+      {
+        "key": "breakout-retest-only",
+        "description": "Price-only events from accepted ±1σ breakout and successful edge retest; no Delta gate."
+      },
+      {
+        "key": "reacceptance-only",
+        "description": "Price-only events from a return inside value after accepted imbalance; no Delta gate."
+      }
+    ]
+  },
+  "aggregate": {
+    "price-only": {
+      "train": {
+        "sessions": 1458,
+        "candidates": 27842,
+        "entries": 27744,
+        "skippedInvalidGeometry": 98,
+        "resolved": 27166,
+        "wins": 11118,
+        "losses": 16048,
+        "unresolved": 578,
+        "winRatePercent": 40.926157697121404,
+        "grossExpectancyR": -0.00485864370652941,
+        "netExpectancyR": -0.5809444975062886,
+        "profitFactor": 0.41732010370871864,
+        "netR": -15781.938219255837,
+        "averageHoldBars": 5.179489067216373,
+        "setupCounts": {
+          "value-rejection": 13071,
+          "breakout-retest": 8692,
+          "reacceptance": 6079
+        }
+      },
+      "holdout": {
+        "sessions": 546,
+        "candidates": 10563,
+        "entries": 10552,
+        "skippedInvalidGeometry": 11,
+        "resolved": 10331,
+        "wins": 4227,
+        "losses": 6104,
+        "unresolved": 221,
+        "winRatePercent": 40.9156906398219,
+        "grossExpectancyR": -0.018710802760258802,
+        "netExpectancyR": -0.48071405738726014,
+        "profitFactor": 0.4718974170725238,
+        "netR": -4966.256926867784,
+        "averageHoldBars": 5.122834188365115,
+        "setupCounts": {
+          "breakout-retest": 3317,
+          "reacceptance": 2288,
+          "value-rejection": 4958
+        }
+      },
+      "perSymbol": {
+        "1000PEPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 4801,
+            "entries": 4798,
+            "skippedInvalidGeometry": 3,
+            "resolved": 4707,
+            "wins": 1969,
+            "losses": 2738,
+            "unresolved": 91,
+            "winRatePercent": 41.831315062672616,
+            "grossExpectancyR": 0.009571463553801382,
+            "netExpectancyR": -0.6234949585982474,
+            "profitFactor": 0.3903532948544335,
+            "netR": -2934.7907701219506,
+            "averageHoldBars": 5.090078606330996,
+            "setupCounts": {
+              "value-rejection": 2309,
+              "breakout-retest": 1449,
+              "reacceptance": 1043
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1824,
+            "entries": 1823,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1776,
+            "wins": 711,
+            "losses": 1065,
+            "unresolved": 47,
+            "winRatePercent": 40.03378378378378,
+            "grossExpectancyR": -0.014971485860706485,
+            "netExpectancyR": -0.5147627060663317,
+            "profitFactor": 0.4560274478303529,
+            "netR": -914.218565973805,
+            "averageHoldBars": 5.198198198198198,
+            "setupCounts": {
+              "breakout-retest": 589,
+              "reacceptance": 384,
+              "value-rejection": 851
+            }
+          }
+        },
+        "ARBUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 4450,
+            "entries": 4410,
+            "skippedInvalidGeometry": 40,
+            "resolved": 4309,
+            "wins": 1796,
+            "losses": 2513,
+            "unresolved": 101,
+            "winRatePercent": 41.6802042237178,
+            "grossExpectancyR": 0.009335381323791287,
+            "netExpectancyR": -0.6312524535463991,
+            "profitFactor": 0.3976282823454945,
+            "netR": -2720.0668223314337,
+            "averageHoldBars": 5.485031329774889,
+            "setupCounts": {
+              "breakout-retest": 1410,
+              "reacceptance": 1000,
+              "value-rejection": 2040
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1714,
+            "entries": 1710,
+            "skippedInvalidGeometry": 4,
+            "resolved": 1677,
+            "wins": 661,
+            "losses": 1016,
+            "unresolved": 33,
+            "winRatePercent": 39.41562313655337,
+            "grossExpectancyR": -0.007185609942948117,
+            "netExpectancyR": -0.4400524646217293,
+            "profitFactor": 0.5141859990535674,
+            "netR": -737.9679831706401,
+            "averageHoldBars": 5.481812760882528,
+            "setupCounts": {
+              "breakout-retest": 531,
+              "value-rejection": 822,
+              "reacceptance": 361
+            }
+          }
+        },
+        "HYPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 4678,
+            "entries": 4678,
+            "skippedInvalidGeometry": 0,
+            "resolved": 4594,
+            "wins": 1851,
+            "losses": 2743,
+            "unresolved": 84,
+            "winRatePercent": 40.291684806269046,
+            "grossExpectancyR": -0.028683568583297916,
+            "netExpectancyR": -0.5746868078441072,
+            "profitFactor": 0.4114905202725521,
+            "netR": -2640.1111952358283,
+            "averageHoldBars": 5.033739660426644,
+            "setupCounts": {
+              "breakout-retest": 1459,
+              "value-rejection": 2208,
+              "reacceptance": 1011
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1699,
+            "entries": 1699,
+            "skippedInvalidGeometry": 0,
+            "resolved": 1663,
+            "wins": 692,
+            "losses": 971,
+            "unresolved": 36,
+            "winRatePercent": 41.61154539987974,
+            "grossExpectancyR": -0.03597058773079029,
+            "netExpectancyR": -0.6684603501357262,
+            "profitFactor": 0.34496844966893014,
+            "netR": -1111.6495622757127,
+            "averageHoldBars": 5.063740228502706,
+            "setupCounts": {
+              "reacceptance": 379,
+              "value-rejection": 780,
+              "breakout-retest": 540
+            }
+          }
+        },
+        "INJUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 4639,
+            "entries": 4627,
+            "skippedInvalidGeometry": 12,
+            "resolved": 4529,
+            "wins": 1813,
+            "losses": 2716,
+            "unresolved": 98,
+            "winRatePercent": 40.030911901081915,
+            "grossExpectancyR": -0.008107714878823962,
+            "netExpectancyR": -0.5708550534462739,
+            "profitFactor": 0.4287368152718967,
+            "netR": -2585.4025370581744,
+            "averageHoldBars": 5.170015455950541,
+            "setupCounts": {
+              "value-rejection": 2191,
+              "reacceptance": 1011,
+              "breakout-retest": 1437
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1756,
+            "entries": 1755,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1724,
+            "wins": 697,
+            "losses": 1027,
+            "unresolved": 31,
+            "winRatePercent": 40.4292343387471,
+            "grossExpectancyR": -0.01972417846173002,
+            "netExpectancyR": -0.4246723191861419,
+            "profitFactor": 0.5171212230670048,
+            "netR": -732.1350782769086,
+            "averageHoldBars": 5.253480278422273,
+            "setupCounts": {
+              "value-rejection": 804,
+              "breakout-retest": 565,
+              "reacceptance": 387
+            }
+          }
+        },
+        "STRKUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 4468,
+            "entries": 4429,
+            "skippedInvalidGeometry": 39,
+            "resolved": 4329,
+            "wins": 1779,
+            "losses": 2550,
+            "unresolved": 100,
+            "winRatePercent": 41.09494109494109,
+            "grossExpectancyR": 0.006179528170021776,
+            "netExpectancyR": -0.6049356681644877,
+            "profitFactor": 0.40719302609233204,
+            "netR": -2618.7665074840675,
+            "averageHoldBars": 5.288519288519288,
+            "setupCounts": {
+              "breakout-retest": 1453,
+              "reacceptance": 1024,
+              "value-rejection": 1991
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1776,
+            "entries": 1771,
+            "skippedInvalidGeometry": 5,
+            "resolved": 1737,
+            "wins": 747,
+            "losses": 990,
+            "unresolved": 34,
+            "winRatePercent": 43.005181347150256,
+            "grossExpectancyR": 0.02407384652871213,
+            "netExpectancyR": -0.38213695935167113,
+            "profitFactor": 0.5493202853164543,
+            "netR": -663.7718983938528,
+            "averageHoldBars": 4.816350028785262,
+            "setupCounts": {
+              "reacceptance": 390,
+              "value-rejection": 811,
+              "breakout-retest": 575
+            }
+          }
+        },
+        "ZECUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 4806,
+            "entries": 4802,
+            "skippedInvalidGeometry": 4,
+            "resolved": 4698,
+            "wins": 1910,
+            "losses": 2788,
+            "unresolved": 104,
+            "winRatePercent": 40.65559812686249,
+            "grossExpectancyR": -0.016076622965878567,
+            "netExpectancyR": -0.48590897978384423,
+            "profitFactor": 0.4723243374046299,
+            "netR": -2282.8003870245,
+            "averageHoldBars": 5.040017028522776,
+            "setupCounts": {
+              "value-rejection": 2332,
+              "reacceptance": 990,
+              "breakout-retest": 1484
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1794,
+            "entries": 1794,
+            "skippedInvalidGeometry": 0,
+            "resolved": 1754,
+            "wins": 719,
+            "losses": 1035,
+            "unresolved": 40,
+            "winRatePercent": 40.992018244013686,
+            "grossExpectancyR": -0.05852587052984091,
+            "netExpectancyR": -0.45981404719319524,
+            "profitFactor": 0.4687660794599091,
+            "netR": -806.5138387768644,
+            "averageHoldBars": 4.934435575826682,
+            "setupCounts": {
+              "value-rejection": 890,
+              "reacceptance": 387,
+              "breakout-retest": 517
+            }
+          }
+        }
+      }
+    },
+    "delta-aligned": {
+      "train": {
+        "sessions": 1458,
+        "candidates": 23840,
+        "entries": 23758,
+        "skippedInvalidGeometry": 82,
+        "resolved": 23227,
+        "wins": 9485,
+        "losses": 13742,
+        "unresolved": 531,
+        "winRatePercent": 40.83609592284841,
+        "grossExpectancyR": -0.010734181399495394,
+        "netExpectancyR": -0.5834311191835332,
+        "profitFactor": 0.4157017571252661,
+        "netR": -13551.354605275927,
+        "averageHoldBars": 5.367632496663366,
+        "setupCounts": {
+          "value-rejection": 10865,
+          "breakout-retest": 7346,
+          "reacceptance": 5629
+        }
+      },
+      "holdout": {
+        "sessions": 546,
+        "candidates": 8883,
+        "entries": 8874,
+        "skippedInvalidGeometry": 9,
+        "resolved": 8669,
+        "wins": 3568,
+        "losses": 5101,
+        "unresolved": 205,
+        "winRatePercent": 41.158149728919135,
+        "grossExpectancyR": -0.015593623164301044,
+        "netExpectancyR": -0.4739272383257569,
+        "profitFactor": 0.4775839101588578,
+        "netR": -4108.475229045986,
+        "averageHoldBars": 5.35517360710578,
+        "setupCounts": {
+          "breakout-retest": 2722,
+          "value-rejection": 3961,
+          "reacceptance": 2200
+        }
+      },
+      "perSymbol": {
+        "1000PEPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 4067,
+            "entries": 4064,
+            "skippedInvalidGeometry": 3,
+            "resolved": 3986,
+            "wins": 1666,
+            "losses": 2320,
+            "unresolved": 78,
+            "winRatePercent": 41.796287004515804,
+            "grossExpectancyR": 0.006187634298495308,
+            "netExpectancyR": -0.6205129055026383,
+            "profitFactor": 0.3908947364171126,
+            "netR": -2473.364441333516,
+            "averageHoldBars": 5.283743100852986,
+            "setupCounts": {
+              "value-rejection": 1905,
+              "breakout-retest": 1218,
+              "reacceptance": 944
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1534,
+            "entries": 1533,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1488,
+            "wins": 597,
+            "losses": 891,
+            "unresolved": 45,
+            "winRatePercent": 40.12096774193548,
+            "grossExpectancyR": 0.00435139926337954,
+            "netExpectancyR": -0.4961228632601656,
+            "profitFactor": 0.47916406598149514,
+            "netR": -738.2308205311264,
+            "averageHoldBars": 5.298387096774194,
+            "setupCounts": {
+              "breakout-retest": 495,
+              "value-rejection": 678,
+              "reacceptance": 361
+            }
+          }
+        },
+        "ARBUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 3860,
+            "entries": 3824,
+            "skippedInvalidGeometry": 36,
+            "resolved": 3730,
+            "wins": 1563,
+            "losses": 2167,
+            "unresolved": 94,
+            "winRatePercent": 41.90348525469169,
+            "grossExpectancyR": 0.008195021164359027,
+            "netExpectancyR": -0.6417637203677098,
+            "profitFactor": 0.3930958860196002,
+            "netR": -2393.7786769715576,
+            "averageHoldBars": 5.6412868632707776,
+            "setupCounts": {
+              "breakout-retest": 1239,
+              "reacceptance": 904,
+              "value-rejection": 1717
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1437,
+            "entries": 1435,
+            "skippedInvalidGeometry": 2,
+            "resolved": 1404,
+            "wins": 566,
+            "losses": 838,
+            "unresolved": 31,
+            "winRatePercent": 40.313390313390315,
+            "grossExpectancyR": 0.005648257267684949,
+            "netExpectancyR": -0.417908830959361,
+            "profitFactor": 0.5283527256407635,
+            "netR": -586.7439986669428,
+            "averageHoldBars": 5.70014245014245,
+            "setupCounts": {
+              "breakout-retest": 441,
+              "value-rejection": 645,
+              "reacceptance": 351
+            }
+          }
+        },
+        "HYPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 4041,
+            "entries": 4041,
+            "skippedInvalidGeometry": 0,
+            "resolved": 3963,
+            "wins": 1603,
+            "losses": 2360,
+            "unresolved": 78,
+            "winRatePercent": 40.44915468079738,
+            "grossExpectancyR": -0.03509129169171397,
+            "netExpectancyR": -0.5685770768133379,
+            "profitFactor": 0.41255447124901123,
+            "netR": -2253.270955411258,
+            "averageHoldBars": 5.245521069896543,
+            "setupCounts": {
+              "reacceptance": 1000,
+              "value-rejection": 1853,
+              "breakout-retest": 1188
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1434,
+            "entries": 1434,
+            "skippedInvalidGeometry": 0,
+            "resolved": 1402,
+            "wins": 587,
+            "losses": 815,
+            "unresolved": 32,
+            "winRatePercent": 41.86875891583452,
+            "grossExpectancyR": -0.01952829479123547,
+            "netExpectancyR": -0.643839173259653,
+            "profitFactor": 0.36384257071501697,
+            "netR": -902.6625209100335,
+            "averageHoldBars": 5.385877318116976,
+            "setupCounts": {
+              "reacceptance": 372,
+              "value-rejection": 626,
+              "breakout-retest": 436
+            }
+          }
+        },
+        "INJUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 3950,
+            "entries": 3941,
+            "skippedInvalidGeometry": 9,
+            "resolved": 3850,
+            "wins": 1524,
+            "losses": 2326,
+            "unresolved": 91,
+            "winRatePercent": 39.58441558441558,
+            "grossExpectancyR": -0.027401220037025862,
+            "netExpectancyR": -0.5870404430343741,
+            "profitFactor": 0.4176122709040442,
+            "netR": -2260.10570568234,
+            "averageHoldBars": 5.3896103896103895,
+            "setupCounts": {
+              "value-rejection": 1803,
+              "reacceptance": 928,
+              "breakout-retest": 1219
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1458,
+            "entries": 1456,
+            "skippedInvalidGeometry": 2,
+            "resolved": 1426,
+            "wins": 579,
+            "losses": 847,
+            "unresolved": 30,
+            "winRatePercent": 40.60308555399719,
+            "grossExpectancyR": -0.030465551984788043,
+            "netExpectancyR": -0.4384792650648194,
+            "profitFactor": 0.5033583553391959,
+            "netR": -625.2714319824324,
+            "averageHoldBars": 5.5575035063113605,
+            "setupCounts": {
+              "value-rejection": 636,
+              "breakout-retest": 462,
+              "reacceptance": 360
+            }
+          }
+        },
+        "STRKUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 3807,
+            "entries": 3776,
+            "skippedInvalidGeometry": 31,
+            "resolved": 3684,
+            "wins": 1479,
+            "losses": 2205,
+            "unresolved": 92,
+            "winRatePercent": 40.14657980456026,
+            "grossExpectancyR": -0.008626597862816141,
+            "netExpectancyR": -0.6245883479530303,
+            "profitFactor": 0.39907078334061324,
+            "netR": -2300.983473858964,
+            "averageHoldBars": 5.476384364820847,
+            "setupCounts": {
+              "breakout-retest": 1264,
+              "reacceptance": 899,
+              "value-rejection": 1644
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1476,
+            "entries": 1472,
+            "skippedInvalidGeometry": 4,
+            "resolved": 1443,
+            "wins": 613,
+            "losses": 830,
+            "unresolved": 29,
+            "winRatePercent": 42.48094248094248,
+            "grossExpectancyR": 0.002295576258699363,
+            "netExpectancyR": -0.4009652743887379,
+            "profitFactor": 0.531230625971349,
+            "netR": -578.5928909429488,
+            "averageHoldBars": 5.056133056133056,
+            "setupCounts": {
+              "reacceptance": 361,
+              "value-rejection": 644,
+              "breakout-retest": 471
+            }
+          }
+        },
+        "ZECUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 4115,
+            "entries": 4112,
+            "skippedInvalidGeometry": 3,
+            "resolved": 4014,
+            "wins": 1650,
+            "losses": 2364,
+            "unresolved": 98,
+            "winRatePercent": 41.106128550074736,
+            "grossExpectancyR": -0.007028474832963232,
+            "netExpectancyR": -0.46583242451877815,
+            "profitFactor": 0.48660391085841076,
+            "netR": -1869.8513520183756,
+            "averageHoldBars": 5.196312904833084,
+            "setupCounts": {
+              "value-rejection": 1943,
+              "reacceptance": 954,
+              "breakout-retest": 1218
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1544,
+            "entries": 1544,
+            "skippedInvalidGeometry": 0,
+            "resolved": 1506,
+            "wins": 626,
+            "losses": 880,
+            "unresolved": 38,
+            "winRatePercent": 41.56706507304117,
+            "grossExpectancyR": -0.05449941874684453,
+            "netExpectancyR": -0.44951764011455037,
+            "profitFactor": 0.4755138775004967,
+            "netR": -676.9735660125128,
+            "averageHoldBars": 5.156042496679947,
+            "setupCounts": {
+              "value-rejection": 732,
+              "reacceptance": 395,
+              "breakout-retest": 417
+            }
+          }
+        }
+      }
+    },
+    "delta-flip": {
+      "train": {
+        "sessions": 1458,
+        "candidates": 17303,
+        "entries": 17247,
+        "skippedInvalidGeometry": 56,
+        "resolved": 16840,
+        "wins": 6516,
+        "losses": 10324,
+        "unresolved": 407,
+        "winRatePercent": 38.69358669833729,
+        "grossExpectancyR": -0.007417047040011351,
+        "netExpectancyR": -0.6183240932530985,
+        "profitFactor": 0.41564291484380156,
+        "netR": -10412.577730382178,
+        "averageHoldBars": 5.049762470308789,
+        "setupCounts": {
+          "value-rejection": 9424,
+          "breakout-retest": 5892,
+          "reacceptance": 1987
+        }
+      },
+      "holdout": {
+        "sessions": 546,
+        "candidates": 6410,
+        "entries": 6404,
+        "skippedInvalidGeometry": 6,
+        "resolved": 6264,
+        "wins": 2441,
+        "losses": 3823,
+        "unresolved": 140,
+        "winRatePercent": 38.96871008939974,
+        "grossExpectancyR": -0.023073924799341984,
+        "netExpectancyR": -0.5090116646172503,
+        "profitFactor": 0.4692476039756645,
+        "netR": -3188.449067162456,
+        "averageHoldBars": 5.040868454661558,
+        "setupCounts": {
+          "breakout-retest": 2143,
+          "value-rejection": 3513,
+          "reacceptance": 754
+        }
+      },
+      "perSymbol": {
+        "1000PEPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 2876,
+            "entries": 2874,
+            "skippedInvalidGeometry": 2,
+            "resolved": 2823,
+            "wins": 1078,
+            "losses": 1745,
+            "unresolved": 51,
+            "winRatePercent": 38.186326602904714,
+            "grossExpectancyR": -0.03404347207570866,
+            "netExpectancyR": -0.6895776027709716,
+            "profitFactor": 0.3694440009284947,
+            "netR": -1946.6775726224528,
+            "averageHoldBars": 5.109458023379384,
+            "setupCounts": {
+              "value-rejection": 1597,
+              "breakout-retest": 949,
+              "reacceptance": 330
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1115,
+            "entries": 1114,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1084,
+            "wins": 406,
+            "losses": 678,
+            "unresolved": 30,
+            "winRatePercent": 37.45387453874539,
+            "grossExpectancyR": -0.03245465507101638,
+            "netExpectancyR": -0.5543485139846147,
+            "profitFactor": 0.4477584720970212,
+            "netR": -600.9137891593224,
+            "averageHoldBars": 5.122693726937269,
+            "setupCounts": {
+              "breakout-retest": 386,
+              "value-rejection": 591,
+              "reacceptance": 138
+            }
+          }
+        },
+        "ARBUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 2840,
+            "entries": 2812,
+            "skippedInvalidGeometry": 28,
+            "resolved": 2736,
+            "wins": 1092,
+            "losses": 1644,
+            "unresolved": 76,
+            "winRatePercent": 39.91228070175439,
+            "grossExpectancyR": 0.021806782848237453,
+            "netExpectancyR": -0.675569738136049,
+            "profitFactor": 0.3984899070837656,
+            "netR": -1848.3588035402302,
+            "averageHoldBars": 5.304459064327485,
+            "setupCounts": {
+              "value-rejection": 1504,
+              "breakout-retest": 1023,
+              "reacceptance": 313
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 998,
+            "entries": 996,
+            "skippedInvalidGeometry": 2,
+            "resolved": 971,
+            "wins": 375,
+            "losses": 596,
+            "unresolved": 25,
+            "winRatePercent": 38.61997940267765,
+            "grossExpectancyR": 0.02226607942559867,
+            "netExpectancyR": -0.426942450167528,
+            "profitFactor": 0.5376735234033246,
+            "netR": -414.5611191126697,
+            "averageHoldBars": 5.25437693099897,
+            "setupCounts": {
+              "breakout-retest": 337,
+              "value-rejection": 548,
+              "reacceptance": 113
+            }
+          }
+        },
+        "HYPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 2984,
+            "entries": 2984,
+            "skippedInvalidGeometry": 0,
+            "resolved": 2918,
+            "wins": 1141,
+            "losses": 1777,
+            "unresolved": 66,
+            "winRatePercent": 39.102124742974645,
+            "grossExpectancyR": -0.04628478700420827,
+            "netExpectancyR": -0.605417779274544,
+            "profitFactor": 0.39887337026092734,
+            "netR": -1766.6090799231192,
+            "averageHoldBars": 4.900616860863606,
+            "setupCounts": {
+              "value-rejection": 1703,
+              "breakout-retest": 957,
+              "reacceptance": 324
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1071,
+            "entries": 1071,
+            "skippedInvalidGeometry": 0,
+            "resolved": 1052,
+            "wins": 421,
+            "losses": 631,
+            "unresolved": 19,
+            "winRatePercent": 40.01901140684411,
+            "grossExpectancyR": -0.03950460166159821,
+            "netExpectancyR": -0.701595263193491,
+            "profitFactor": 0.3460502376288505,
+            "netR": -738.0782168795525,
+            "averageHoldBars": 4.962927756653992,
+            "setupCounts": {
+              "reacceptance": 118,
+              "value-rejection": 602,
+              "breakout-retest": 351
+            }
+          }
+        },
+        "INJUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 2865,
+            "entries": 2861,
+            "skippedInvalidGeometry": 4,
+            "resolved": 2796,
+            "wins": 1042,
+            "losses": 1754,
+            "unresolved": 65,
+            "winRatePercent": 37.26752503576538,
+            "grossExpectancyR": -0.016789524504121734,
+            "netExpectancyR": -0.6120518858729477,
+            "profitFactor": 0.42576462671170606,
+            "netR": -1711.2970729007616,
+            "averageHoldBars": 5.006437768240343,
+            "setupCounts": {
+              "breakout-retest": 967,
+              "value-rejection": 1552,
+              "reacceptance": 346
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1070,
+            "entries": 1069,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1050,
+            "wins": 399,
+            "losses": 651,
+            "unresolved": 19,
+            "winRatePercent": 38,
+            "grossExpectancyR": -0.03748019725893744,
+            "netExpectancyR": -0.4737331564929709,
+            "profitFactor": 0.4963781779625869,
+            "netR": -497.4198143176194,
+            "averageHoldBars": 5.220952380952381,
+            "setupCounts": {
+              "value-rejection": 581,
+              "breakout-retest": 364,
+              "reacceptance": 125
+            }
+          }
+        },
+        "STRKUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 2710,
+            "entries": 2691,
+            "skippedInvalidGeometry": 19,
+            "resolved": 2621,
+            "wins": 1013,
+            "losses": 1608,
+            "unresolved": 70,
+            "winRatePercent": 38.64937046928653,
+            "grossExpectancyR": 0.03847764624440459,
+            "netExpectancyR": -0.6399377444056986,
+            "profitFactor": 0.42269200324555445,
+            "netR": -1677.276828087336,
+            "averageHoldBars": 5.049599389545975,
+            "setupCounts": {
+              "breakout-retest": 1000,
+              "value-rejection": 1366,
+              "reacceptance": 344
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1053,
+            "entries": 1051,
+            "skippedInvalidGeometry": 2,
+            "resolved": 1032,
+            "wins": 416,
+            "losses": 616,
+            "unresolved": 19,
+            "winRatePercent": 40.310077519379846,
+            "grossExpectancyR": 0.008607411562397414,
+            "netExpectancyR": -0.41405667821696857,
+            "profitFactor": 0.540559843215665,
+            "netR": -427.30649191991154,
+            "averageHoldBars": 4.640503875968992,
+            "setupCounts": {
+              "value-rejection": 564,
+              "breakout-retest": 368,
+              "reacceptance": 121
+            }
+          }
+        },
+        "ZECUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 3028,
+            "entries": 3025,
+            "skippedInvalidGeometry": 3,
+            "resolved": 2946,
+            "wins": 1150,
+            "losses": 1796,
+            "unresolved": 79,
+            "winRatePercent": 39.035980991174476,
+            "grossExpectancyR": -0.002481025177061662,
+            "netExpectancyR": -0.4963877709804142,
+            "profitFactor": 0.4840775417576845,
+            "netR": -1462.3583733083003,
+            "averageHoldBars": 4.945010183299389,
+            "setupCounts": {
+              "value-rejection": 1702,
+              "reacceptance": 330,
+              "breakout-retest": 996
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1103,
+            "entries": 1103,
+            "skippedInvalidGeometry": 0,
+            "resolved": 1075,
+            "wins": 424,
+            "losses": 651,
+            "unresolved": 28,
+            "winRatePercent": 39.44186046511628,
+            "grossExpectancyR": -0.054831983842661504,
+            "netExpectancyR": -0.47457640537059553,
+            "profitFactor": 0.47739330374379474,
+            "netR": -510.1696357733902,
+            "averageHoldBars": 5.050232558139535,
+            "setupCounts": {
+              "value-rejection": 627,
+              "breakout-retest": 337,
+              "reacceptance": 139
+            }
+          }
+        }
+      }
+    },
+    "value-rejection-only": {
+      "train": {
+        "sessions": 1458,
+        "candidates": 18516,
+        "entries": 18473,
+        "skippedInvalidGeometry": 43,
+        "resolved": 18102,
+        "wins": 7106,
+        "losses": 10996,
+        "unresolved": 371,
+        "winRatePercent": 39.25533090266269,
+        "grossExpectancyR": -0.020729652526764765,
+        "netExpectancyR": -0.586848430075173,
+        "profitFactor": 0.4137138586290245,
+        "netR": -10623.130281220781,
+        "averageHoldBars": 4.634626008175892,
+        "setupCounts": {
+          "value-rejection": 18516
+        }
+      },
+      "holdout": {
+        "sessions": 546,
+        "candidates": 7114,
+        "entries": 7107,
+        "skippedInvalidGeometry": 7,
+        "resolved": 6971,
+        "wins": 2707,
+        "losses": 4264,
+        "unresolved": 136,
+        "winRatePercent": 38.83230526466791,
+        "grossExpectancyR": -0.028818743852281444,
+        "netExpectancyR": -0.4994265383159341,
+        "profitFactor": 0.4676083152191688,
+        "netR": -3481.5023986003766,
+        "averageHoldBars": 4.608807918519581,
+        "setupCounts": {
+          "value-rejection": 7114
+        }
+      },
+      "perSymbol": {
+        "1000PEPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 3225,
+            "entries": 3224,
+            "skippedInvalidGeometry": 1,
+            "resolved": 3158,
+            "wins": 1288,
+            "losses": 1870,
+            "unresolved": 66,
+            "winRatePercent": 40.78530715642812,
+            "grossExpectancyR": 0.02649208522901411,
+            "netExpectancyR": -0.5997457156423022,
+            "profitFactor": 0.41125480983396684,
+            "netR": -1893.9969699983903,
+            "averageHoldBars": 4.635845471817606,
+            "setupCounts": {
+              "value-rejection": 3225
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1235,
+            "entries": 1234,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1209,
+            "wins": 463,
+            "losses": 746,
+            "unresolved": 25,
+            "winRatePercent": 38.29611248966088,
+            "grossExpectancyR": 0.004678439339372307,
+            "netExpectancyR": -0.5202077491193737,
+            "profitFactor": 0.46867306202271114,
+            "netR": -628.9311686853229,
+            "averageHoldBars": 4.481389578163772,
+            "setupCounts": {
+              "value-rejection": 1235
+            }
+          }
+        },
+        "ARBUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 2920,
+            "entries": 2905,
+            "skippedInvalidGeometry": 15,
+            "resolved": 2840,
+            "wins": 1128,
+            "losses": 1712,
+            "unresolved": 65,
+            "winRatePercent": 39.718309859154935,
+            "grossExpectancyR": -0.0412650267402207,
+            "netExpectancyR": -0.6135498593531217,
+            "profitFactor": 0.38954390645410075,
+            "netR": -1742.4816005628657,
+            "averageHoldBars": 4.847887323943662,
+            "setupCounts": {
+              "value-rejection": 2920
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1186,
+            "entries": 1184,
+            "skippedInvalidGeometry": 2,
+            "resolved": 1160,
+            "wins": 432,
+            "losses": 728,
+            "unresolved": 24,
+            "winRatePercent": 37.24137931034483,
+            "grossExpectancyR": -0.036318265487922094,
+            "netExpectancyR": -0.47910928717523366,
+            "profitFactor": 0.488909253396308,
+            "netR": -555.766773123271,
+            "averageHoldBars": 4.870689655172414,
+            "setupCounts": {
+              "value-rejection": 1186
+            }
+          }
+        },
+        "HYPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 3184,
+            "entries": 3184,
+            "skippedInvalidGeometry": 0,
+            "resolved": 3127,
+            "wins": 1200,
+            "losses": 1927,
+            "unresolved": 57,
+            "winRatePercent": 38.375439718580104,
+            "grossExpectancyR": -0.050665105063539315,
+            "netExpectancyR": -0.6041297111982642,
+            "profitFactor": 0.3952667178023651,
+            "netR": -1889.113606916972,
+            "averageHoldBars": 4.426287176207228,
+            "setupCounts": {
+              "value-rejection": 3184
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1147,
+            "entries": 1147,
+            "skippedInvalidGeometry": 0,
+            "resolved": 1126,
+            "wins": 445,
+            "losses": 681,
+            "unresolved": 21,
+            "winRatePercent": 39.52042628774423,
+            "grossExpectancyR": -0.08455013681551157,
+            "netExpectancyR": -0.7172585193374866,
+            "profitFactor": 0.3158238296302529,
+            "netR": -807.6330927740099,
+            "averageHoldBars": 4.553285968028419,
+            "setupCounts": {
+              "value-rejection": 1147
+            }
+          }
+        },
+        "INJUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 3053,
+            "entries": 3045,
+            "skippedInvalidGeometry": 8,
+            "resolved": 2990,
+            "wins": 1154,
+            "losses": 1836,
+            "unresolved": 55,
+            "winRatePercent": 38.59531772575251,
+            "grossExpectancyR": -0.01521209453650567,
+            "netExpectancyR": -0.5772080300637678,
+            "profitFactor": 0.42807036338647253,
+            "netR": -1725.8520098906656,
+            "averageHoldBars": 4.740802675585284,
+            "setupCounts": {
+              "value-rejection": 3053
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1179,
+            "entries": 1177,
+            "skippedInvalidGeometry": 2,
+            "resolved": 1155,
+            "wins": 451,
+            "losses": 704,
+            "unresolved": 22,
+            "winRatePercent": 39.04761904761905,
+            "grossExpectancyR": 0.018092430714547407,
+            "netExpectancyR": -0.3971952583145751,
+            "profitFactor": 0.5571539306190147,
+            "netR": -458.76052335333424,
+            "averageHoldBars": 4.800865800865801,
+            "setupCounts": {
+              "value-rejection": 1179
+            }
+          }
+        },
+        "STRKUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 2877,
+            "entries": 2860,
+            "skippedInvalidGeometry": 17,
+            "resolved": 2797,
+            "wins": 1078,
+            "losses": 1719,
+            "unresolved": 63,
+            "winRatePercent": 38.54129424383268,
+            "grossExpectancyR": -0.0421909402381706,
+            "netExpectancyR": -0.654079835160653,
+            "profitFactor": 0.3765816172665953,
+            "netR": -1829.4612989443465,
+            "averageHoldBars": 4.548087236324633,
+            "setupCounts": {
+              "value-rejection": 2877
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1148,
+            "entries": 1146,
+            "skippedInvalidGeometry": 2,
+            "resolved": 1124,
+            "wins": 452,
+            "losses": 672,
+            "unresolved": 22,
+            "winRatePercent": 40.213523131672595,
+            "grossExpectancyR": -0.028543189428179714,
+            "netExpectancyR": -0.4206000186963165,
+            "profitFactor": 0.5161389602196792,
+            "netR": -472.7544210146598,
+            "averageHoldBars": 4.313167259786477,
+            "setupCounts": {
+              "value-rejection": 1148
+            }
+          }
+        },
+        "ZECUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 3257,
+            "entries": 3255,
+            "skippedInvalidGeometry": 2,
+            "resolved": 3190,
+            "wins": 1258,
+            "losses": 1932,
+            "unresolved": 65,
+            "winRatePercent": 39.43573667711599,
+            "grossExpectancyR": -0.006205483763790704,
+            "netExpectancyR": -0.4834560485603629,
+            "profitFactor": 0.48106848021345755,
+            "netR": -1542.2247949075577,
+            "averageHoldBars": 4.624137931034483,
+            "setupCounts": {
+              "value-rejection": 3257
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 1219,
+            "entries": 1219,
+            "skippedInvalidGeometry": 0,
+            "resolved": 1197,
+            "wins": 464,
+            "losses": 733,
+            "unresolved": 22,
+            "winRatePercent": 38.76357560568087,
+            "grossExpectancyR": -0.04848226156501903,
+            "netExpectancyR": -0.4658783789889541,
+            "profitFactor": 0.4811639410092711,
+            "netR": -557.6564196497781,
+            "averageHoldBars": 4.628237259816207,
+            "setupCounts": {
+              "value-rejection": 1219
+            }
+          }
+        }
+      }
+    },
+    "breakout-retest-only": {
+      "train": {
+        "sessions": 1458,
+        "candidates": 9457,
+        "entries": 9399,
+        "skippedInvalidGeometry": 58,
+        "resolved": 9228,
+        "wins": 3064,
+        "losses": 6164,
+        "unresolved": 171,
+        "winRatePercent": 33.20329432162982,
+        "grossExpectancyR": 0.018481309865761582,
+        "netExpectancyR": -0.7857251111148231,
+        "profitFactor": 0.390419370085136,
+        "netR": -7250.671325367588,
+        "averageHoldBars": 4.1561551798873,
+        "setupCounts": {
+          "breakout-retest": 9457
+        }
+      },
+      "holdout": {
+        "sessions": 546,
+        "candidates": 3553,
+        "entries": 3549,
+        "skippedInvalidGeometry": 4,
+        "resolved": 3487,
+        "wins": 1229,
+        "losses": 2258,
+        "unresolved": 62,
+        "winRatePercent": 35.24519644393461,
+        "grossExpectancyR": 0.03507366410629178,
+        "netExpectancyR": -0.5912565842263459,
+        "profitFactor": 0.46951062282981687,
+        "netR": -2061.711709197268,
+        "averageHoldBars": 4.108115858904503,
+        "setupCounts": {
+          "breakout-retest": 3553
+        }
+      },
+      "perSymbol": {
+        "1000PEPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1572,
+            "entries": 1571,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1557,
+            "wins": 501,
+            "losses": 1056,
+            "unresolved": 14,
+            "winRatePercent": 32.177263969171484,
+            "grossExpectancyR": -0.01766774027859792,
+            "netExpectancyR": -0.8779370713174597,
+            "profitFactor": 0.3444201558019327,
+            "netR": -1366.9480200412847,
+            "averageHoldBars": 4.098908156711625,
+            "setupCounts": {
+              "breakout-retest": 1572
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 634,
+            "entries": 634,
+            "skippedInvalidGeometry": 0,
+            "resolved": 621,
+            "wins": 211,
+            "losses": 410,
+            "unresolved": 13,
+            "winRatePercent": 33.97745571658615,
+            "grossExpectancyR": 0.04460494857747098,
+            "netExpectancyR": -0.6042496153535242,
+            "profitFactor": 0.4715615586481842,
+            "netR": -375.2390111345385,
+            "averageHoldBars": 4.320450885668277,
+            "setupCounts": {
+              "breakout-retest": 634
+            }
+          }
+        },
+        "ARBUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1571,
+            "entries": 1541,
+            "skippedInvalidGeometry": 30,
+            "resolved": 1513,
+            "wins": 527,
+            "losses": 986,
+            "unresolved": 28,
+            "winRatePercent": 34.831460674157306,
+            "grossExpectancyR": 0.028238627094567172,
+            "netExpectancyR": -0.9832418355392984,
+            "profitFactor": 0.3295579894711678,
+            "netR": -1487.6448971709585,
+            "averageHoldBars": 4.373430270984798,
+            "setupCounts": {
+              "breakout-retest": 1571
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 570,
+            "entries": 568,
+            "skippedInvalidGeometry": 2,
+            "resolved": 557,
+            "wins": 187,
+            "losses": 370,
+            "unresolved": 11,
+            "winRatePercent": 33.572710951526034,
+            "grossExpectancyR": 0.04814709297420424,
+            "netExpectancyR": -0.5472131141899786,
+            "profitFactor": 0.5075791900013618,
+            "netR": -304.7977046038181,
+            "averageHoldBars": 4.132854578096948,
+            "setupCounts": {
+              "breakout-retest": 570
+            }
+          }
+        },
+        "HYPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1564,
+            "entries": 1564,
+            "skippedInvalidGeometry": 0,
+            "resolved": 1541,
+            "wins": 538,
+            "losses": 1003,
+            "unresolved": 23,
+            "winRatePercent": 34.91239454899416,
+            "grossExpectancyR": 0.015027283382745487,
+            "netExpectancyR": -0.705554266066816,
+            "profitFactor": 0.40732661112500546,
+            "netR": -1087.2591240089635,
+            "averageHoldBars": 4.059052563270604,
+            "setupCounts": {
+              "breakout-retest": 1564
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 584,
+            "entries": 584,
+            "skippedInvalidGeometry": 0,
+            "resolved": 576,
+            "wins": 208,
+            "losses": 368,
+            "unresolved": 8,
+            "winRatePercent": 36.11111111111111,
+            "grossExpectancyR": 0.022347568660534247,
+            "netExpectancyR": -0.8083571754414617,
+            "profitFactor": 0.35148452841561306,
+            "netR": -465.6137330542819,
+            "averageHoldBars": 4.041666666666667,
+            "setupCounts": {
+              "breakout-retest": 584
+            }
+          }
+        },
+        "INJUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1550,
+            "entries": 1547,
+            "skippedInvalidGeometry": 3,
+            "resolved": 1514,
+            "wins": 478,
+            "losses": 1036,
+            "unresolved": 33,
+            "winRatePercent": 31.571994715984147,
+            "grossExpectancyR": 0.00006833715846633369,
+            "netExpectancyR": -0.7630265780587123,
+            "profitFactor": 0.4007576415444556,
+            "netR": -1155.2222391808905,
+            "averageHoldBars": 4.130779392338177,
+            "setupCounts": {
+              "breakout-retest": 1550
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 601,
+            "entries": 601,
+            "skippedInvalidGeometry": 0,
+            "resolved": 596,
+            "wins": 198,
+            "losses": 398,
+            "unresolved": 5,
+            "winRatePercent": 33.22147651006711,
+            "grossExpectancyR": -0.03636947107835767,
+            "netExpectancyR": -0.5925424508420777,
+            "profitFactor": 0.459087414379086,
+            "netR": -353.15530070187833,
+            "averageHoldBars": 4.281879194630872,
+            "setupCounts": {
+              "breakout-retest": 601
+            }
+          }
+        },
+        "STRKUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1602,
+            "entries": 1579,
+            "skippedInvalidGeometry": 23,
+            "resolved": 1544,
+            "wins": 528,
+            "losses": 1016,
+            "unresolved": 35,
+            "winRatePercent": 34.196891191709845,
+            "grossExpectancyR": 0.10912979281866986,
+            "netExpectancyR": -0.7457095980965076,
+            "profitFactor": 0.4292538190276558,
+            "netR": -1151.3756194610078,
+            "averageHoldBars": 4.339378238341969,
+            "setupCounts": {
+              "breakout-retest": 1602
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 605,
+            "entries": 603,
+            "skippedInvalidGeometry": 2,
+            "resolved": 591,
+            "wins": 225,
+            "losses": 366,
+            "unresolved": 12,
+            "winRatePercent": 38.07106598984771,
+            "grossExpectancyR": 0.13547228092111,
+            "netExpectancyR": -0.45148803022050693,
+            "profitFactor": 0.5714806844268123,
+            "netR": -266.8294258603196,
+            "averageHoldBars": 3.9746192893401013,
+            "setupCounts": {
+              "breakout-retest": 605
+            }
+          }
+        },
+        "ZECUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1598,
+            "entries": 1597,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1559,
+            "wins": 492,
+            "losses": 1067,
+            "unresolved": 38,
+            "winRatePercent": 31.558691468890316,
+            "grossExpectancyR": -0.023366100065304728,
+            "netExpectancyR": -0.642861722581455,
+            "profitFactor": 0.4465628343146142,
+            "netR": -1002.2214255044884,
+            "averageHoldBars": 3.9416292495189222,
+            "setupCounts": {
+              "breakout-retest": 1598
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 559,
+            "entries": 559,
+            "skippedInvalidGeometry": 0,
+            "resolved": 546,
+            "wins": 200,
+            "losses": 346,
+            "unresolved": 13,
+            "winRatePercent": 36.63003663003663,
+            "grossExpectancyR": -0.006366025503194755,
+            "netExpectancyR": -0.5422647139971283,
+            "profitFactor": 0.47488416767609026,
+            "netR": -296.076533842432,
+            "averageHoldBars": 3.8663003663003663,
+            "setupCounts": {
+              "breakout-retest": 559
+            }
+          }
+        }
+      }
+    },
+    "reacceptance-only": {
+      "train": {
+        "sessions": 1458,
+        "candidates": 9835,
+        "entries": 9823,
+        "skippedInvalidGeometry": 12,
+        "resolved": 9436,
+        "wins": 4358,
+        "losses": 5078,
+        "unresolved": 387,
+        "winRatePercent": 46.18482407799915,
+        "grossExpectancyR": -0.04304853667681761,
+        "netExpectancyR": -0.34927089341305856,
+        "profitFactor": 0.5154821968464062,
+        "netR": -3295.7201502456205,
+        "averageHoldBars": 8.745866892751165,
+        "setupCounts": {
+          "reacceptance": 9835
+        }
+      },
+      "holdout": {
+        "sessions": 546,
+        "candidates": 3729,
+        "entries": 3728,
+        "skippedInvalidGeometry": 1,
+        "resolved": 3584,
+        "wins": 1631,
+        "losses": 1953,
+        "unresolved": 144,
+        "winRatePercent": 45.5078125,
+        "grossExpectancyR": -0.04567656027408978,
+        "netExpectancyR": -0.3019894914637134,
+        "profitFactor": 0.5668604354533722,
+        "netR": -1082.3303374059487,
+        "averageHoldBars": 8.549665178571429,
+        "setupCounts": {
+          "reacceptance": 3729
+        }
+      },
+      "perSymbol": {
+        "1000PEPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1681,
+            "entries": 1680,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1610,
+            "wins": 763,
+            "losses": 847,
+            "unresolved": 70,
+            "winRatePercent": 47.391304347826086,
+            "grossExpectancyR": -0.009525680612056697,
+            "netExpectancyR": -0.3480474604181048,
+            "profitFactor": 0.5193722175984393,
+            "netR": -560.3564112731488,
+            "averageHoldBars": 8.655900621118013,
+            "setupCounts": {
+              "reacceptance": 1681
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 665,
+            "entries": 665,
+            "skippedInvalidGeometry": 0,
+            "resolved": 638,
+            "wins": 276,
+            "losses": 362,
+            "unresolved": 27,
+            "winRatePercent": 43.260188087774296,
+            "grossExpectancyR": -0.0997498440281567,
+            "netExpectancyR": -0.3736618164951632,
+            "profitFactor": 0.49254709484961,
+            "netR": -238.39623892391413,
+            "averageHoldBars": 8.413793103448276,
+            "setupCounts": {
+              "reacceptance": 665
+            }
+          }
+        },
+        "ARBUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1590,
+            "entries": 1584,
+            "skippedInvalidGeometry": 6,
+            "resolved": 1519,
+            "wins": 709,
+            "losses": 810,
+            "unresolved": 65,
+            "winRatePercent": 46.675444371296905,
+            "grossExpectancyR": -0.020129766488596896,
+            "netExpectancyR": -0.3426663507753348,
+            "profitFactor": 0.5287139406447294,
+            "netR": -520.5101868277336,
+            "averageHoldBars": 8.926925608953258,
+            "setupCounts": {
+              "reacceptance": 1590
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 608,
+            "entries": 608,
+            "skippedInvalidGeometry": 0,
+            "resolved": 584,
+            "wins": 272,
+            "losses": 312,
+            "unresolved": 24,
+            "winRatePercent": 46.57534246575342,
+            "grossExpectancyR": -0.003427584595803353,
+            "netExpectancyR": -0.23572716484513329,
+            "profitFactor": 0.647877066780916,
+            "netR": -137.66466426955785,
+            "averageHoldBars": 8.758561643835616,
+            "setupCounts": {
+              "reacceptance": 608
+            }
+          }
+        },
+        "HYPEUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1654,
+            "entries": 1654,
+            "skippedInvalidGeometry": 0,
+            "resolved": 1598,
+            "wins": 722,
+            "losses": 876,
+            "unresolved": 56,
+            "winRatePercent": 45.18147684605757,
+            "grossExpectancyR": -0.06595718843481717,
+            "netExpectancyR": -0.36672857048903246,
+            "profitFactor": 0.4969543551929846,
+            "netR": -586.0322556414739,
+            "averageHoldBars": 8.52127659574468,
+            "setupCounts": {
+              "reacceptance": 1654
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 614,
+            "entries": 614,
+            "skippedInvalidGeometry": 0,
+            "resolved": 586,
+            "wins": 256,
+            "losses": 330,
+            "unresolved": 28,
+            "winRatePercent": 43.68600682593857,
+            "grossExpectancyR": -0.08021879224668849,
+            "netExpectancyR": -0.4466638512265669,
+            "profitFactor": 0.4313207212537554,
+            "netR": -261.7450168187682,
+            "averageHoldBars": 8.233788395904437,
+            "setupCounts": {
+              "reacceptance": 614
+            }
+          }
+        },
+        "INJUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1646,
+            "entries": 1645,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1583,
+            "wins": 728,
+            "losses": 855,
+            "unresolved": 62,
+            "winRatePercent": 45.988629185091604,
+            "grossExpectancyR": -0.04312687672181271,
+            "netExpectancyR": -0.3480785355809232,
+            "profitFactor": 0.5209354839533369,
+            "netR": -551.0083218246015,
+            "averageHoldBars": 8.847125710675932,
+            "setupCounts": {
+              "reacceptance": 1646
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 626,
+            "entries": 626,
+            "skippedInvalidGeometry": 0,
+            "resolved": 603,
+            "wins": 284,
+            "losses": 319,
+            "unresolved": 23,
+            "winRatePercent": 47.09784411276949,
+            "grossExpectancyR": 0.034324387109226064,
+            "netExpectancyR": -0.1895905546043727,
+            "profitFactor": 0.7105783390094266,
+            "netR": -114.32310442643674,
+            "averageHoldBars": 9.154228855721392,
+            "setupCounts": {
+              "reacceptance": 626
+            }
+          }
+        },
+        "STRKUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1645,
+            "entries": 1642,
+            "skippedInvalidGeometry": 3,
+            "resolved": 1579,
+            "wins": 721,
+            "losses": 858,
+            "unresolved": 63,
+            "winRatePercent": 45.66181127295757,
+            "grossExpectancyR": -0.0649460844438011,
+            "netExpectancyR": -0.378312122531158,
+            "profitFactor": 0.4815193648316273,
+            "netR": -597.3548414766984,
+            "averageHoldBars": 9.010132995566815,
+            "setupCounts": {
+              "reacceptance": 1645
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 623,
+            "entries": 622,
+            "skippedInvalidGeometry": 1,
+            "resolved": 599,
+            "wins": 281,
+            "losses": 318,
+            "unresolved": 23,
+            "winRatePercent": 46.91151919866444,
+            "grossExpectancyR": -0.05226366173700581,
+            "netExpectancyR": -0.2609023522085545,
+            "profitFactor": 0.6012016435701265,
+            "netR": -156.28050897292417,
+            "averageHoldBars": 8.277128547579299,
+            "setupCounts": {
+              "reacceptance": 623
+            }
+          }
+        },
+        "ZECUSDT": {
+          "train": {
+            "sessions": 243,
+            "candidates": 1619,
+            "entries": 1618,
+            "skippedInvalidGeometry": 1,
+            "resolved": 1547,
+            "wins": 715,
+            "losses": 832,
+            "unresolved": 71,
+            "winRatePercent": 46.21848739495798,
+            "grossExpectancyR": -0.05434597976382194,
+            "netExpectancyR": -0.310574100324482,
+            "profitFactor": 0.5486374494002177,
+            "netR": -480.4581332019737,
+            "averageHoldBars": 8.520361990950226,
+            "setupCounts": {
+              "reacceptance": 1619
+            }
+          },
+          "holdout": {
+            "sessions": 91,
+            "candidates": 593,
+            "entries": 593,
+            "skippedInvalidGeometry": 0,
+            "resolved": 574,
+            "wins": 262,
+            "losses": 312,
+            "unresolved": 19,
+            "winRatePercent": 45.64459930313589,
+            "grossExpectancyR": -0.07046366187850579,
+            "netExpectancyR": -0.3029979163664576,
+            "profitFactor": 0.5550810901841865,
+            "netR": -173.92080399434667,
+            "averageHoldBars": 8.45993031358885,
+            "setupCounts": {
+              "reacceptance": 593
+            }
+          }
+        }
+      }
+    }
+  }
+}

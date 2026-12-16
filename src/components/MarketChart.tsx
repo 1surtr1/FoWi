@@ -22,6 +22,7 @@ import { calculateDigashTrendLines, calculateDigashVisualLevels } from "../lib/d
 import { publishStructure } from "../lib/structureStore";
 import { getStructureSettings, subscribeStructureSettings } from "../lib/structureSettings";
 import { addFormationEvent, updateFormationOutcome } from "../lib/formations";
+import { calculateVwapDvaSeries } from "../lib/vwapDva";
 import { isFormationSymbolAllowed } from "../lib/formationPolicy";
 import { detectLevelBreakout, getLevelStructureInterval } from "../lib/formationDetectors";
 import { BinanceDensityRadar, type DensityWall } from "../lib/depthRadar";
@@ -66,6 +67,23 @@ function candleToChart(candle: Candle) {
     low: candle.low,
     close: candle.close,
   };
+}
+
+function getCurrentSessionVwapDvaData(candles: Candle[]) {
+  const points = calculateVwapDvaSeries(candles);
+  const latest = points.at(-1);
+  if (!latest) return null;
+  const sessionPoints = points.filter((point) => point.sessionStartTime === latest.sessionStartTime);
+  const values = [
+    sessionPoints.map((point) => ({ time: point.time as UTCTimestamp, value: point.vwap })),
+    sessionPoints.map((point) => ({ time: point.time as UTCTimestamp, value: point.upper1 })),
+    sessionPoints.map((point) => ({ time: point.time as UTCTimestamp, value: point.lower1 })),
+    sessionPoints.map((point) => ({ time: point.time as UTCTimestamp, value: point.upper15 })),
+    sessionPoints.map((point) => ({ time: point.time as UTCTimestamp, value: point.lower15 })),
+    sessionPoints.map((point) => ({ time: point.time as UTCTimestamp, value: point.upper2 })),
+    sessionPoints.map((point) => ({ time: point.time as UTCTimestamp, value: point.lower2 })),
+  ];
+  return { sessionStartTime: latest.sessionStartTime, latest, values, points: sessionPoints };
 }
 
 function compactNumber(value: number): string {
@@ -157,6 +175,7 @@ export function MarketChart({
   marketChangePercent = null,
 }: MarketChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const vwapDvaFillCanvasRef = useRef<HTMLCanvasElement>(null);
   const volumeProfileCanvasRef = useRef<HTMLCanvasElement>(null);
   const liquidationCanvasRef = useRef<HTMLCanvasElement>(null);
   const rsiContainerRef = useRef<HTMLDivElement>(null);
@@ -166,6 +185,8 @@ export function MarketChart({
   const derivativesChartRef = useRef<IChartApi | null>(null);
   const openInterestSeriesRef = useRef<ISeriesApi<"Line"> | null>(null);
   const fundingSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null);
+  const vwapDvaSeriesRef = useRef<Array<ISeriesApi<"Line">>>([]);
+  const vwapDvaSessionRef = useRef<number | null>(null);
   const liveFundingRef = useRef<MarkPriceUpdate | null>(null);
   const fundingIntervalHoursRef = useRef(8);
   const manualPriceLinesRef = useRef<Array<{ series: ISeriesApi<"Candlestick">; line: IPriceLine }>>([]);
@@ -326,6 +347,58 @@ export function MarketChart({
       changePercent: marketChangePercent,
     };
   }, [marketVolume24h, marketTrades24h, marketChangePercent]);
+
+  const drawVwapDvaFill = useCallback(() => {
+    const canvas = vwapDvaFillCanvasRef.current;
+    const chart = chartRef.current;
+    const series = candleSeriesRef.current;
+    if (!canvas || !chart || !series || !digashMode || compact) return;
+
+    const dva = getCurrentSessionVwapDvaData(candleDataRef.current);
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(1, Math.round(rect.width * dpr));
+    const height = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.clearRect(0, 0, rect.width, rect.height);
+    if (!dva || dva.points.length < 2) return;
+
+    // Fill only the developing Value Area between Session VWAP and ±1σ.
+    // The ±1.5σ and ±2σ deviations remain line-only, as in the DVA setup.
+    const coordinates = dva.points.map((point) => {
+      const x = chart.timeScale().timeToCoordinate(point.time as UTCTimestamp);
+      const meanY = series.priceToCoordinate(point.vwap);
+      const upperY = series.priceToCoordinate(point.upper1);
+      const lowerY = series.priceToCoordinate(point.lower1);
+      return x === null || meanY === null || upperY === null || lowerY === null
+        ? null
+        : { x: Number(x), meanY: Number(meanY), upperY: Number(upperY), lowerY: Number(lowerY) };
+    }).filter((point): point is { x: number; meanY: number; upperY: number; lowerY: number } => point !== null);
+    if (coordinates.length < 2) return;
+
+    const fillBand = (edge: "upperY" | "lowerY") => {
+      context.beginPath();
+      coordinates.forEach((point, index) => {
+        if (index === 0) context.moveTo(point.x, point.meanY);
+        else context.lineTo(point.x, point.meanY);
+      });
+      for (let index = coordinates.length - 1; index >= 0; index -= 1) {
+        const point = coordinates[index];
+        context.lineTo(point.x, point[edge]);
+      }
+      context.closePath();
+      context.fill();
+    };
+    context.fillStyle = "rgba(112,157,213,.075)";
+    fillBand("upperY");
+    fillBand("lowerY");
+  }, [digashMode, compact]);
 
   const syncPrice = useCallback((price: number) => {
     pendingPriceRef.current = price;
@@ -712,9 +785,27 @@ export function MarketChart({
         })));
       }
     }
+    if (vwapDvaSeriesRef.current.length === 7 && digashMode && !compact) {
+      const dva = getCurrentSessionVwapDvaData(current);
+      if (dva) {
+        if (vwapDvaSessionRef.current !== dva.sessionStartTime) {
+          vwapDvaSeriesRef.current.forEach((line, index) => line.setData(dva.values[index]));
+          vwapDvaSessionRef.current = dva.sessionStartTime;
+        } else {
+          const values = [
+            dva.latest.vwap, dva.latest.upper1, dva.latest.lower1,
+            dva.latest.upper15, dva.latest.lower15, dva.latest.upper2, dva.latest.lower2,
+          ];
+          vwapDvaSeriesRef.current.forEach((line, index) => {
+            line.update({ time: dva.latest.time as UTCTimestamp, value: values[index] });
+          });
+        }
+      }
+    }
     if (rsiSeriesRef.current && digashMode && showRsi) {
       rsiSeriesRef.current.setData(calculateRsi(current));
     }
+    if (digashMode && !compact) requestAnimationFrame(drawVwapDvaFill);
     if (showVolumeProfile) requestAnimationFrame(drawVolumeProfile);
     if (showLiquidations) requestAnimationFrame(drawLiquidationBubbles);
     lastTimeRef.current = candle.time;
@@ -774,7 +865,7 @@ export function MarketChart({
       if (isFormationSymbolAllowed(symbol)) updateFormationOutcome(symbol, interval, candle);
       drawStructure(calculateStructure(current, structureSettingsRef.current));
     }
-  }, [appearance.downColor, appearance.upColor, digashMode, drawStructure, drawLiquidationBubbles, drawVolumeProfile, interval, showLiquidations, showRsi, showVolumeProfile, symbol, syncPrice]);
+  }, [appearance.downColor, appearance.upColor, digashMode, compact, drawStructure, drawLiquidationBubbles, drawVolumeProfile, drawVwapDvaFill, interval, showLiquidations, showRsi, showVolumeProfile, symbol, syncPrice]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -859,6 +950,33 @@ export function MarketChart({
       visible: false,
       borderVisible: false,
     });
+
+    const vwapDvaSeries: Array<ISeriesApi<"Line">> = [];
+    if (digashMode && !compact) {
+      const bandDefinitions = [
+        { title: "SESSION VWAP", color: "#f0c66c", width: 2 as const, style: 0 as const, last: true },
+        { title: "DVA +1σ", color: "rgba(112,157,213,.84)", width: 1 as const, style: 0 as const, last: false },
+        { title: "DVA -1σ", color: "rgba(112,157,213,.84)", width: 1 as const, style: 0 as const, last: false },
+        { title: "DVA +1.5σ", color: "rgba(170,134,222,.78)", width: 1 as const, style: 2 as const, last: false },
+        { title: "DVA -1.5σ", color: "rgba(170,134,222,.78)", width: 1 as const, style: 2 as const, last: false },
+        { title: "DVA +2σ", color: "rgba(220,157,99,.82)", width: 1 as const, style: 3 as const, last: false },
+        { title: "DVA -2σ", color: "rgba(220,157,99,.82)", width: 1 as const, style: 3 as const, last: false },
+      ];
+      for (const definition of bandDefinitions) {
+        vwapDvaSeries.push(chart.addSeries(LineSeries, {
+          color: definition.color,
+          lineWidth: definition.width,
+          lineStyle: definition.style,
+          crosshairMarkerVisible: false,
+          lastValueVisible: definition.last,
+          priceLineVisible: false,
+          title: definition.title,
+          pointMarkersVisible: false,
+        }));
+      }
+    }
+    vwapDvaSeriesRef.current = vwapDvaSeries;
+    vwapDvaSessionRef.current = null;
 
     let rsiChart: IChartApi | null = null;
     let rsiSeries: ISeriesApi<"Line"> | null = null;
@@ -1002,6 +1120,8 @@ export function MarketChart({
       }, 40);
       rsiChartRef.current = null;
       rsiSeriesRef.current = null;
+      vwapDvaSeriesRef.current = [];
+      vwapDvaSessionRef.current = null;
       derivativesChartRef.current = null;
       openInterestSeriesRef.current = null;
       fundingSeriesRef.current = null;
@@ -1104,6 +1224,14 @@ export function MarketChart({
           },
         });
         series.setData(candles.map(candleToChart));
+        if (vwapDvaSeriesRef.current.length === 7 && digashMode && !compact) {
+          const dva = getCurrentSessionVwapDvaData(candles);
+          if (dva) {
+            vwapDvaSeriesRef.current.forEach((line, index) => line.setData(dva.values[index]));
+            vwapDvaSessionRef.current = dva.sessionStartTime;
+          }
+          requestAnimationFrame(drawVwapDvaFill);
+        }
         volume.setData(candles.map((candle) => ({
           time: candle.time as UTCTimestamp,
           value: candle.volume,
@@ -1209,6 +1337,26 @@ export function MarketChart({
     if (currentRange) syncVisibleRange(currentRange);
     return () => mainChart.timeScale().unsubscribeVisibleTimeRangeChange(syncVisibleRange);
   }, [digashMode, compact, symbol, interval, derivativesRange, showRsi, chartOffset]);
+
+  useEffect(() => {
+    const chart = chartRef.current;
+    const canvas = vwapDvaFillCanvasRef.current;
+    if (!digashMode || compact || !chart || !canvas) return;
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(drawVwapDvaFill);
+    };
+    chart.timeScale().subscribeVisibleLogicalRangeChange(schedule);
+    const observer = new ResizeObserver(schedule);
+    observer.observe(canvas);
+    schedule();
+    return () => {
+      cancelAnimationFrame(frame);
+      chart.timeScale().unsubscribeVisibleLogicalRangeChange(schedule);
+      observer.disconnect();
+    };
+  }, [digashMode, compact, drawVwapDvaFill, symbol, interval, chartOffset]);
 
   useEffect(() => {
     const chart = chartRef.current;
@@ -1645,6 +1793,7 @@ export function MarketChart({
           </div>
         )}
         <div ref={containerRef} className="chart-plot" />
+        {digashMode && !compact && <canvas ref={vwapDvaFillCanvasRef} className="digash-dva-fill-canvas" aria-hidden="true" />}
         {digashMode && showVolumeProfile && <canvas ref={volumeProfileCanvasRef} className="digash-volume-profile-canvas" title="Профиль видимого диапазона · приближённая оценка по OHLCV" />}
         {digashMode && showLiquidations && <canvas ref={liquidationCanvasRef} className="digash-liquidation-canvas" title="Реальные события публичного Binance force-order потока · не все ликвидации" />}
         {digashMode && onCreatePriceAlert && hoverPrice !== null && hoverPriceY !== null && (

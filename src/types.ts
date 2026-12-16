@@ -97,6 +97,7 @@ export interface StructureSettings {
 
 export type FormationKind =
   | "Level breakout"
+  | "VWAP DVA"
   | "Structure break"
   | "MSS"
   | "BOS"
@@ -163,6 +164,7 @@ export interface FormationEvent {
     period: number;
     touchTolerance: number;
   };
+  vwapDva?: VwapDvaSnapshot;
   trendlineBreakModel?: {
     side: "lower" | "upper";
     anchors: [
@@ -251,10 +253,37 @@ export interface OpenInterestMetric {
   symbol: string;
   openInterest: number;
   openInterestValue: number;
+  change5m?: number | null;
+  change15m?: number | null;
   change1h: number | null;
   change4h: number | null;
   change24h: number | null;
   timestamp: number;
+}
+
+export type VwapDvaState = "compressed" | "rotational" | "imbalance-up" | "imbalance-down";
+export type VwapDvaSetup = "value-rejection" | "breakout-retest" | "reacceptance";
+export type VwapDvaFlowQuality = "confirmed" | "partial" | "waiting";
+export type VwapDvaFlowContext =
+  | "new-longs" | "new-shorts" | "shorts-closing" | "longs-closing"
+  | "mixed" | "positive-delta" | "negative-delta" | "flat-delta" | "unavailable";
+
+export interface VwapDvaSnapshot {
+  sessionStartTime: number;
+  state: VwapDvaState;
+  setup: VwapDvaSetup;
+  vwap: number;
+  upper1: number;
+  lower1: number;
+  upper15: number;
+  lower15: number;
+  upper2: number;
+  lower2: number;
+  deltaPercent: number | null;
+  previousDeltaPercent: number | null;
+  oiChange5m: number | null;
+  flowQuality: VwapDvaFlowQuality;
+  flowContext: VwapDvaFlowContext;
 }
 
 export type DerivativesRange = "24h" | "7d" | "30d";

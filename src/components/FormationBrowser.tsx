@@ -27,9 +27,9 @@ import { getFormationEvents, getFormationStats, subscribeFormationEvents } from 
 import { formationScanner, type FormationScannerStatus } from "../lib/formationScanner";
 import { isFormationSymbolAllowed } from "../lib/formationPolicy";
 
-// The active formation set is intentionally narrow while the new VWAP
-// formation is researched. Other detectors remain in source and history.
-const ACTIVE_FORMATION_KINDS: FormationKind[] = ["Level breakout"];
+// Only the horizontal Level Breakout and the new VWAP DVA are active.
+// Other detector implementations remain in source and history.
+const ACTIVE_FORMATION_KINDS: FormationKind[] = ["Level breakout", "VWAP DVA"];
 const kinds: Array<"All" | FormationKind> = ["All", ...ACTIVE_FORMATION_KINDS];
 
 const statusLabel: Record<FormationStatus, string> = {
@@ -93,6 +93,21 @@ function MiniChart({ candles, direction }: { candles: Candle[]; direction: "long
 }
 
 function EventDetails({ event }: { event: FormationEvent }) {
+  if (event.vwapDva) {
+    const dva = event.vwapDva;
+    const setupLabel = dva.setup === "value-rejection" ? "VALUE REJECTION"
+      : dva.setup === "breakout-retest" ? "BREAKOUT RETEST" : "REACCEPTANCE";
+    return (
+      <div className="formation-levels formation-context-levels">
+        <div><span>SETUP / STATE</span><strong>{setupLabel} · {dva.state.toUpperCase()}</strong></div>
+        <div><span>VWAP / VALUE</span><strong>{formatPrice(dva.vwap)} · {formatPrice(dva.lower1)} – {formatPrice(dva.upper1)}</strong></div>
+        <div><span>±1.5σ</span><strong>{formatPrice(dva.lower15)} – {formatPrice(dva.upper15)}</strong></div>
+        <div><span>±2σ</span><strong>{formatPrice(dva.lower2)} – {formatPrice(dva.upper2)}</strong></div>
+        <div><span>DELTA / OI 5M</span><strong>{dva.deltaPercent === null ? "—" : (dva.deltaPercent >= 0 ? "+" : "") + dva.deltaPercent.toFixed(2) + "%"} · {dva.oiChange5m === null ? "OI —" : (dva.oiChange5m >= 0 ? "+" : "") + dva.oiChange5m.toFixed(3) + "%"}</strong></div>
+        <div><span>FLOW</span><strong>{dva.flowQuality.toUpperCase()} · {dva.flowContext.toUpperCase()}</strong></div>
+      </div>
+    );
+  }
   if (event.isContextOnly) {
     return (
       <div className="formation-levels formation-context-levels">
@@ -351,6 +366,25 @@ function FormationDetailChart({ event }: { event: FormationEvent }) {
       axisLabelVisible: true,
       title: event.kind.toUpperCase(),
     });
+    if (event.vwapDva) {
+      const dvaLines = [
+        { price: event.vwapDva.vwap, title: "SESSION VWAP", color: "#f0c66c", style: 0 as const, width: 2 as const },
+        { price: event.vwapDva.upper1, title: "+1σ VAH", color: "#709dd5", style: 0 as const, width: 1 as const },
+        { price: event.vwapDva.lower1, title: "-1σ VAL", color: "#709dd5", style: 0 as const, width: 1 as const },
+        { price: event.vwapDva.upper15, title: "+1.5σ", color: "#aa86de", style: 2 as const, width: 1 as const },
+        { price: event.vwapDva.lower15, title: "-1.5σ", color: "#aa86de", style: 2 as const, width: 1 as const },
+        { price: event.vwapDva.upper2, title: "+2σ", color: "#dc9d63", style: 3 as const, width: 1 as const },
+        { price: event.vwapDva.lower2, title: "-2σ", color: "#dc9d63", style: 3 as const, width: 1 as const },
+      ];
+      for (const line of dvaLines) candleSeries.createPriceLine({
+        price: line.price,
+        color: line.color,
+        lineWidth: line.width,
+        lineStyle: line.style,
+        axisLabelVisible: true,
+        title: line.title,
+      });
+    }
     for (const [index, price] of (event.levelPrices ?? []).entries()) {
       if (Math.abs(price - event.levelPrice) <= Math.max(Math.abs(price), 1) * 1e-10) continue;
       candleSeries.createPriceLine({
@@ -480,7 +514,18 @@ function FormationDetailModal({ event, onClose }: { event: FormationEvent; onClo
           <span>{event.detectorVersion}</span>
         </div>
         <FormationDetailChart event={event} />
-        {event.isContextOnly ? (
+        {event.vwapDva ? (
+          <div className="formation-detail-plan formation-context-plan">
+            <div><span>SETUP / STATE</span><strong>{event.vwapDva.setup.toUpperCase()} · {event.vwapDva.state.toUpperCase()}</strong></div>
+            <div><span>SESSION VWAP</span><strong>{formatPrice(event.vwapDva.vwap)}</strong></div>
+            <div><span>VALUE AREA · ±1σ</span><strong>{formatPrice(event.vwapDva.lower1)} – {formatPrice(event.vwapDva.upper1)}</strong></div>
+            <div><span>OUTER · ±2σ</span><strong>{formatPrice(event.vwapDva.lower2)} – {formatPrice(event.vwapDva.upper2)}</strong></div>
+            <div><span>DELTA / OI 5M</span><strong>{event.vwapDva.deltaPercent === null ? "—" : event.vwapDva.deltaPercent.toFixed(2) + "%"} / {event.vwapDva.oiChange5m === null ? "—" : event.vwapDva.oiChange5m.toFixed(3) + "%"}</strong></div>
+            <div><span>FLOW CONTEXT</span><strong>{event.vwapDva.flowQuality.toUpperCase()} · {event.vwapDva.flowContext.toUpperCase()}</strong></div>
+            <div><span>REFERENCE TARGET</span><strong>{event.targetPrice === undefined ? "—" : formatPrice(event.targetPrice)}</strong></div>
+            <div><span>INVALIDATION</span><strong>{event.invalidationPrice === undefined ? "—" : formatPrice(event.invalidationPrice)}</strong></div>
+          </div>
+        ) : event.isContextOnly ? (
           <div className="formation-detail-plan formation-context-plan">
             <div><span>{event.kind === "Level breakout" ? "NEAREST WATCH LEVEL" : "CONTEXT / REFERENCE"}</span><strong>{formatPrice(event.levelPrice)}</strong></div>
             {event.kind === "Level breakout" && !!event.levelPrices?.length && (
@@ -683,7 +728,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
         <div>
           <div className="eyebrow"><Layers3 size={12} /> DETECTION FEED</div>
           <h2>Formation Browser</h2>
-          <p>Сейчас активен только пробой уровня: сканер отслеживает исходную пару уровней, первое пересечение, подтверждение и провал сценария. Остальные формации временно убраны из выдачи, пока мы разрабатываем собственную VWAP-формацию. BTC, ETH и SOL исключены из сканирования.</p>
+          <p>Активны два независимых сценария: пробой горизонтального уровня и VWAP DVA. DVA различает ротацию, принятый выход за Value Area и возврат внутрь; OI и candle-level taker delta используются для подтверждения, а не заменяют контекст. Остальные формации выключены. BTC, ETH и SOL исключены из сканирования.</p>
         </div>
         {!compact && (
           <div className="formation-summary-stats">
@@ -752,7 +797,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
           <div className="formation-timeframe-pills">
             {allIntervals.map((value) => <button key={value} className={selectedIntervals.includes(value) ? "active" : ""} onClick={() => toggleInterval(value)}>{value}</button>)}
           </div>
-          <span className="formation-scan-cap" title="Активная формация: пробой уровня. Сетап наблюдается на live-обновлениях, стадии подтверждаются по закрытию свечи.">{selectedSymbols.length} монет × {selectedIntervals.length} ТФ · до 450 потоков · live + закрытия свечей</span>
+          <span className="formation-scan-cap" title="Level Breakout и VWAP DVA. DVA использует Session VWAP HLC3 ± volume-weighted standard deviation; acceptance проверяется по закрытым свечам.">{selectedSymbols.length} монет × {selectedIntervals.length} ТФ · до 450 потоков · live + закрытия свечей</span>
         </div>
       </div>
 
@@ -791,15 +836,15 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
         <div className="formation-empty">
           <div className="formation-empty-icon"><Activity size={19} /></div>
           <strong>{selectedSymbols.length ? "Ожидаем новые формации" : "Выбери монеты для сканирования"}</strong>
-          <span>{selectedSymbols.length ? "FoWi отслеживает подход к уровням, первичное пересечение, подтверждение пробоя и возврат цены на исходную сторону. Новую VWAP-формацию добавим после проверки правил и тестирования." : "Открой выборку монет и выбери топ-20, избранное или свой список."}</span>
+          <span>{selectedSymbols.length ? "Сканер отслеживает пробой уровней и три DVA-сценария: rejection края value, breakout-retest после acceptance и reacceptance обратно внутрь. OI/Delta усиливают подтверждение, но отсутствие OI не скрывает ценовой сетап." : "Открой выборку монет и выбери топ-20, избранное или свой список."}</span>
         </div>
       )}
 
       {!compact && (
         <div className="detector-stats">
           <div className="detector-stats-head">
-            <div><span className="eyebrow"><Target size={12} /> PERFORMANCE</span><h3>Level-breakout outcomes</h3></div>
-            <span className="stats-note">Event lifecycle results · gross outcomes before fees, spread and slippage. Not a strategy backtest.</span>
+            <div><span className="eyebrow"><Target size={12} /> PERFORMANCE</span><h3>Active formation outcomes</h3></div>
+            <span className="stats-note">DVA alerts are context-only and do not count as backtested entries. All outcomes are before fees, spread and slippage.</span>
           </div>
           <div className="detector-stats-grid">
             {stats.map((item) => (

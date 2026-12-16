@@ -18,6 +18,7 @@ import {
 } from "./digashLevelBreakoutLifecycle";
 import { evaluateDigashRetestLifecycle } from "./digashRetestFakeoutLifecycle";
 import { evaluateDigashTrendlineBreak } from "./digashTrendlineBreakLifecycle";
+import { getVwapDvaSessionStart } from "./vwapDva";
 
 const STORAGE_KEY = "fowi.formation-events.v1";
 const listeners = new Set<() => void>();
@@ -243,6 +244,17 @@ export function addFormationEvent(event: FormationEvent): boolean {
       && existing.status !== "invalidated" && existing.status !== "expired"
     )
   ) return false;
+  if (event.kind === "VWAP DVA" && event.vwapDva) {
+    const duplicateActiveSetup = events.some((existing) =>
+      existing.kind === "VWAP DVA" && existing.vwapDva
+      && existing.symbol === event.symbol
+      && existing.interval === event.interval
+      && existing.vwapDva.sessionStartTime === event.vwapDva!.sessionStartTime
+      && existing.vwapDva.setup === event.vwapDva!.setup
+      && (existing.status === "forming" || existing.status === "confirmed")
+    );
+    if (duplicateActiveSetup) return false;
+  }
   events = [event, ...events].slice(0, 300);
   publish();
   return true;
@@ -316,6 +328,50 @@ export function updateFormationOutcome(
         description: lifecycle.stage === "failed"
           ? event.description + ` Сетап провален: ${lifecycle.failureReason === "same-candle-wick-rejection" ? "прокол был отвергнут той же свечой" : "цена вернулась на исходную сторону"}.`
           : event.description,
+      };
+    }
+
+    if (
+      event.kind === "VWAP DVA" && event.vwapDva
+      && (event.status === "forming" || event.status === "confirmed")
+    ) {
+      if (!candle.closed || candle.time <= event.triggerTime) return event;
+      const history = mergeEventCandles(event, candle);
+      if (getVwapDvaSessionStart(candle.time) !== event.vwapDva.sessionStartTime) {
+        changed = true;
+        return {
+          ...event,
+          status: "expired" as const,
+          lifecycleStage: "expired" as const,
+          lifecycleDetail: "DVA SESSION ENDED",
+          sourceCandles: history,
+          resolvedAt: candle.time,
+          description: event.description + " Сессия завершилась; сценарий снят.",
+        };
+      }
+      const targetTouched = event.targetPrice !== undefined && (event.direction === "long"
+        ? candle.high >= event.targetPrice
+        : candle.low <= event.targetPrice);
+      const invalidationTouched = event.invalidationPrice !== undefined && (event.direction === "long"
+        ? candle.low <= event.invalidationPrice
+        : candle.high >= event.invalidationPrice);
+      if (!targetTouched && !invalidationTouched) {
+        if (history.length === event.sourceCandles.length) return event;
+        changed = true;
+        return { ...event, sourceCandles: history };
+      }
+      // Conservative same-candle rule: when target and stop are both touched,
+      // treat the outcome as invalidated because intrabar order is unknown.
+      const status = targetTouched && !invalidationTouched ? "target_reached" as const : "invalidated" as const;
+      changed = true;
+      return {
+        ...event,
+        status,
+        lifecycleStage: status === "target_reached" ? "completed" as const : "failed" as const,
+        lifecycleDetail: status === "target_reached" ? "DVA TARGET REACHED" : "DVA INVALIDATED",
+        sourceCandles: history,
+        outcomeR: status === "target_reached" ? event.riskReward : -1,
+        resolvedAt: candle.time,
       };
     }
 
@@ -731,6 +787,7 @@ export function detectDensityReaction(
 export function getFormationStats(rows: FormationEvent[]): FormationStats[] {
   const kinds: FormationKind[] = [
     "Level breakout",
+    "VWAP DVA",
     "Level bounce",
     "Level fakeout",
     "Retest",

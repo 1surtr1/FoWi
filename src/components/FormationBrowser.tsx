@@ -27,25 +27,10 @@ import { getFormationEvents, getFormationStats, subscribeFormationEvents } from 
 import { formationScanner, type FormationScannerStatus } from "../lib/formationScanner";
 import { isFormationSymbolAllowed } from "../lib/formationPolicy";
 
-const kinds: Array<"All" | FormationKind> = [
-  "All",
-  "Level breakout",
-  "Level bounce",
-  "Level fakeout",
-  "Retest",
-  "Structure break",
-  "MSS",
-  "BOS",
-  "Market structure",
-  "Trendline",
-  "Trendline break",
-  "Consolidation",
-  "Density reaction",
-  "Volume splash",
-  "Falling knife",
-  "Limit order bounce",
-  "Impulse",
-];
+// The active formation set is intentionally narrow while the new VWAP
+// formation is researched. Other detectors remain in source and history.
+const ACTIVE_FORMATION_KINDS: FormationKind[] = ["Level breakout"];
+const kinds: Array<"All" | FormationKind> = ["All", ...ACTIVE_FORMATION_KINDS];
 
 const statusLabel: Record<FormationStatus, string> = {
   forming: "FORMING",
@@ -659,7 +644,8 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
   };
 
   const filtered = useMemo(() => events.filter((event) => {
-    const kindMatch = activeKind === "All" || event.kind === activeKind;
+    const kindMatch = ACTIVE_FORMATION_KINDS.includes(event.kind)
+      && (activeKind === "All" || event.kind === activeKind);
     const symbolMatch = selectedSymbols.includes(event.symbol);
     const intervalMatch = selectedIntervals.includes(event.interval);
     const queryMatch = !query || (event.symbol + " " + event.kind + " " + (event.lifecycleDetail ?? "") + " " + event.description).toLowerCase().includes(query.toLowerCase());
@@ -670,7 +656,10 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
     return kindMatch && symbolMatch && intervalMatch && queryMatch && statusMatch;
   }), [events, activeKind, selectedSymbols, selectedIntervals, query, activeStatus]);
 
-  const stats = useMemo(() => getFormationStats(filtered), [filtered]);
+  const stats = useMemo(
+    () => getFormationStats(filtered).filter((item) => ACTIVE_FORMATION_KINDS.includes(item.kind)),
+    [filtered],
+  );
   const activeStages = new Set([
     "watch", "triggered", "progressing", "waiting-for-retest", "approaching",
     "touched", "retesting", "break-candidate", "swept",
@@ -694,7 +683,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
         <div>
           <div className="eyebrow"><Layers3 size={12} /> DETECTION FEED</div>
           <h2>Formation Browser</h2>
-          <p>Live-поиск горизонтальных пробоев и отскоков, ретестов и заколов, наклонок, MSS/BOS и слома трендовой. Многошаговые формации показывают текущую стадию; MSS становится торговым кандидатом только после удержанного первого ретеста. BTC, ETH и SOL исключены из формаций.</p>
+          <p>Сейчас активен только пробой уровня: сканер отслеживает исходную пару уровней, первое пересечение, подтверждение и провал сценария. Остальные формации временно убраны из выдачи, пока мы разрабатываем собственную VWAP-формацию. BTC, ETH и SOL исключены из сканирования.</p>
         </div>
         {!compact && (
           <div className="formation-summary-stats">
@@ -763,7 +752,7 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
           <div className="formation-timeframe-pills">
             {allIntervals.map((value) => <button key={value} className={selectedIntervals.includes(value) ? "active" : ""} onClick={() => toggleInterval(value)}>{value}</button>)}
           </div>
-          <span className="formation-scan-cap" title="История загружается для контекста. Пробой уровня отслеживается на каждом live-обновлении; остальные формации — по закрытию свечи.">{selectedSymbols.length} монет × {selectedIntervals.length} ТФ · до 450 потоков · live + закрытия свечей</span>
+          <span className="formation-scan-cap" title="Активная формация: пробой уровня. Сетап наблюдается на live-обновлениях, стадии подтверждаются по закрытию свечи.">{selectedSymbols.length} монет × {selectedIntervals.length} ТФ · до 450 потоков · live + закрытия свечей</span>
         </div>
       </div>
 
@@ -802,15 +791,15 @@ export function FormationBrowser({ compact = false, tickers = [], favoriteSymbol
         <div className="formation-empty">
           <div className="formation-empty-icon"><Activity size={19} /></div>
           <strong>{selectedSymbols.length ? "Ожидаем новые формации" : "Выбери монеты для сканирования"}</strong>
-          <span>{selectedSymbols.length ? "FoWi отслеживает подходы, закрытия, первые ретесты, отложенные возвраты после закола и стадии MSS/BOS на выбранных ТФ." : "Открой выборку монет и выбери топ-20, избранное или свой список."}</span>
+          <span>{selectedSymbols.length ? "FoWi отслеживает подход к уровням, первичное пересечение, подтверждение пробоя и возврат цены на исходную сторону. Новую VWAP-формацию добавим после проверки правил и тестирования." : "Открой выборку монет и выбери топ-20, избранное или свой список."}</span>
         </div>
       )}
 
       {!compact && (
         <div className="detector-stats">
           <div className="detector-stats-head">
-            <div><span className="eyebrow"><Target size={12} /> PERFORMANCE</span><h3>Detector statistics</h3></div>
-            <span className="stats-note">OHLC touch outcomes · structural stop / nearest target · excludes fees, spread and slippage</span>
+            <div><span className="eyebrow"><Target size={12} /> PERFORMANCE</span><h3>Level-breakout outcomes</h3></div>
+            <span className="stats-note">Event lifecycle results · gross outcomes before fees, spread and slippage. Not a strategy backtest.</span>
           </div>
           <div className="detector-stats-grid">
             {stats.map((item) => (

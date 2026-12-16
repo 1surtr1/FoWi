@@ -23,23 +23,7 @@ import { publishStructure } from "../lib/structureStore";
 import { getStructureSettings, subscribeStructureSettings } from "../lib/structureSettings";
 import { addFormationEvent, updateFormationOutcome } from "../lib/formations";
 import { isFormationSymbolAllowed } from "../lib/formationPolicy";
-import {
-  detectConsolidationBreakout,
-  detectDensityReaction,
-  detectFallingKnife,
-  detectImpulseContext,
-  detectLimitOrderBounce,
-  detectLevelBounce,
-  detectLevelBreakout,
-  getLevelStructureInterval,
-  detectLevelFakeout,
-  detectMarketStructure,
-  detectRetest,
-  detectStructureBreak,
-  detectTrendlineReaction,
-  detectTrendlineBreak,
-  detectVolumeSplash,
-} from "../lib/formationDetectors";
+import { detectLevelBreakout, getLevelStructureInterval } from "../lib/formationDetectors";
 import { BinanceDensityRadar, type DensityWall } from "../lib/depthRadar";
 
 interface MarketChartProps {
@@ -785,43 +769,9 @@ export function MarketChart({
     }
 
     if (candle.closed) {
-      if (isFormationSymbolAllowed(symbol)) {
-      const previousStructure = calculateStructure(current.slice(0, -1), structureSettingsRef.current);
-      updateFormationOutcome(symbol, interval, candle);
-      const marketActivity = marketActivityRef.current;
-      const currentSettings = structureSettingsRef.current;
-      const context = {
-        activity: marketActivity.quoteVolume !== null
-          ? {
-            quoteVolume: marketActivity.quoteVolume,
-            trades24h: marketActivity.trades24h ?? undefined,
-            changePercent: marketActivity.changePercent ?? undefined,
-          }
-          : undefined,
-        trendlinePeriod: currentSettings.trendlinePeriod,
-        trendlineHistoryBars: currentSettings.trendlineHistoryBars,
-        trendlineAnchorSource: "high-low" as const,
-        pivotRightBars: currentSettings.pivotRightBars,
-      };
-      const detectedEvents = [
-        detectLevelBounce(current, previousStructure, symbol, interval, context),
-        detectLevelFakeout(current, previousStructure, symbol, interval, context),
-        detectRetest(current, previousStructure, symbol, interval, context),
-        detectStructureBreak(current, previousStructure, symbol, interval, context),
-        detectMarketStructure(current, previousStructure, symbol, interval, context),
-        detectTrendlineReaction(current, previousStructure, symbol, interval, context),
-        detectTrendlineBreak(current, previousStructure, symbol, interval, context),
-        detectConsolidationBreakout(current, previousStructure, symbol, interval, context),
-        detectDensityReaction(current, previousStructure, densityWallsRef.current, symbol, interval, context),
-        detectFallingKnife(current, previousStructure, densityWallsRef.current, symbol, interval, context),
-        detectLimitOrderBounce(current, previousStructure, densityWallsRef.current, symbol, interval, context),
-        detectImpulseContext(current, previousStructure, symbol, interval, context),
-        detectVolumeSplash(current, previousStructure, symbol, interval, context),
-      ];
-      for (const event of detectedEvents) {
-        if (event) addFormationEvent(event);
-      }
-      }
+      // Only Level breakout remains active in the live formation feed.
+      // Other detector implementations are kept in source for later research.
+      if (isFormationSymbolAllowed(symbol)) updateFormationOutcome(symbol, interval, candle);
       drawStructure(calculateStructure(current, structureSettingsRef.current));
     }
   }, [appearance.downColor, appearance.upColor, digashMode, drawStructure, drawLiquidationBubbles, drawVolumeProfile, interval, showLiquidations, showRsi, showVolumeProfile, symbol, syncPrice]);

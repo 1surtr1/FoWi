@@ -4,29 +4,11 @@ import { marketStream } from "./realtime";
 import { calculateStructure } from "./structure";
 import { getStructureSettings } from "./structureSettings";
 import { addFormationEvent, updateFormationOutcome } from "./formations";
-import {
-  detectConsolidationBreakout,
-  detectDensityReaction,
-  detectFallingKnife,
-  detectImpulseContext,
-  detectLimitOrderBounce,
-  detectLevelBounce,
-  detectLevelBreakout,
-  getLevelStructureInterval,
-  detectLevelFakeout,
-  detectMarketStructure,
-  detectRetest,
-  detectStructureBreak,
-  detectTrendlineReaction,
-  detectTrendlineBreak,
-  detectVolumeSplash,
-} from "./formationDetectors";
-import { BinanceDensityRadar, type DensityConnectionState, type DensityWall } from "./depthRadar";
+import { detectLevelBreakout, getLevelStructureInterval } from "./formationDetectors";
 import { isFormationSymbolAllowed } from "./formationPolicy";
 
 export interface FormationScannerStatus {
   marketConnection: "connecting" | "live" | "reconnecting" | "offline";
-  depthConnection: DensityConnectionState;
   requestedPairs: number;
   loadedPairs: number;
   failedPairs: number;
@@ -60,20 +42,17 @@ const LOAD_CONCURRENCY = 5;
 
 /**
  * Scans only the explicit symbol/timeframe selection made in Formation Browser.
- * It uses Binance USD-M public candles and the same detector functions as the
- * chart. It is not a full-market backend or an execution/trading service.
+ * It uses Binance USD-M public candles and the Level breakout detector
+ * only. It is not a full-market backend or an execution/trading service.
  */
 class FormationScanner {
   private pairs = new Map<string, PairScan>();
-  private densityRadar = new BinanceDensityRadar();
-  private walls: DensityWall[] = [];
   private marketActivity = new Map<string, MarketTicker>();
   private marketUnsubscribe: (() => void) | null = null;
   private klineUnsubscribe: (() => void) | null = null;
   private onStatus: ((status: FormationScannerStatus) => void) | null = null;
   private status: FormationScannerStatus = {
     marketConnection: "offline",
-    depthConnection: "offline",
     requestedPairs: 0,
     loadedPairs: 0,
     failedPairs: 0,
@@ -113,7 +92,6 @@ class FormationScanner {
 
     this.publish({
       marketConnection: marketStream.getState() === "live" ? "live" : "connecting",
-      depthConnection: "connecting",
       requestedPairs: combinations.length,
       loadedPairs: 0,
       failedPairs: 0,
@@ -122,7 +100,7 @@ class FormationScanner {
     });
 
     if (!combinations.length) {
-      this.publish({ marketConnection: "offline", depthConnection: "offline" });
+      this.publish({ marketConnection: "offline" });
       return;
     }
 
@@ -130,12 +108,6 @@ class FormationScanner {
       if (this.stopped || runId !== this.runId) return;
       this.publish({ marketConnection: state });
     });
-
-    this.densityRadar.start(
-      symbols,
-      (walls) => { if (!this.stopped && runId === this.runId) this.walls = walls; },
-      (state) => { if (!this.stopped && runId === this.runId) this.publish({ depthConnection: state }); },
-    );
 
     // Create every pair and register its listener first, then subscribe to the
     // whole universe in one WebSocket control message.
@@ -202,14 +174,11 @@ class FormationScanner {
     this.marketUnsubscribe = null;
     this.klineUnsubscribe?.();
     this.klineUnsubscribe = null;
-    this.densityRadar.stop();
-    this.walls = [];
     for (const pair of this.pairs.values()) pair.controller.abort();
     this.pairs.clear();
     this.onStatus = null;
     this.status = {
       marketConnection: "offline",
-      depthConnection: "offline",
       requestedPairs: 0,
       loadedPairs: 0,
       failedPairs: 0,
@@ -328,31 +297,11 @@ class FormationScanner {
     );
     if (setup) addFormationEvent(setup);
 
-    // The remaining detectors keep their existing closed-candle confirmation
-    // rules. Only Level breakout is a live, pre-breakout watch alert.
+    // Only Level breakout is active. Other detector implementations remain
+    // available for research but are not run by the live scanner.
     if (!candle.closed || candle.time <= pair.lastProcessedClosedTime) return;
     pair.lastProcessedClosedTime = candle.time;
-    const previousStructure = calculateStructure(
-      pair.candles.slice(0, -1).filter((item) => item.closed).slice(-HISTORY_BARS),
-      settings,
-    );
     updateFormationOutcome(pair.symbol, pair.interval, candle);
-    const events = [
-      detectLevelBounce(pair.candles, previousStructure, pair.symbol, pair.interval, context),
-      detectLevelFakeout(pair.candles, previousStructure, pair.symbol, pair.interval, context),
-      detectRetest(pair.candles, previousStructure, pair.symbol, pair.interval, context),
-      detectStructureBreak(pair.candles, previousStructure, pair.symbol, pair.interval, context),
-      detectMarketStructure(pair.candles, previousStructure, pair.symbol, pair.interval, context),
-      detectTrendlineReaction(pair.candles, previousStructure, pair.symbol, pair.interval, context),
-      detectTrendlineBreak(pair.candles, previousStructure, pair.symbol, pair.interval, context),
-      detectConsolidationBreakout(pair.candles, previousStructure, pair.symbol, pair.interval, context),
-      detectDensityReaction(pair.candles, previousStructure, this.walls, pair.symbol, pair.interval, context),
-      detectFallingKnife(pair.candles, previousStructure, this.walls, pair.symbol, pair.interval, context),
-      detectLimitOrderBounce(pair.candles, previousStructure, this.walls, pair.symbol, pair.interval, context),
-      detectImpulseContext(pair.candles, previousStructure, pair.symbol, pair.interval, context),
-      detectVolumeSplash(pair.candles, previousStructure, pair.symbol, pair.interval, context),
-    ];
-    for (const event of events) if (event) addFormationEvent(event);
   }
 }
 

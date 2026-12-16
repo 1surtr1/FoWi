@@ -39,7 +39,10 @@
     "research:vwap-dva-reacceptance-price": "python3 scripts/analyse-vwap-dva-reacceptance-price-regimes.py",
     "research:vwap-dva-reacceptance-flow": "python3 scripts/analyse-vwap-dva-reacceptance-flow.py",
     "research:vwap-dva-reacceptance-checksums": "python3 scripts/verify-binance-vwap-dva-reacceptance-checksums.py",
-    "research:vwap-dva-reacceptance-flow-extra": "python3 scripts/summarize-vwap-dva-reacceptance-flow-extra.py"
+    "research:vwap-dva-reacceptance-flow-extra": "python3 scripts/summarize-vwap-dva-reacceptance-flow-extra.py",
+    "research:vwap-dva-independent-dec-2026:fetch": "python3 scripts/fetch-binance-vwap-dva-independent-dec-2026.py",
+    "research:vwap-dva-independent-dec-2026:events": "tsx scripts/vwap-dva-independent-dec-2026.ts",
+    "research:vwap-dva-independent-dec-2026:analyse": "python3 scripts/analyse-vwap-dva-independent-dec-2026.py"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

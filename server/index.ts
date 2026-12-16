@@ -272,6 +272,135 @@ app.get("/api/open-interest", async (req: Request, res: Response) => {
   }
 });
 
+app.get("/api/funding-intervals", async (_req: Request, res: Response) => {
+  const controller = new AbortController();
+  res.on("close", () => { if (!res.writableEnded) controller.abort(); });
+  try {
+    const url = new URL("/fapi/v1/fundingInfo", BINANCE_FUTURES);
+    const rows = await cachedBinance<Array<{ symbol: string; fundingIntervalHours: number | string }>>(
+      "funding-info:usdm", url, 6 * 60 * 60_000, controller.signal,
+    );
+    if (res.destroyed) return;
+    const intervals = Object.fromEntries(rows
+      .map((row) => [row.symbol, Number(row.fundingIntervalHours)] as const)
+      .filter((entry) => Number.isFinite(entry[1]) && entry[1] >= 1 && entry[1] <= 24));
+    res.setHeader("Cache-Control", "private, max-age=3600");
+    res.json({ defaultIntervalHours: 8, intervals, updatedAt: Date.now() });
+  } catch (error) {
+    if (res.destroyed) return;
+    sendUpstreamError(res, error);
+  }
+});
+
+app.get("/api/derivatives-history", async (req: Request, res: Response) => {
+  const symbol = String(req.query.symbol ?? "").trim().toUpperCase();
+  const range = String(req.query.range ?? "24h");
+  if (!/^[A-Z0-9]{3,30}$/.test(symbol) || !["24h", "7d", "30d"].includes(range)) {
+    res.status(400).json({ error: "Provide a valid USD-M futures symbol and range (24h, 7d, 30d)" });
+    return;
+  }
+
+  const rangeConfig = range === "7d"
+    ? { period: "1h", limit: 169, durationMs: 7 * 24 * 60 * 60_000 }
+    : range === "30d"
+      ? { period: "1d", limit: 30, durationMs: 30 * 24 * 60 * 60_000 }
+      : { period: "5m", limit: 289, durationMs: 24 * 60 * 60_000 };
+
+  const controller = new AbortController();
+  res.on("close", () => { if (!res.writableEnded) controller.abort(); });
+
+  type OpenInterestRow = {
+    symbol: string;
+    sumOpenInterest: string;
+    sumOpenInterestValue: string;
+    timestamp: number;
+  };
+  type FundingRateRow = { symbol: string; fundingTime: number; fundingRate: string };
+  type FundingInfoRow = { symbol: string; fundingIntervalHours: number | string };
+
+  const oiUrl = new URL("/futures/data/openInterestHist", BINANCE_FUTURES);
+  oiUrl.searchParams.set("symbol", symbol);
+  oiUrl.searchParams.set("period", rangeConfig.period);
+  oiUrl.searchParams.set("limit", String(rangeConfig.limit));
+
+  const fundingUrl = new URL("/fapi/v1/fundingRate", BINANCE_FUTURES);
+  fundingUrl.searchParams.set("symbol", symbol);
+  fundingUrl.searchParams.set("limit", "1000");
+
+  const fundingInfoUrl = new URL("/fapi/v1/fundingInfo", BINANCE_FUTURES);
+
+  try {
+    const [oiResult, fundingResult, intervalResult] = await Promise.allSettled([
+      cachedBinance<OpenInterestRow[]>(`open-interest-history:${symbol}:${rangeConfig.period}:${rangeConfig.limit}`, oiUrl, 4 * 60_000, controller.signal, true),
+      cachedBinance<FundingRateRow[]>(`funding-history:${symbol}:1000`, fundingUrl, 5 * 60_000, controller.signal),
+      cachedBinance<FundingInfoRow[]>("funding-info:usdm", fundingInfoUrl, 6 * 60 * 60_000, controller.signal),
+    ]);
+    if (res.destroyed || controller.signal.aborted) return;
+
+    const warnings: string[] = [];
+    const oiRows = oiResult.status === "fulfilled" ? oiResult.value : [];
+    const fundingRows = fundingResult.status === "fulfilled" ? fundingResult.value : [];
+    if (oiResult.status === "rejected") warnings.push("OI: " + (oiResult.reason instanceof Error ? oiResult.reason.message : String(oiResult.reason)));
+    if (fundingResult.status === "rejected") warnings.push("Funding: " + (fundingResult.reason instanceof Error ? fundingResult.reason.message : String(fundingResult.reason)));
+    if (oiResult.status === "rejected" && fundingResult.status === "rejected") {
+      throw new Error(warnings.join(" · "));
+    }
+
+    const intervalRows = intervalResult.status === "fulfilled" ? intervalResult.value : [];
+    if (intervalResult.status === "rejected") warnings.push("Funding interval metadata unavailable; using observed settlement spacing.");
+    const intervalFromInfo = Number(intervalRows.find((row) => row.symbol === symbol)?.fundingIntervalHours);
+    const validInterval = (value: number) => Number.isFinite(value) && value >= 1 && value <= 24;
+
+    const orderedFunding = [...fundingRows]
+      .filter((row) => Number.isFinite(Number(row.fundingRate)) && Number.isFinite(Number(row.fundingTime)))
+      .sort((a, b) => a.fundingTime - b.fundingTime);
+    let observedInterval = 8;
+    for (let index = orderedFunding.length - 1; index > 0; index -= 1) {
+      const hours = (orderedFunding[index].fundingTime - orderedFunding[index - 1].fundingTime) / 3_600_000;
+      if (validInterval(hours)) { observedInterval = hours; break; }
+    }
+    const fundingIntervalHours = validInterval(intervalFromInfo) ? intervalFromInfo : observedInterval;
+    const funding = orderedFunding.map((row, index) => {
+      const observedHours = index > 0
+        ? (row.fundingTime - orderedFunding[index - 1].fundingTime) / 3_600_000
+        : fundingIntervalHours;
+      const intervalHours = validInterval(observedHours) ? observedHours : fundingIntervalHours;
+      const fundingRate = Number(row.fundingRate);
+      return {
+        time: Math.floor(row.fundingTime / 1000),
+        fundingRate,
+        intervalHours,
+        // Linear 24h equivalent: settlement rate × 24 / actual settlement interval.
+        normalizedDailyPercent: fundingRate * 100 * (24 / intervalHours),
+      };
+    }).filter((point) => point.time >= Math.floor((Date.now() - rangeConfig.durationMs) / 1000));
+
+    const openInterest = [...oiRows]
+      .sort((a, b) => a.timestamp - b.timestamp)
+      .map((row) => ({
+        time: Math.floor(row.timestamp / 1000),
+        openInterest: Number(row.sumOpenInterest),
+        openInterestValue: Number(row.sumOpenInterestValue),
+      }))
+      .filter((point) => Number.isFinite(point.openInterestValue) && point.openInterestValue > 0);
+
+    res.setHeader("Cache-Control", "private, max-age=60");
+    res.json({
+      symbol,
+      range,
+      openInterestPeriod: rangeConfig.period,
+      openInterest,
+      funding,
+      fundingIntervalHours,
+      updatedAt: Date.now(),
+      warnings,
+    });
+  } catch (error) {
+    if (res.destroyed) return;
+    sendUpstreamError(res, error);
+  }
+});
+
 app.get("/api/exchange-info", async (_req: Request, res: Response) => {
   try {
     const url = new URL("/fapi/v1/exchangeInfo", BINANCE_FUTURES);

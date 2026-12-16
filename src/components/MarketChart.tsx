@@ -13,8 +13,8 @@ import {
   type UTCTimestamp,
 } from "lightweight-charts";
 import { Bell, Maximize2, RefreshCw, SlidersHorizontal, WifiOff } from "lucide-react";
-import type { Candle, ChartAppearance, ConnectionState, DrawingTool, Interval, LiquidationEvent, StructureLevel, StructureSnapshot } from "../types";
-import { fetchKlines } from "../lib/api";
+import type { Candle, ChartAppearance, ConnectionState, DerivativesHistoryPayload, DerivativesRange, DrawingTool, Interval, LiquidationEvent, MarkPriceUpdate, StructureLevel, StructureSnapshot } from "../types";
+import { fetchDerivativesHistory, fetchKlines } from "../lib/api";
 import { marketStream } from "../lib/realtime";
 import type { PriceAlert } from "../lib/priceAlerts";
 import { calculateStructure } from "../lib/structure";
@@ -178,6 +178,12 @@ export function MarketChart({
   const rsiContainerRef = useRef<HTMLDivElement>(null);
   const rsiChartRef = useRef<IChartApi | null>(null);
   const rsiSeriesRef = useRef<ISeriesApi<"Line"> | null>(null);
+  const derivativesContainerRef = useRef<HTMLDivElement>(null);
+  const derivativesChartRef = useRef<IChartApi | null>(null);
+  const openInterestSeriesRef = useRef<ISeriesApi<"Line"> | null>(null);
+  const fundingSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null);
+  const liveFundingRef = useRef<MarkPriceUpdate | null>(null);
+  const fundingIntervalHoursRef = useRef(8);
   const manualPriceLinesRef = useRef<Array<{ series: ISeriesApi<"Candlestick">; line: IPriceLine }>>([]);
   const manualLineSeriesRef = useRef<Array<ISeriesApi<"Line">>>([]);
   const dailyPriceLinesRef = useRef<IPriceLine[]>([]);
@@ -227,6 +233,107 @@ export function MarketChart({
   const precision = useMemo(() => pricePrecision(currentPrice ?? 100), [currentPrice]);
   const displayedVolume24h = marketVolume24h ?? volume24h;
   const displayedChangePercent = marketChangePercent ?? changePercent;
+  const [derivativesRange, setDerivativesRange] = useState<DerivativesRange>("24h");
+  const [derivativesData, setDerivativesData] = useState<DerivativesHistoryPayload | null>(null);
+  const [derivativesLoading, setDerivativesLoading] = useState(false);
+  const [derivativesError, setDerivativesError] = useState<string | null>(null);
+  const [currentFundingDailyPercent, setCurrentFundingDailyPercent] = useState<number | null>(null);
+  const [fundingIntervalHours, setFundingIntervalHours] = useState(8);
+  const latestOpenInterest = derivativesData?.openInterest.at(-1) ?? null;
+  const displayedFundingDailyPercent = currentFundingDailyPercent
+    ?? derivativesData?.funding.at(-1)?.normalizedDailyPercent
+    ?? null;
+
+  const applyLiveFunding = useCallback((update: MarkPriceUpdate) => {
+    liveFundingRef.current = update;
+    const dailyPercent = update.fundingRate * 100 * (24 / fundingIntervalHoursRef.current);
+    if (!Number.isFinite(dailyPercent)) return;
+    setCurrentFundingDailyPercent(dailyPercent);
+    const series = fundingSeriesRef.current;
+    if (!series) return;
+    const time = Math.floor(update.updatedAt / 60_000) * 60;
+    try {
+      series.update({
+        time: time as UTCTimestamp,
+        value: dailyPercent,
+        color: dailyPercent >= 0 ? "#d96a7d" : "#36ae87",
+      });
+    } catch {
+      // Ignore an out-of-order websocket update; the next minute bucket will be newer.
+    }
+  }, []);
+
+  useEffect(() => {
+    liveFundingRef.current = null;
+    fundingIntervalHoursRef.current = 8;
+    setFundingIntervalHours(8);
+    setCurrentFundingDailyPercent(null);
+  }, [symbol]);
+
+  useEffect(() => {
+    if (!digashMode || compact) return;
+    let disposed = false;
+    let activeController: AbortController | null = null;
+    setDerivativesLoading(true);
+    setDerivativesError(null);
+    setDerivativesData(null);
+
+    const loadHistory = async () => {
+      activeController?.abort();
+      const controller = new AbortController();
+      activeController = controller;
+      try {
+        const payload = await fetchDerivativesHistory(symbol, derivativesRange, controller.signal);
+        if (disposed || controller.signal.aborted) return;
+
+        setDerivativesData(payload);
+        setDerivativesError(payload.warnings?.length ? payload.warnings.join(" · ") : null);
+        const intervalHours = Number.isFinite(payload.fundingIntervalHours) && payload.fundingIntervalHours > 0
+          ? payload.fundingIntervalHours
+          : 8;
+        fundingIntervalHoursRef.current = intervalHours;
+        setFundingIntervalHours(intervalHours);
+
+        openInterestSeriesRef.current?.setData(payload.openInterest.map((point) => ({
+          time: point.time as UTCTimestamp,
+          value: point.openInterestValue,
+        })));
+        fundingSeriesRef.current?.setData(payload.funding.map((point) => ({
+          time: point.time as UTCTimestamp,
+          value: point.normalizedDailyPercent,
+          color: point.normalizedDailyPercent >= 0 ? "#d96a7d" : "#36ae87",
+        })));
+
+        const visibleRange = chartRef.current?.timeScale().getVisibleRange();
+        if (visibleRange) derivativesChartRef.current?.timeScale().setVisibleRange(visibleRange);
+        else derivativesChartRef.current?.timeScale().fitContent();
+        if (liveFundingRef.current) applyLiveFunding(liveFundingRef.current);
+      } catch (cause) {
+        if (disposed || (cause instanceof DOMException && cause.name === "AbortError")) return;
+        setDerivativesError(cause instanceof Error ? cause.message : "Не удалось загрузить историю деривативов");
+      } finally {
+        if (!disposed) setDerivativesLoading(false);
+      }
+    };
+
+    void loadHistory();
+    const timer = window.setInterval(() => { void loadHistory(); }, 5 * 60_000);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      activeController?.abort();
+    };
+  }, [digashMode, compact, symbol, interval, derivativesRange, showRsi, chartOffset, applyLiveFunding]);
+
+  useEffect(() => {
+    if (!digashMode || compact) return;
+    return marketStream.subscribeMarkPrices((updates) => {
+      const latest = updates
+        .filter((update) => update.symbol === symbol)
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+      if (latest) applyLiveFunding(latest);
+    });
+  }, [digashMode, compact, symbol, applyLiveFunding]);
 
   useEffect(() => {
     marketActivityRef.current = {
@@ -842,6 +949,62 @@ export function MarketChart({
       rsiSeriesRef.current = rsiSeries;
     }
 
+    let derivativesChart: IChartApi | null = null;
+    let openInterestSeries: ISeriesApi<"Line"> | null = null;
+    let fundingSeries: ISeriesApi<"Histogram"> | null = null;
+    if (digashMode && !compact && derivativesContainerRef.current) {
+      const derivativesContainer = derivativesContainerRef.current;
+      derivativesChart = createChart(derivativesContainer, {
+        autoSize: false,
+        width: derivativesContainer.clientWidth || 500,
+        height: derivativesContainer.clientHeight || 100,
+        layout: {
+          background: { type: ColorType.Solid, color: appearance.background },
+          textColor: "#9fa1a4",
+          fontFamily: "Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          fontSize: 10,
+          attributionLogo: false,
+        },
+        grid: {
+          vertLines: { color: appearance.showGrid ? appearance.gridColor : "#0e0e18" },
+          horzLines: { color: appearance.showGrid ? appearance.gridColor : "#0e0e18" },
+        },
+        leftPriceScale: { visible: true, borderVisible: false, minimumWidth: 62, scaleMargins: { top: 0.12, bottom: 0.12 } },
+        rightPriceScale: { visible: true, borderVisible: false, minimumWidth: 62, scaleMargins: { top: 0.12, bottom: 0.12 } },
+        timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: chartOffset, barSpacing: 4.5, lockVisibleTimeRangeOnResize: true },
+        handleScroll: false,
+        handleScale: false,
+        crosshair: {
+          mode: CrosshairMode.Normal,
+          vertLine: { color: "rgba(121, 92, 235, 0.42)", width: 1, style: 2 },
+          horzLine: { color: "rgba(121, 92, 235, 0.22)", width: 1, style: 2 },
+        },
+        localization: {
+          priceFormatter: (value: number) => compactNumber(value),
+        },
+      });
+      openInterestSeries = derivativesChart.addSeries(LineSeries, {
+        priceScaleId: "left",
+        color: "#9a86ff",
+        lineWidth: 2,
+        crosshairMarkerVisible: true,
+        lastValueVisible: true,
+        priceLineVisible: false,
+        priceFormat: { type: "custom", formatter: (value: number) => compactNumber(value), minMove: 1 },
+      });
+      fundingSeries = derivativesChart.addSeries(HistogramSeries, {
+        priceScaleId: "right",
+        color: "#36ae87",
+        base: 0,
+        lastValueVisible: true,
+        priceLineVisible: false,
+        priceFormat: { type: "custom", formatter: (value: number) => value.toFixed(3) + "%", minMove: 0.0001 },
+      });
+      derivativesChartRef.current = derivativesChart;
+      openInterestSeriesRef.current = openInterestSeries;
+      fundingSeriesRef.current = fundingSeries;
+    }
+
     let chartDisposed = false;
     let resizeFrame = 0;
     const resizeChart = () => {
@@ -857,11 +1020,18 @@ export function MarketChart({
           const rsiHeight = rsiContainer.clientHeight;
           if (rsiWidth > 0 && rsiHeight > 0) rsiChart.resize(rsiWidth, rsiHeight);
         }
+        const derivativesContainer = derivativesContainerRef.current;
+        if (derivativesChart && derivativesContainer) {
+          const derivativesWidth = derivativesContainer.clientWidth;
+          const derivativesHeight = derivativesContainer.clientHeight;
+          if (derivativesWidth > 0 && derivativesHeight > 0) derivativesChart.resize(derivativesWidth, derivativesHeight);
+        }
       });
     };
     const chartResizeObserver = new ResizeObserver(resizeChart);
     chartResizeObserver.observe(container);
     if (rsiContainerRef.current && rsiChart) chartResizeObserver.observe(rsiContainerRef.current);
+    if (derivativesContainerRef.current && derivativesChart) chartResizeObserver.observe(derivativesContainerRef.current);
     resizeChart();
 
     chartRef.current = chart;
@@ -878,9 +1048,13 @@ export function MarketChart({
       window.setTimeout(() => {
         chart.remove();
         rsiChart?.remove();
+        derivativesChart?.remove();
       }, 40);
       rsiChartRef.current = null;
       rsiSeriesRef.current = null;
+      derivativesChartRef.current = null;
+      openInterestSeriesRef.current = null;
+      fundingSeriesRef.current = null;
       manualPriceLinesRef.current = [];
       manualLineSeriesRef.current = [];
       dailyPriceLinesRef.current = [];
@@ -1055,7 +1229,36 @@ export function MarketChart({
         },
       });
     }
+    if (derivativesChartRef.current) {
+      derivativesChartRef.current.applyOptions({
+        layout: { background: { type: ColorType.Solid, color: appearance.background } },
+        grid: {
+          vertLines: { color: appearance.showGrid ? appearance.gridColor : "#0e0e18" },
+          horzLines: { color: appearance.showGrid ? appearance.gridColor : "#0e0e18" },
+        },
+      });
+    }
   }, [appearance]);
+
+  useEffect(() => {
+    const mainChart = chartRef.current;
+    const derivativesChart = derivativesChartRef.current;
+    if (!digashMode || compact || !mainChart || !derivativesChart) return;
+    const syncVisibleRange = (range: unknown) => {
+      if (!range || typeof range !== "object") return;
+      const visible = range as { from: UTCTimestamp; to: UTCTimestamp };
+      if (!Number.isFinite(Number(visible.from)) || !Number.isFinite(Number(visible.to))) return;
+      try {
+        derivativesChart.timeScale().setVisibleRange({ from: visible.from, to: visible.to });
+      } catch {
+        // The data pane can have a shorter history than the price chart.
+      }
+    };
+    mainChart.timeScale().subscribeVisibleTimeRangeChange(syncVisibleRange);
+    const currentRange = mainChart.timeScale().getVisibleRange();
+    if (currentRange) syncVisibleRange(currentRange);
+    return () => mainChart.timeScale().unsubscribeVisibleTimeRangeChange(syncVisibleRange);
+  }, [digashMode, compact, symbol, interval, derivativesRange, showRsi, chartOffset]);
 
   useEffect(() => {
     const chart = chartRef.current;
@@ -1512,6 +1715,36 @@ export function MarketChart({
         {loading && <div className="chart-overlay"><RefreshCw size={15} className="spin" /> Loading candles…</div>}
         {error && !loading && <div className="chart-overlay chart-error"><WifiOff size={15} />{error}</div>}
       </div>
+
+      {digashMode && !compact && (
+        <div className="digash-derivatives-panel" aria-label="История открытого интереса и funding">
+          <div className="digash-derivatives-head">
+            <div className="digash-derivatives-metric" title="Открытый интерес в денежном выражении по данным Binance USD-M">
+              <span>OPEN INTEREST · USDT</span>
+              <strong>{latestOpenInterest ? compactNumber(latestOpenInterest.openInterestValue) : "—"}</strong>
+            </div>
+            <div className="digash-derivatives-metric" title={`Линейный эквивалент ставки за 24 часа. Текущий интервал расчёта: ${fundingIntervalHours} ч.`}>
+              <span>FUNDING · 24H EQUIVALENT</span>
+              <strong className={displayedFundingDailyPercent === null ? "" : displayedFundingDailyPercent >= 0 ? "negative" : "positive"}>
+                {displayedFundingDailyPercent === null ? "—" : (displayedFundingDailyPercent >= 0 ? "+" : "") + displayedFundingDailyPercent.toFixed(4) + "%"}
+              </strong>
+            </div>
+            <span className="digash-derivatives-interval">период funding: {fundingIntervalHours}h</span>
+            <div className="digash-derivatives-ranges" role="group" aria-label="Период истории деривативов">
+              {(["24h", "7d", "30d"] as DerivativesRange[]).map((range) => (
+                <button key={range} type="button" className={derivativesRange === range ? "active" : ""} onClick={() => setDerivativesRange(range)}>
+                  {range}
+                </button>
+              ))}
+            </div>
+            <span className={"digash-derivatives-status" + (derivativesError ? " warning" : "")}>
+              {derivativesLoading ? "Загрузка…" : derivativesError ? "Частичные данные" : derivativesData ? "Binance · history + live" : "Ожидание данных"}
+            </span>
+          </div>
+          <div ref={derivativesContainerRef} className="digash-derivatives-chart" />
+          {derivativesError && <div className="digash-derivatives-warning" title={derivativesError}>Некоторые данные недоступны: {derivativesError}</div>}
+        </div>
+      )}
 
       {digashMode && showRsi && (
         <div className="digash-rsi-panel">

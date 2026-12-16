@@ -1,4 +1,4 @@
-import type { Candle, Interval, MarketTicker, OpenInterestMetric } from "../types";
+import type { Candle, DerivativesHistoryPayload, DerivativesRange, Interval, MarketTicker, OpenInterestMetric } from "../types";
 
 type RawKline = [
   number, string, string, string, string, string,
@@ -96,6 +96,33 @@ export async function fetchOpenInterestMetrics(
   }
   const payload = await response.json() as { metrics?: OpenInterestMetric[] };
   return Array.isArray(payload.metrics) ? payload.metrics : [];
+}
+
+export async function fetchFundingIntervals(signal?: AbortSignal): Promise<Record<string, number>> {
+  const response = await fetch("/api/funding-intervals", { cache: "no-store", signal });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { error?: string; detail?: string } | null;
+    throw new Error(payload?.detail || payload?.error || `Funding interval request failed: HTTP ${response.status}`);
+  }
+  const payload = await response.json() as { intervals?: Record<string, number> };
+  return payload.intervals && typeof payload.intervals === "object" ? payload.intervals : {};
+}
+
+export async function fetchDerivativesHistory(
+  symbol: string,
+  range: DerivativesRange = "24h",
+  signal?: AbortSignal,
+): Promise<DerivativesHistoryPayload> {
+  const params = new URLSearchParams({ symbol: symbol.toUpperCase(), range });
+  const response = await fetch(`/api/derivatives-history?${params}`, {
+    cache: "no-store",
+    signal,
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { error?: string; detail?: string } | null;
+    throw new Error(payload?.detail || payload?.error || `Derivatives history request failed: HTTP ${response.status}`);
+  }
+  return response.json() as Promise<DerivativesHistoryPayload>;
 }
 
 export async function checkGateway(): Promise<boolean> {

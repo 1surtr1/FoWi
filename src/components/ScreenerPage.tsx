@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import type { Candle, ConnectionState, Interval, LiquidationEvent, MarkPriceUpdate, MarketTicker, OpenInterestMetric } from "../types";
 import { MiniMarketChart } from "./MiniMarketChart";
-import { fetchKlines, fetchOpenInterestMetrics } from "../lib/api";
+import { fetchFundingIntervals, fetchKlines, fetchOpenInterestMetrics } from "../lib/api";
 import { marketStream } from "../lib/realtime";
 
 type SortKey = "trades" | "change" | "volume" | "range" | "symbol" | "natr" | "splash" | "correlation" | "openInterest" | "funding" | "liquidation";
@@ -203,12 +203,21 @@ export function ScreenerPage({
   }, []);
 
   const [fundingBySymbol, setFundingBySymbol] = useState<Record<string, MarkPriceUpdate>>({});
+  const [fundingIntervalsBySymbol, setFundingIntervalsBySymbol] = useState<Record<string, number>>({});
   const [openInterestBySymbol, setOpenInterestBySymbol] = useState<Record<string, OpenInterestMetric>>({});
   const openInterestRef = useRef(openInterestBySymbol);
   const [oiProgress, setOiProgress] = useState<{ done: number; total: number } | null>(null);
   const [oiError, setOiError] = useState<string | null>(null);
   const liquidationEventsByIdRef = useRef<Map<string, LiquidationEvent>>(new Map());
   const [liquidationEvents, setLiquidationEvents] = useState<LiquidationEvent[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchFundingIntervals(controller.signal)
+      .then(setFundingIntervalsBySymbol)
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => marketStream.subscribeMarkPrices((updates) => {
     setFundingBySymbol((current) => {
@@ -424,8 +433,10 @@ export function ScreenerPage({
         left = openInterestBySymbol[a.symbol]?.change24h ?? null;
         right = openInterestBySymbol[b.symbol]?.change24h ?? null;
       } else if (active.sortBy === "funding") {
-        left = fundingBySymbol[a.symbol]?.fundingRate ?? null;
-        right = fundingBySymbol[b.symbol]?.fundingRate ?? null;
+        const aFunding = fundingBySymbol[a.symbol]?.fundingRate;
+        const bFunding = fundingBySymbol[b.symbol]?.fundingRate;
+        left = aFunding === undefined ? null : aFunding * 100 * (24 / (fundingIntervalsBySymbol[a.symbol] ?? 8));
+        right = bFunding === undefined ? null : bFunding * 100 * (24 / (fundingIntervalsBySymbol[b.symbol] ?? 8));
       } else if (active.sortBy === "liquidation") {
         left = liquidationIndexFor(a);
         right = liquidationIndexFor(b);
@@ -435,7 +446,7 @@ export function ScreenerPage({
       return left === null || right === null ? 0 : multiplier * (left - right);
     });
     return filtered;
-  }, [tickers, search, active, favoriteSymbols, alertSymbols, metricsBySymbol, openInterestBySymbol, fundingBySymbol, liquidationBySymbol, connection]);
+  }, [tickers, search, active, favoriteSymbols, alertSymbols, metricsBySymbol, openInterestBySymbol, fundingBySymbol, fundingIntervalsBySymbol, liquidationBySymbol, connection]);
 
   const visibleRows = rows.slice(0, active.columns * active.rows);
   const live = connection === "live";
@@ -548,7 +559,7 @@ export function ScreenerPage({
                 <option value="splash">Всплеск объёма · выбранный ТФ</option>
                 <option value="correlation">Корреляция с BTC · выбранный ТФ</option>
                 <option value="openInterest">Открытый интерес · изменение 24ч</option>
-                <option value="funding">Funding rate · текущий период</option>
+                <option value="funding">Funding · эквивалент за 24ч</option>
                 <option value="liquidation">Индекс ликвидаций · 10м</option>
                 <option value="symbol">По алфавиту</option>
               </select></label>
@@ -577,7 +588,8 @@ export function ScreenerPage({
               const liquidation = liquidationBySymbol[ticker.symbol];
               const liquidationIndex = liquidationIndexFor(ticker);
               const oiChange = oi?.change24h;
-              const fundingPercent = funding ? funding.fundingRate * 100 : null;
+              const fundingIntervalHours = fundingIntervalsBySymbol[ticker.symbol] ?? 8;
+              const fundingPercent = funding ? funding.fundingRate * 100 * (24 / fundingIntervalHours) : null;
               const averageVolumeSource = metricsBySymbol[ticker.symbol]?.average10mQuoteVolume
                 ? "Средний оборот за 10 минут по свечам выбранного ТФ за последние 2 часа"
                 : "Оценка среднего 10-минутного оборота из 24-часового объёма";
@@ -604,8 +616,8 @@ export function ScreenerPage({
                     <div title={oi ? "OI USD: " + usd(oi.openInterestValue) + " · изменение количества контрактов 1ч: " + (oi.change1h === null ? "—" : oi.change1h.toFixed(2) + "%") + " · 4ч: " + (oi.change4h === null ? "—" : oi.change4h.toFixed(2) + "%") + " · 24ч: " + (oi.change24h === null ? "—" : oi.change24h.toFixed(2) + "%") + " · обновлено: " + new Date(oi.timestamp).toLocaleString("ru-RU") : "Ожидаем статистику OI Binance"}>
                       <small>OI 24Ч</small><strong className={oiChange === null || oiChange === undefined ? "" : oiChange >= 0 ? "positive" : "negative"}>{oiChange === null || oiChange === undefined ? "—" : (oiChange >= 0 ? "+" : "") + oiChange.toFixed(2) + "%"}</strong>
                     </div>
-                    <div title={funding ? "Ставка текущего периода. Следующее финансирование: " + new Date(funding.nextFundingTime).toLocaleString("ru-RU") : "Ожидаем общерыночный funding stream"}>
-                      <small>FUNDING</small><strong className={fundingPercent === null ? "" : fundingPercent >= 0 ? "positive" : "negative"}>{fundingPercent === null ? "—" : (fundingPercent >= 0 ? "+" : "") + fundingPercent.toFixed(4) + "%"}</strong>
+                    <div title={funding ? "Линейный эквивалент funding за 24 часа: ставка расчётного периода × 24 / " + fundingIntervalHours + " ч. Следующий расчёт: " + new Date(funding.nextFundingTime).toLocaleString("ru-RU") : "Ожидаем общерыночный funding stream"}>
+                      <small>FUNDING / 24Ч</small><strong className={fundingPercent === null ? "" : fundingPercent >= 0 ? "negative" : "positive"}>{fundingPercent === null ? "—" : (fundingPercent >= 0 ? "+" : "") + fundingPercent.toFixed(4) + "%"}</strong>
                     </div>
                     <div title={liquidation ? "Лонг-ликвидации: " + usd(liquidation.longNotional) + " · Шорт-ликвидации: " + usd(liquidation.shortNotional) + " · " + liquidation.count + " snapshot-событий за 10 минут" : "Публичный Binance snapshot-поток; показывает крупнейший ордер на символ за секунду, не все ликвидации"}>
                       <small>LIQ 10М</small><strong>{connection !== "live" ? "—" : usd(liquidation?.notional ?? 0)}</strong>

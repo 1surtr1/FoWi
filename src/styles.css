@@ -644,6 +644,21 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .digash-chart-ohlc span { margin-left: 6px; color: #999ba3; }
 .digash-chart-data { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; color: #e2e1e6; font-size: 11px; }
 .digash-chart-data b { margin-left: 5px; color: #f3f3f3; font-weight: 600; }
+.digash-derivatives-panel { position: relative; flex: 0 0 142px; height: 142px; min-height: 112px; display: flex; flex-direction: column; border-top: 2px solid #34333e; background: #100e1a; }
+.digash-derivatives-head { height: 31px; min-height: 31px; flex: 0 0 31px; padding: 0 9px; display: flex; align-items: center; gap: 16px; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.045); }
+.digash-derivatives-metric { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+.digash-derivatives-metric > span { color: #85838f; font-size: 9px; font-weight: 650; letter-spacing: .45px; }
+.digash-derivatives-metric > strong { color: #d7d1ec; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.digash-derivatives-metric > strong.positive { color: #36ae87; }
+.digash-derivatives-metric > strong.negative { color: #d96a7d; }
+.digash-derivatives-interval { color: #777582; font-size: 9px; white-space: nowrap; }
+.digash-derivatives-ranges { margin-left: auto; display: inline-flex; gap: 2px; padding: 2px; border: 1px solid #302d3b; border-radius: 5px; background: #171521; }
+.digash-derivatives-ranges button { height: 19px; min-width: 32px; padding: 0 5px; border: 0; border-radius: 3px; background: transparent; color: #8d899a; font-size: 9px; }
+.digash-derivatives-ranges button.active { background: #342c51; color: #d1c5ff; }
+.digash-derivatives-status { color: #777582; font-size: 9px; white-space: nowrap; }
+.digash-derivatives-status.warning { color: #d8a34d; }
+.digash-derivatives-chart { flex: 1 1 auto; min-height: 0; width: 100%; }
+.digash-derivatives-warning { position: absolute; z-index: 3; left: 8px; bottom: 3px; max-width: 65%; padding: 2px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 3px; background: rgba(25,20,12,.9); color: #d8a34d; font-size: 8px; pointer-events: none; }
 .digash-rsi-panel { flex: 0 0 138px; height: 138px; min-height: 100px; display: flex; flex-direction: column; border-top: 2px solid #34333e; background: #100e1a; }
 .digash-rsi-title { height: 25px; flex: 0 0 25px; display: flex; align-items: center; padding: 0 9px; color: #9fa1a4; font-size: 13px; }
 .digash-rsi-chart { flex: 1 1 auto; min-height: 0; width: 100%; }

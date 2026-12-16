@@ -256,3 +256,29 @@ export interface OpenInterestMetric {
   change24h: number | null;
   timestamp: number;
 }
+
+export type DerivativesRange = "24h" | "7d" | "30d";
+
+export interface OpenInterestHistoryPoint {
+  time: number;
+  openInterest: number;
+  openInterestValue: number;
+}
+
+export interface FundingHistoryPoint {
+  time: number;
+  fundingRate: number;
+  intervalHours: number;
+  normalizedDailyPercent: number;
+}
+
+export interface DerivativesHistoryPayload {
+  symbol: string;
+  range: DerivativesRange;
+  openInterestPeriod: string;
+  openInterest: OpenInterestHistoryPoint[];
+  funding: FundingHistoryPoint[];
+  fundingIntervalHours: number;
+  updatedAt: number;
+  warnings?: string[];
+}

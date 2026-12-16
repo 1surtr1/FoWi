@@ -256,7 +256,7 @@ export function MarketChart({
       series.update({
         time: time as UTCTimestamp,
         value: dailyPercent,
-        color: dailyPercent >= 0 ? "#d96a7d" : "#36ae87",
+        color: dailyPercent >= 0 ? "#f08c9d" : "#65d5ad",
       });
     } catch {
       // Ignore an out-of-order websocket update; the next minute bucket will be newer.
@@ -1723,7 +1723,9 @@ export function MarketChart({
               <span>OPEN INTEREST · USDT</span>
               <strong>{latestOpenInterest ? compactNumber(latestOpenInterest.openInterestValue) : "—"}</strong>
             </div>
-            <div className="digash-derivatives-metric" title={`Линейный эквивалент ставки за 24 часа. Текущий интервал расчёта: ${fundingIntervalHours} ч.`}>
+            <div className="digash-derivatives-metric" title={currentFundingDailyPercent !== null
+              ? `Текущая оценка funding в линейном эквиваленте за 24 часа. Интервал расчёта: ${fundingIntervalHours} ч.`
+              : `Последняя рассчитанная ставка funding в линейном эквиваленте за 24 часа. Интервал расчёта: ${fundingIntervalHours} ч.`}>
               <span>FUNDING · 24H EQUIVALENT</span>
               <strong className={displayedFundingDailyPercent === null ? "" : displayedFundingDailyPercent >= 0 ? "negative" : "positive"}>
                 {displayedFundingDailyPercent === null ? "—" : (displayedFundingDailyPercent >= 0 ? "+" : "") + displayedFundingDailyPercent.toFixed(4) + "%"}
@@ -1738,7 +1740,7 @@ export function MarketChart({
               ))}
             </div>
             <span className={"digash-derivatives-status" + (derivativesError ? " warning" : "")}>
-              {derivativesLoading ? "Загрузка…" : derivativesError ? "Частичные данные" : derivativesData ? "Binance · history + live" : "Ожидание данных"}
+              {derivativesLoading ? "Загрузка…" : derivativesError ? "Частичные данные" : derivativesData ? currentFundingDailyPercent !== null ? "выплаты + live-оценка" : "история выплат" : "Ожидание данных"}
             </span>
           </div>
           <div ref={derivativesContainerRef} className="digash-derivatives-chart" />

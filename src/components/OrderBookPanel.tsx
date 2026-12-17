@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Activity } from "lucide-react";
 import { binanceUsdMOrderBook } from "../lib/orderBook";
+import { binanceUsdMAggTrades } from "../lib/aggTrades";
+import type { AggTrade } from "../lib/aggTrades";
 import type { OrderBookLevel, OrderBookSnapshot, OrderBookStatus } from "../lib/orderBook";
 
 function priceDecimals(price: number): number {
@@ -19,10 +21,11 @@ function formatQuantity(quantity: number): string {
   return quantity.toLocaleString("en-US", { maximumFractionDigits: 4 });
 }
 
-function formatNotional(value: number): string {
-  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(2)}M`;
-  if (value >= 10_000) return `$${(value / 1_000).toFixed(1)}K`;
-  return `$${value.toFixed(0)}`;
+function formatCompact(value: number): string {
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}m`;
+  if (value >= 10_000) return `${(value / 1_000).toFixed(0)}k`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
+  return value.toLocaleString("en-US", { maximumFractionDigits: value >= 10 ? 1 : 3 });
 }
 
 function statusText(status: OrderBookStatus): string {
@@ -34,15 +37,32 @@ function depthNotional(levels: OrderBookLevel[], mid: number, maxDistancePercent
   return levels.reduce((sum, level) => Math.abs(level.price - mid) / mid * 100 <= maxDistancePercent ? sum + level.notional : sum, 0);
 }
 
-function DepthRow({ level, side, maxNotional }: { level: OrderBookLevel; side: "bid" | "ask"; maxNotional: number }) {
-  const width = maxNotional > 0 ? Math.max(1, Math.min(100, level.notional / maxNotional * 100)) : 0;
+function LadderRow({ level, side, maxNotional }: { level: OrderBookLevel; side: "bid" | "ask"; maxNotional: number }) {
+  const ratio = maxNotional > 0 ? Math.max(0, Math.min(1, level.notional / maxNotional)) : 0;
   return (
-    <div className={`ob-row ${side}`}>
-      <span className="ob-depth-bar" style={{ width: `${width}%` }} />
-      <span className="ob-price">{formatPrice(level.price)}</span>
-      <span className="ob-quantity">{formatQuantity(level.quantity)}</span>
-      <span className="ob-notional">{formatNotional(level.notional)}</span>
+    <div className={`ob-ladder-row ${side}`} title={`${formatPrice(level.price)} · ${formatQuantity(level.quantity)} · ${level.notional.toLocaleString("en-US", { maximumFractionDigits: 0 })} USDT`}>
+      <span className="ob-ladder-volume-track">
+        <span className="ob-ladder-volume-fill" style={{ width: `${Math.max(4, ratio * 100)}%` }} />
+        <span className="ob-ladder-volume-label">{formatCompact(level.notional)}</span>
+      </span>
+      <span className="ob-ladder-price">{formatPrice(level.price)}</span>
     </div>
+  );
+}
+
+function TradeBubble({ trade, index, count, mid }: { trade: AggTrade; index: number; count: number; mid: number }) {
+  const relative = mid > 0 ? (mid - trade.price) / mid * 100 : 0;
+  const offsetY = Math.max(-118, Math.min(118, relative * 20_000));
+  const size = Math.max(28, Math.min(64, 25 + Math.log10(Math.max(1, trade.notional)) * 7));
+  const left = count <= 1 ? 88 : 7 + index / (count - 1) * 84;
+  return (
+    <span
+      className={`ob-trade-bubble ${trade.side}`}
+      style={{ left: `${left}%`, top: `calc(50% + ${offsetY}px)`, width: size, height: size }}
+      title={`${trade.side === "buy" ? "Агрессивная покупка" : "Агрессивная продажа"} · ${formatPrice(trade.price)} · ${formatQuantity(trade.quantity)} · ${trade.notional.toLocaleString("en-US", { maximumFractionDigits: 0 })} USDT`}
+    >
+      {formatCompact(trade.quantity)}
+    </span>
   );
 }
 
@@ -55,11 +75,20 @@ export function OrderBookPanel({ symbol, onSymbolChange, levels = 25, compact = 
   const [book, setBook] = useState<OrderBookSnapshot>(() => ({
     symbol, status: "connecting", bids: [], asks: [], lastUpdateId: null, updatedAt: null, eventTime: null, transactionTime: null,
   }));
+  const [trades, setTrades] = useState<AggTrade[]>([]);
   const [visibleLevels, setVisibleLevels] = useState(levels);
 
   useEffect(() => {
     setBook({ symbol, status: "connecting", bids: [], asks: [], lastUpdateId: null, updatedAt: null, eventTime: null, transactionTime: null });
-    return binanceUsdMOrderBook.subscribe(symbol, setBook);
+    setTrades([]);
+    const unsubscribeBook = binanceUsdMOrderBook.subscribe(symbol, setBook);
+    const unsubscribeTrades = binanceUsdMAggTrades.subscribe(symbol, (trade) => {
+      setTrades((current) => [...current.slice(-27), trade]);
+    });
+    return () => {
+      unsubscribeBook();
+      unsubscribeTrades();
+    };
   }, [symbol]);
 
   const bestBid = book.bids[0]?.price ?? null;
@@ -68,18 +97,16 @@ export function OrderBookPanel({ symbol, onSymbolChange, levels = 25, compact = 
   const spread = bestBid !== null && bestAsk !== null ? bestAsk - bestBid : null;
   const spreadPercent = spread !== null && mid > 0 ? spread / mid * 100 : null;
   const visibleBids = book.bids.slice(0, visibleLevels);
-  const visibleAsks = book.asks.slice(0, visibleLevels);
-  const rows = useMemo(() => [
-    ...visibleAsks.slice().reverse().map((level) => ({ level, side: "ask" as const })),
-    ...visibleBids.map((level) => ({ level, side: "bid" as const })),
-  ], [book, visibleLevels]);
-  const maxNotional = Math.max(1, ...rows.map((row) => row.level.notional));
+  const visibleAsks = book.asks.slice(0, visibleLevels).slice().reverse();
+  const maxNotional = Math.max(1, ...visibleBids.map((level) => level.notional), ...visibleAsks.map((level) => level.notional));
   const bidDepth01 = depthNotional(book.bids, mid, 0.1);
   const askDepth01 = depthNotional(book.asks, mid, 0.1);
   const bidDepth025 = depthNotional(book.bids, mid, 0.25);
   const askDepth025 = depthNotional(book.asks, mid, 0.25);
   const skew = bidDepth025 + askDepth025 > 0 ? (bidDepth025 - askDepth025) / (bidDepth025 + askDepth025) * 100 : null;
   const ageMs = book.updatedAt === null ? null : Math.max(0, Date.now() - book.updatedAt);
+  const recentTrades = useMemo(() => trades.slice(-15), [trades]);
+  const lastTrade = recentTrades.at(-1);
 
   return (
     <section className={`orderbook-panel ${compact ? "compact" : ""}`}>
@@ -89,19 +116,41 @@ export function OrderBookPanel({ symbol, onSymbolChange, levels = 25, compact = 
       </div>
       <div className="ob-market-stats">
         <div><span>СПРЕД</span><strong>{spread === null ? "—" : formatPrice(spread)}</strong><small>{spreadPercent === null ? "—" : `${spreadPercent.toFixed(4)}%`}</small></div>
-        <div><span>±0.1% DEPTH</span><strong className="bid-text">{formatNotional(bidDepth01)}</strong><small className="ask-text">{formatNotional(askDepth01)} ask</small></div>
-        <div><span>±0.25% SKEW</span><strong className={skew === null ? "" : skew >= 0 ? "bid-text" : "ask-text"}>{skew === null ? "—" : `${skew >= 0 ? "+" : ""}${skew.toFixed(1)}%`}</strong><small>bid − ask</small></div>
+        <div><span>DEPTH ±0.1%</span><strong className="bid-text">{formatCompact(bidDepth01)}</strong><small className="ask-text">{formatCompact(askDepth01)} ask</small></div>
+        <div><span>СКОС ±0.25%</span><strong className={skew === null ? "" : skew >= 0 ? "bid-text" : "ask-text"}>{skew === null ? "—" : `${skew >= 0 ? "+" : ""}${skew.toFixed(1)}%`}</strong><small>bid − ask</small></div>
       </div>
-      <div className="ob-table-header"><span>ЦЕНА (USDT)</span><span>КОЛ-ВО</span><span>НОМИНАЛ</span></div>
-      <div className="ob-book-scroll">
-        {rows.length ? rows.slice(0, visibleLevels * 2).map((row) => <DepthRow key={`${row.side}:${row.level.price}`} level={row.level} side={row.side} maxNotional={maxNotional} />) : <div className="ob-empty">{book.status === "error" ? book.error : "Ожидаем снимок стакана Binance…"}</div>}
+      <div className="ob-terminal-body">
+        <div className="ob-flow-field">
+          <div className="ob-flow-heading"><span>ПОТОК АГРЕССИВНЫХ СДЕЛОК</span><span><i className="buy-dot" /> BUY <i className="sell-dot" /> SELL</span></div>
+          <div className="ob-flow-axis" />
+          <div className="ob-flow-midline"><span>{lastTrade ? formatPrice(lastTrade.price) : mid > 0 ? formatPrice(mid) : "—"}</span></div>
+          <div className="ob-flow-bubbles">
+            {recentTrades.map((trade, index) => <TradeBubble key={trade.id} trade={trade} index={index} count={recentTrades.length} mid={mid || trade.price} />)}
+          </div>
+          {!recentTrades.length && <div className="ob-flow-empty">Ожидаем поток сделок…</div>}
+          <div className="ob-flow-legend"><span>КРУПНЕЕ ПУЗЫРЬ · БОЛЬШЕ НОМИНАЛ</span><span>{recentTrades.length} последних принтов</span></div>
+        </div>
+        <div className="ob-ladder">
+          <div className="ob-ladder-heading"><span>ОБЪЁМ, USDT</span><span>ЦЕНА</span></div>
+          <div className="ob-ladder-scroll">
+            <div className="ob-ladder-side ob-ladder-asks">
+              {visibleAsks.map((level) => <LadderRow key={`ask:${level.price}`} level={level} side="ask" maxNotional={maxNotional} />)}
+            </div>
+            <div className="ob-ladder-spread">
+              <span>{spread === null ? "SPREAD —" : `SPREAD ${formatPrice(spread)}`}</span>
+            </div>
+            <div className="ob-ladder-side ob-ladder-bids">
+              {visibleBids.map((level) => <LadderRow key={`bid:${level.price}`} level={level} side="bid" maxNotional={maxNotional} />)}
+            </div>
+            {!visibleAsks.length && !visibleBids.length && <div className="ob-empty">{book.status === "error" ? book.error : "Синхронизация стакана…"}</div>}
+          </div>
+          <div className="ob-ladder-foot">
+            <label>УРОВНИ <select value={visibleLevels} onChange={(event) => setVisibleLevels(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option><option value={100}>100</option><option value={250}>250</option></select></label>
+            <span>{ageMs === null ? "—" : `${ageMs} ms`}</span>
+          </div>
+        </div>
       </div>
-      <div className="ob-bottomline">
-        <label>Уровни <select value={visibleLevels} onChange={(event) => setVisibleLevels(Number(event.target.value))}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option><option value={100}>100</option><option value={250}>250</option></select></label>
-        <span>{book.lastUpdateId === null ? "update ID —" : `ID ${book.lastUpdateId.toLocaleString("en-US")}`}</span>
-        <span>{ageMs === null ? "—" : `${ageMs} ms`}</span>
-      </div>
-      <p className="ob-disclaimer"><Activity size={11} /> Публичный L2, обновления до 100 мс · RPI-заявки Binance не включены.</p>
+      <p className="ob-disclaimer"><Activity size={11} /> Публичный L2 + aggTrades Binance · объёмные пузыри показывают исполненные агрессивные сделки, не лимитные заявки.</p>
     </section>
   );
 }

@@ -5,7 +5,8 @@ import {
   Palette, RefreshCw, Ruler, SlidersHorizontal, Square, Trash2, Type, UserRound,
 } from "lucide-react";
 import { MarketChart, useMarketConnection } from "./components/MarketChart";
-import { DensityMapPage, DocsPage, ListingsPage, NotificationsSettingsPage, UpdatesPage, WorkspaceConstructorPage } from "./components/DigashProductPages";
+import { DensityMapPage, DocsPage, ListingsPage, NotificationsSettingsPage, UpdatesPage } from "./components/DigashProductPages";
+import { WorkspaceBuilder } from "./components/WorkspaceBuilder";
 import { FormationBrowser } from "./components/FormationBrowser";
 import { ScreenerPage } from "./components/ScreenerPage";
 import { ChartAppearanceModal, IndicatorCatalogModal, WatchlistSettingsDrawer } from "./components/DigashPanels";
@@ -601,14 +602,14 @@ export default function App() {
       {activePage === "Formations" && <FormationsPage tickers={tickers} favoriteSymbols={favoriteSymbols} />}
       {activePage === "Levels" && <LevelsPage />}
       {activePage === "Density" && <DensityMapPage tickers={tickers} onOpenDocs={() => setActivePage("Docs")} onOpenScreener={() => setActivePage("Coins")} />}
-      {activePage === "Constructor" && <WorkspaceConstructorPage onApply={(value, preset) => {
-        setLayout(value);
-        if (preset === "Scalping 1m–5m") setInterval("1m");
-        else if (preset === "Intraday 15m–1h") setInterval("15m");
-        else if (preset === "Higher Timeframes") setInterval("1h");
-        else setInterval("1m");
-        setActivePage("Coins");
-      }} />}
+      {activePage === "Constructor" && <WorkspaceBuilder
+        tickers={tickers}
+        symbol={symbol}
+        interval={interval}
+        appearance={appearance}
+        onSymbolChange={setSymbol}
+        onIntervalChange={setInterval}
+      />}
       {activePage === "Listings" && <ListingsPage onOpenAlerts={() => setActivePage("Alerts")} />}
       {activePage === "Updates" && <UpdatesPage />}
       {activePage === "Docs" && <DocsPage />}

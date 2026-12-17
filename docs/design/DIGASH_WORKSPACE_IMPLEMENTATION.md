@@ -37,7 +37,7 @@ This change replaces the former multi-chart dashboard shell with a chart-first w
 
 ## Explicit data-source limitations
 
-- Order-book depth and historical resting orders are not currently streamed; Density Map and density filters remain unavailable.
+- Live Binance USD-M L2 is now streamed only while an Order Book panel is mounted (REST snapshot + public 100 ms diff stream, sequence validation and resync). The regular public feed excludes RPI orders. Historical L2 recording/replay is not implemented; Density Map and density filters remain separate future work.
 - Open interest is not connected. Liquidations use the public Binance USD-M force-order stream, which only publishes the largest order snapshot per symbol within each 1,000 ms window; it is not a complete tape and has no historical backfill.
 - Correlation is not yet calculated, so the chart overlay shows an em dash rather than a fabricated percentage.
 - Sound/voice/Telegram delivery and server-side alert triggers are not connected. The Alerts page records a local watchlist only.

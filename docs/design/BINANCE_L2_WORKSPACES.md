@@ -27,7 +27,9 @@ Official documentation:
 
 ## Workspace builder
 
-The Constructor now hosts a 24-column, vertically scrollable grid canvas. Panels can be moved by dragging their title bars and resized from their lower-right handles.
+The Constructor now hosts a responsive 24-column, vertically scrollable grid canvas. Panels can be moved by dragging their title bars and resized independently from the right edge, bottom edge, or both axes from the lower-right corner. Pointer tracking is attached to the active window interaction at the browser window level, with pointer capture on the dragged handle, so moving the cursor outside a panel/canvas does not cancel the resize. The grid step is read from the browser's computed CSS track sizes and gaps rather than approximated from the outer canvas width.
+
+The workspace can enter the native Fullscreen API mode. If the host webview denies that API, it falls back to a fixed viewport overlay that covers the app shell and exits with Escape or the fullscreen button. The starter layout uses a more compact 9-row chart/order-book area with watchlist and formations starting at row 10. An unchanged legacy starter preset using the old 13-row geometry is migrated automatically; customized presets are left untouched.
 
 Supported panel kinds:
 - Chart (existing FoWi Lightweight Charts renderer)

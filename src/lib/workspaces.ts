@@ -34,10 +34,10 @@ export function createStarterWorkspace(name = "Моё рабочее место"
     createdAt: now,
     updatedAt: now,
     panels: [
-      { id: createId(), kind: "chart", symbol, x: 1, y: 1, w: 16, h: 13 },
-      { id: createId(), kind: "orderbook", symbol, x: 17, y: 1, w: 8, h: 13 },
-      { id: createId(), kind: "watchlist", symbol, x: 1, y: 14, w: 10, h: 8 },
-      { id: createId(), kind: "formations", symbol, x: 11, y: 14, w: 14, h: 8 },
+      { id: createId(), kind: "chart", symbol, x: 1, y: 1, w: 16, h: 9 },
+      { id: createId(), kind: "orderbook", symbol, x: 17, y: 1, w: 8, h: 9 },
+      { id: createId(), kind: "watchlist", symbol, x: 1, y: 10, w: 10, h: 8 },
+      { id: createId(), kind: "formations", symbol, x: 11, y: 10, w: 14, h: 8 },
     ],
   };
 }
@@ -63,6 +63,32 @@ function isWorkspace(value: unknown): value is SavedWorkspace {
     && typeof workspace.updatedAt === "number";
 }
 
+function migrateLegacyStarterWorkspace(workspace: SavedWorkspace): SavedWorkspace {
+  if (workspace.name !== "Стартовое рабочее место" || workspace.panels.length !== 4) return workspace;
+  const expected: Record<WorkspacePanelKind, Pick<WorkspacePanelConfig, "x" | "y" | "w" | "h">> = {
+    chart: { x: 1, y: 1, w: 16, h: 13 },
+    orderbook: { x: 17, y: 1, w: 8, h: 13 },
+    watchlist: { x: 1, y: 14, w: 10, h: 8 },
+    formations: { x: 11, y: 14, w: 14, h: 8 },
+  };
+  const unchangedStarter = (Object.entries(expected) as Array<[WorkspacePanelKind, typeof expected[WorkspacePanelKind]]>)
+    .every(([kind, geometry]) => {
+      const panel = workspace.panels.find((item) => item.kind === kind);
+      return panel && panel.x === geometry.x && panel.y === geometry.y && panel.w === geometry.w && panel.h === geometry.h;
+    });
+  if (!unchangedStarter) return workspace;
+
+  return {
+    ...workspace,
+    updatedAt: Date.now(),
+    panels: workspace.panels.map((panel) => {
+      if (panel.kind === "chart" || panel.kind === "orderbook") return { ...panel, h: 9 };
+      if (panel.kind === "watchlist" || panel.kind === "formations") return { ...panel, y: 10 };
+      return panel;
+    }),
+  };
+}
+
 export function loadWorkspaces(symbol = "BTCUSDT"): SavedWorkspace[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -70,7 +96,11 @@ export function loadWorkspaces(symbol = "BTCUSDT"): SavedWorkspace[] {
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       const valid = parsed.filter(isWorkspace);
-      if (valid.length) return valid.slice(0, 20);
+      if (valid.length) {
+        const migrated = valid.map(migrateLegacyStarterWorkspace).slice(0, 20);
+        if (migrated.some((workspace, index) => workspace.updatedAt !== valid[index]?.updatedAt)) persistWorkspaces(migrated);
+        return migrated;
+      }
     }
   } catch {
     // Local storage may be unavailable or contain an older invalid version.

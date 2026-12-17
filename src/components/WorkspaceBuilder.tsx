@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, ChevronDown, Copy, Eye, Grip, LayoutGrid, Maximize2, Plus, Save, Trash2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Copy, Eye, Grip, LayoutGrid, Maximize2, Minimize2, Plus, Save, Trash2, X } from "lucide-react";
 import { MarketChart } from "./MarketChart";
 import { OrderBookPanel } from "./OrderBookPanel";
 import { FormationBrowser } from "./FormationBrowser";
@@ -16,6 +16,22 @@ const kindLabels: Record<WorkspacePanelKind, string> = {
   watchlist: "Список монет",
   formations: "Формации",
 };
+
+type InteractionMode = "move" | "resize-x" | "resize-y" | "resize-both";
+
+interface ActiveInteraction {
+  panelId: string;
+  mode: InteractionMode;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  panel: WorkspacePanelConfig;
+  captureTarget: HTMLElement;
+  lastDX: number;
+  lastDY: number;
+  onPointerMove: (event: PointerEvent) => void;
+  onPointerEnd: (event: PointerEvent) => void;
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -93,17 +109,36 @@ export function WorkspaceBuilder({ tickers, symbol, interval, appearance, onSymb
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
+  const [manualFullscreen, setManualFullscreen] = useState(false);
+  const [nativeFullscreen, setNativeFullscreen] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{
-    panelId: string;
-    mode: "move" | "resize";
-    pointerId: number;
-    startX: number;
-    startY: number;
-    panel: WorkspacePanelConfig;
-  } | null>(null);
+  const interactionRef = useRef<ActiveInteraction | null>(null);
+  const isFullscreen = manualFullscreen || nativeFullscreen;
 
   const activeWorkspace = workspaces.find((workspace) => workspace.id === activeId) ?? workspaces[0] ?? createStarterWorkspace("Рабочее место", symbol);
+
+  useEffect(() => {
+    const onFullscreenChange = () => setNativeFullscreen(document.fullscreenElement === pageRef.current);
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  useEffect(() => {
+    if (!manualFullscreen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [manualFullscreen]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && manualFullscreen) setManualFullscreen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [manualFullscreen]);
+
   const updateWorkspace = (update: (workspace: SavedWorkspace) => SavedWorkspace) => {
     setWorkspaces((current) => current.map((workspace) => workspace.id === activeWorkspace.id ? update(workspace) : workspace));
     setSaveMessage("Есть несохранённые изменения");
@@ -126,51 +161,136 @@ export function WorkspaceBuilder({ tickers, symbol, interval, appearance, onSymb
     }));
   };
 
-  const startInteraction = (event: React.PointerEvent<HTMLElement>, panel: WorkspacePanelConfig, modeValue: "move" | "resize") => {
+  const applyInteractionMove = (event: PointerEvent) => {
+    const interaction = interactionRef.current;
+    if (!interaction || interaction.pointerId !== event.pointerId) return;
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const computed = window.getComputedStyle(canvas);
+    const columnTracks = computed.gridTemplateColumns.split(" ").map((value) => Number.parseFloat(value)).filter(Number.isFinite);
+    const rowTracks = computed.gridTemplateRows.split(" ").map((value) => Number.parseFloat(value)).filter(Number.isFinite);
+    const columnGap = Number.parseFloat(computed.columnGap) || 0;
+    const rowGap = Number.parseFloat(computed.rowGap) || 0;
+    const columnStep = (columnTracks[0] || 1) + columnGap;
+    const rowStep = (rowTracks[0] || Number.parseFloat(computed.gridAutoRows) || GRID_ROW_HEIGHT) + rowGap;
+    const dx = Math.round((event.clientX - interaction.startX) / columnStep);
+    const dy = Math.round((event.clientY - interaction.startY) / rowStep);
+
+    if (dx === interaction.lastDX && dy === interaction.lastDY) return;
+    interaction.lastDX = dx;
+    interaction.lastDY = dy;
+
+    const panel = interaction.panel;
+    const minWidth = panel.kind === "chart" ? 8 : panel.kind === "orderbook" ? 6 : 7;
+    const maxWidth = GRID_COLUMNS - panel.x + 1;
+    const patch: Partial<WorkspacePanelConfig> = {};
+
+    if (interaction.mode === "move") {
+      patch.x = clamp(panel.x + dx, 1, GRID_COLUMNS - panel.w + 1);
+      patch.y = clamp(panel.y + dy, 1, 200);
+    } else {
+      if (interaction.mode === "resize-x" || interaction.mode === "resize-both") {
+        patch.w = clamp(panel.w + dx, minWidth, maxWidth);
+      }
+      if (interaction.mode === "resize-y" || interaction.mode === "resize-both") {
+        patch.h = clamp(panel.h + dy, 5, 80);
+      }
+    }
+
+    if (Object.keys(patch).length) updatePanel(interaction.panelId, patch);
+  };
+
+  const finishInteraction = (event: PointerEvent) => {
+    const interaction = interactionRef.current;
+    if (!interaction || interaction.pointerId !== event.pointerId) return;
+    interactionRef.current = null;
+    window.removeEventListener("pointermove", interaction.onPointerMove);
+    window.removeEventListener("pointerup", interaction.onPointerEnd);
+    window.removeEventListener("pointercancel", interaction.onPointerEnd);
+    try {
+      if (interaction.captureTarget.hasPointerCapture(event.pointerId)) {
+        interaction.captureTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Pointer capture may already have been released by the browser.
+    }
+  };
+
+  const startInteraction = (event: React.PointerEvent<HTMLElement>, panel: WorkspacePanelConfig, interactionMode: InteractionMode) => {
     if (mode !== "builder" || (event.pointerType === "mouse" && event.button !== 0)) return;
-    if (modeValue === "move" && (event.target as HTMLElement).closest("button,select,input")) return;
+    if (interactionMode === "move" && (event.target as HTMLElement).closest("button,select,input")) return;
+
     event.preventDefault();
     event.stopPropagation();
-    const target = event.currentTarget.closest(".workspace-window") as HTMLElement | null;
-    const canvas = target?.closest(".workspace-canvas") as HTMLDivElement | null;
-    if (!canvas) return;
-    canvas.setPointerCapture(event.pointerId);
-    dragRef.current = {
+
+    const captureTarget = event.currentTarget;
+    try {
+      captureTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // The window-level listeners below also work when pointer capture is unavailable.
+    }
+
+    const onPointerMove = (moveEvent: PointerEvent) => applyInteractionMove(moveEvent);
+    const onPointerEnd = (endEvent: PointerEvent) => finishInteraction(endEvent);
+    interactionRef.current = {
       panelId: panel.id,
-      mode: modeValue,
+      mode: interactionMode,
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       panel: { ...panel },
+      captureTarget,
+      lastDX: Number.NaN,
+      lastDY: Number.NaN,
+      onPointerMove,
+      onPointerEnd,
     };
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerEnd);
+    window.addEventListener("pointercancel", onPointerEnd);
   };
 
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (!rect || rect.width <= 0) return;
-    const cellWidth = rect.width / GRID_COLUMNS;
-    const dx = Math.round((event.clientX - drag.startX) / cellWidth);
-    const dy = Math.round((event.clientY - drag.startY) / GRID_ROW_HEIGHT);
-    const minWidth = drag.panel.kind === "chart" ? 8 : drag.panel.kind === "orderbook" ? 6 : 6;
-    if (drag.mode === "move") {
-      updatePanel(drag.panelId, {
-        x: clamp(drag.panel.x + dx, 1, GRID_COLUMNS - drag.panel.w + 1),
-        y: clamp(drag.panel.y + dy, 1, 50),
-      });
-    } else {
-      updatePanel(drag.panelId, {
-        w: clamp(drag.panel.w + dx, minWidth, GRID_COLUMNS - drag.panel.x + 1),
-        h: clamp(drag.panel.h + dy, 5, 40),
-      });
+  useEffect(() => () => {
+    const interaction = interactionRef.current;
+    if (!interaction) return;
+    window.removeEventListener("pointermove", interaction.onPointerMove);
+    window.removeEventListener("pointerup", interaction.onPointerEnd);
+    window.removeEventListener("pointercancel", interaction.onPointerEnd);
+    try {
+      if (interaction.captureTarget.hasPointerCapture(interaction.pointerId)) {
+        interaction.captureTarget.releasePointerCapture(interaction.pointerId);
+      }
+    } catch {
+      // Cleanup only.
     }
-  };
+    interactionRef.current = null;
+  }, []);
 
-  const finishInteraction = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (dragRef.current?.pointerId !== event.pointerId) return;
-    dragRef.current = null;
-    try { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* pointer may have been released by the browser */ }
+  const toggleFullscreen = async () => {
+    if (isFullscreen) {
+      setManualFullscreen(false);
+      if (document.fullscreenElement === pageRef.current) {
+        try {
+          await document.exitFullscreen();
+        } catch {
+          setSaveMessage("Не удалось выйти из системного полноэкранного режима");
+        }
+      }
+      return;
+    }
+
+    const page = pageRef.current;
+    if (!page) return;
+    if (typeof page.requestFullscreen === "function") {
+      try {
+        await page.requestFullscreen();
+        return;
+      } catch {
+        // Electron/webview may deny native fullscreen; fall back to a fixed viewport.
+      }
+    }
+    setManualFullscreen(true);
   };
 
   const saveWorkspace = () => {
@@ -233,15 +353,14 @@ export function WorkspaceBuilder({ tickers, symbol, interval, appearance, onSymb
 
   const panelCount = activeWorkspace.panels.length;
   const canvasRows = useMemo(() => Math.max(22, ...activeWorkspace.panels.map((panel) => panel.y + panel.h + 1)), [activeWorkspace.panels]);
-  const handleCanvasPointerMove = handlePointerMove;
 
   return (
-    <div className={`workspace-builder-page ${mode === "viewer" ? "viewer-mode" : "editor-mode"}`}>
+    <div ref={pageRef} className={`workspace-builder-page ${mode === "viewer" ? "viewer-mode" : "editor-mode"} ${isFullscreen ? "workspace-is-fullscreen" : ""} ${manualFullscreen ? "workspace-manual-fullscreen" : ""}`}>
       <div className="workspace-page-head">
         <div>
           <span className="workspace-eyebrow"><LayoutGrid size={13} /> РАБОЧЕЕ ПРОСТРАНСТВО</span>
           <h1>{mode === "builder" ? "Конструктор рабочего места" : activeWorkspace.name}</h1>
-          <p>{mode === "builder" ? "Собери терминал из окон: перетаскивай панели за заголовок, меняй размер за угол и сохраняй раскладки." : "Режим просмотра · живые данные Binance USD-M"}</p>
+          <p>{mode === "builder" ? "Перетаскивай окна за шапку · растягивай за правую и нижнюю границы · сохраняй свои раскладки." : "Режим просмотра · живые данные Binance USD-M"}</p>
         </div>
         <div className="workspace-page-actions">
           <select aria-label="Сохранённые рабочие места" value={activeWorkspace.id} onChange={(event) => { setActiveId(event.target.value); setSaveMessage(""); }}>
@@ -259,15 +378,22 @@ export function WorkspaceBuilder({ tickers, symbol, interval, appearance, onSymb
             <button className="workspace-action-button primary" onClick={() => { saveWorkspace(); setMode("viewer"); }}><Eye size={14} /> Открыть</button>
           </> : <>
             <button className="workspace-action-button" onClick={() => setMode("builder")}><Grip size={14} /> Изменить</button>
-            <button className="workspace-action-button primary" onClick={() => setMode("viewer")}><Maximize2 size={14} /> Просмотр</button>
+            <button className="workspace-action-button primary" onClick={() => void toggleFullscreen()}>
+              {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              {isFullscreen ? "Выйти из полного экрана" : "Во весь экран"}
+            </button>
           </>}
+          {mode === "builder" && <button className="workspace-action-button" onClick={() => void toggleFullscreen()}>
+            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {isFullscreen ? "Свернуть" : "Во весь экран"}
+          </button>}
         </div>
       </div>
 
       {mode === "builder" && <div className="workspace-editor-toolbar">
         <span><Grip size={13} /> СЕТКА 24 × ∞</span>
         <span>{panelCount} окон</span>
-        <span>{saveMessage || "Перемещай окно за шапку · растягивай за правый нижний угол"}</span>
+        <span>{saveMessage || "Перетаскивание: заголовок · размер: правая грань, нижняя грань или угол"}</span>
         {workspaces.length > 1 && <button onClick={deleteWorkspace}><Trash2 size={12} /> Удалить пресет</button>}
       </div>}
 
@@ -275,9 +401,6 @@ export function WorkspaceBuilder({ tickers, symbol, interval, appearance, onSymb
         ref={canvasRef}
         className="workspace-canvas"
         style={{ gridTemplateRows: `repeat(${canvasRows}, ${GRID_ROW_HEIGHT}px)` }}
-        onPointerMove={handleCanvasPointerMove}
-        onPointerUp={finishInteraction}
-        onPointerCancel={finishInteraction}
       >
         {activeWorkspace.panels.map((panel) => (
           <section
@@ -287,13 +410,8 @@ export function WorkspaceBuilder({ tickers, symbol, interval, appearance, onSymb
               gridColumn: `${panel.x} / span ${panel.w}`,
               gridRow: `${panel.y} / span ${panel.h}`,
             }}
-            onPointerDown={(event) => {
-              const target = event.target as HTMLElement;
-              if (target.closest(".workspace-resize-handle")) startInteraction(event, panel, "resize");
-              else if (target.closest(".workspace-window-head")) startInteraction(event, panel, "move");
-            }}
           >
-            <header className="workspace-window-head">
+            <header className="workspace-window-head" onPointerDown={(event) => startInteraction(event, panel, "move")}>
               <div className="workspace-window-title">
                 <Grip size={13} />
                 <strong>{kindLabels[panel.kind]}</strong>
@@ -315,7 +433,11 @@ export function WorkspaceBuilder({ tickers, symbol, interval, appearance, onSymb
                 onIntervalChange={onIntervalChange}
               />
             </div>
-            {mode === "builder" && <div className="workspace-resize-handle" title="Изменить размер окна"><ArrowDownToLine size={13} /></div>}
+            {mode === "builder" && <>
+              <button type="button" className="workspace-resize-handle resize-right" aria-label="Изменить ширину окна" title="Потяни, чтобы изменить ширину" onPointerDown={(event) => startInteraction(event, panel, "resize-x")} />
+              <button type="button" className="workspace-resize-handle resize-bottom" aria-label="Изменить высоту окна" title="Потяни, чтобы изменить высоту" onPointerDown={(event) => startInteraction(event, panel, "resize-y")} />
+              <button type="button" className="workspace-resize-handle resize-corner" aria-label="Изменить ширину и высоту окна" title="Потяни угол, чтобы изменить размер" onPointerDown={(event) => startInteraction(event, panel, "resize-both")}><Grip size={12} /></button>
+            </>}
           </section>
         ))}
         {!activeWorkspace.panels.length && <div className="workspace-canvas-empty">Добавь на полотно график, стакан, список монет или формации.</div>}
@@ -325,6 +447,7 @@ export function WorkspaceBuilder({ tickers, symbol, interval, appearance, onSymb
         <input value={saveName} onChange={(event) => setSaveName(event.target.value)} placeholder="Название нового пресета…" onKeyDown={(event) => { if (event.key === "Enter") saveAsWorkspace(); }} />
         <button className="workspace-action-button primary" onClick={saveAsWorkspace}><Save size={14} /> Сохранить как новый пресет</button>
         <span>Пресеты хранятся локально на этом устройстве.</span>
+        {saveMessage && <span className="workspace-save-status">{saveMessage}</span>}
       </div>}
     </div>
   );

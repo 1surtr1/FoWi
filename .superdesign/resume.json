@@ -24,22 +24,30 @@
         "src/App.tsx",
         "src/components/FormationBrowser.tsx",
         "src/components/MarketChart.tsx",
-        "src/styles.css",
+        "src/styles.css:1468:1558",
+        "src/styles.css:1559:1703",
+        "src/styles.css:1704:1972",
         ".superdesign/components/FoWiAppHeader.html",
         ".superdesign/components/ChartWorkspace.html",
-        ".superdesign/components/FormationBrowser.html"
+        ".superdesign/components/FormationBrowser.html",
+        "src/components/WorkspaceBuilder.tsx",
+        "src/components/OrderBookPanel.tsx",
+        "src/lib/workspaces.ts"
       ],
       "fingerprints": {
         ".superdesign/init/components.md": "abfe9ae6b99531a02373e4bd9bbb1010cf6ae14dea08f42dde943a4e9073dc59",
         ".superdesign/init/layouts.md": "f1399bc6a62837747a2f5add8286a47046774ad1817c48e668bf8603b53debc0",
         ".superdesign/init/theme.md": "a5adee2dead2e5e2450d6ea117daf289b557edb08f9a12c19efaeec586257c4c",
-        "src/App.tsx": "8cf0038634186a5caa3782e08e8cb22224dd35d377605b8c64c708d50a18122b",
-        "src/components/FormationBrowser.tsx": "e3e1d823846c9902d4c6cd072b4ef8b4cddab92f5e9cde08486d362a3412bebb",
-        "src/components/MarketChart.tsx": "ec69cc53938870c7872699f46a150142003488bde5c1e0c6a05109ba16f5a68f",
-        "src/styles.css": "38b1e517b92ee7c69e06d4618252cd988b99c02529feaebe929ea40b945df6a4",
+        "src/App.tsx": "cff9d9a0847529fcf602e585b5753f1cfbbed5c9f6c991a3904d34fafd36a108",
+        "src/components/FormationBrowser.tsx": "7d0e9176b922ffb87a313df916cb30711a7274fb27434608d54400df5a7d549f",
+        "src/components/MarketChart.tsx": "21d6f22d89c1427c3d9e301da2c14b09001d01e1b82e4ad72270e29367635b6c",
+        "src/styles.css": "3691a919ee8af9bac4cb384d77bf4b571a432bb6dcd1867ff527a8979b6b9759",
         ".superdesign/components/FoWiAppHeader.html": "cb0456daf565265580920ec64fc07d568d4fd9d9e0f2d1fe5bba16a61fe0b385",
         ".superdesign/components/ChartWorkspace.html": "927bf5c26970962435d7d32410f2263ab0da5ad5c1f6cb6ccf0eaeac17f45579",
-        ".superdesign/components/FormationBrowser.html": "6c280334e732f8286f2579eeadaf7ccb13554b96ed28db6bec52b6fc55986d95"
+        ".superdesign/components/FormationBrowser.html": "6c280334e732f8286f2579eeadaf7ccb13554b96ed28db6bec52b6fc55986d95",
+        "src/components/WorkspaceBuilder.tsx": "548a0d29f69587cfcea6a6251604b19d10b726fc1183d0ac9b5720cc78d13aa6",
+        "src/components/OrderBookPanel.tsx": "8927da87b75cca40bc5d0f47387ec8ea28cef17da32660309ff72ee6d7e23529",
+        "src/lib/workspaces.ts": "42e0629709bd63c065ea2da9c6dd24f0c558079fb03ddf32e0d35e3d47cfb9b5"
       },
       "components": [
         {
@@ -67,7 +75,7 @@
           "currentVersion": 4
         }
       },
-      "updatedAt": "2026-12-08T22:13:25Z"
+      "updatedAt": "2026-12-17T22:03:54Z"
     }
   }
 }

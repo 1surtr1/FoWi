@@ -22,3 +22,6 @@ release/
 dist-electron/
 
 /data/historical/
+# Digash public Telegram HTML research snapshots (local only)
+/data/research_sources/digash-telegram-preview/
+/data/research_sources/digash-telegram-preview-full/

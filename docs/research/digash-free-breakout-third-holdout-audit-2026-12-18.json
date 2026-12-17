@@ -1,0 +1,554 @@
+{
+  "capturedAt": "2026-12-17T22:42:11.955Z",
+  "source": "Public Digash_Formations Telegram alerts + Binance Vision historical USD-M klines",
+  "totalAlerts": 3,
+  "alertsWithFreshHistoricalCandles": 3,
+  "alertsPendingArchiveOrFreshness": 0,
+  "symbolsExcludedByFoWiPolicy": 0,
+  "detectorEligibleAlerts": 3,
+  "recoveredChartLevelPairs": 3,
+  "recoveredChartLevelPairsWithin25Bps": 3,
+  "recoveredChartLevelPairsWithin5Bps": 3,
+  "recoveredChartLevelPairMatchRateWithin25Bps": 100,
+  "byInterval": [
+    {
+      "interval": "1m",
+      "eligible": 3,
+      "full400": 3,
+      "pairsFound": 3,
+      "pairsWithin25Bps": 3,
+      "allLevelsWithin25Bps": 3
+    },
+    {
+      "interval": "5m",
+      "eligible": 0,
+      "full400": 0,
+      "pairsFound": 0,
+      "pairsWithin25Bps": 0,
+      "allLevelsWithin25Bps": 0
+    },
+    {
+      "interval": "15m",
+      "eligible": 0,
+      "full400": 0,
+      "pairsFound": 0,
+      "pairsWithin25Bps": 0,
+      "allLevelsWithin25Bps": 0
+    },
+    {
+      "interval": "1h",
+      "eligible": 0,
+      "full400": 0,
+      "pairsFound": 0,
+      "pairsWithin25Bps": 0,
+      "allLevelsWithin25Bps": 0
+    },
+    {
+      "interval": "1d",
+      "eligible": 0,
+      "full400": 0,
+      "pairsFound": 0,
+      "pairsWithin25Bps": 0,
+      "allLevelsWithin25Bps": 0
+    }
+  ],
+  "alertsWithFull400BarHistory": 3,
+  "full400BarHistoryPairs": 3,
+  "full400BarHistoryPairsWithin25Bps": 3,
+  "full400BarHistoryPairMatchRateWithin25Bps": 100,
+  "alertsWithPartial400BarHistory": 0,
+  "partialHistoryPairs": 0,
+  "partialHistoryPairsWithin25Bps": 0,
+  "alertsWithEveryPublishedLevelMatchedWithin25Bps": 3,
+  "publishedLevelsTotal": 6,
+  "publishedLevelsMatchedWithin25Bps": 6,
+  "publishedLevelsMatchedWithin5Bps": 6,
+  "publishedLevelMatchRateWithin25Bps": 100,
+  "medianDistanceRankOfMatchedPublishedLevels": 2,
+  "atrMethod": "Wilder ATR(14), computed from all completed candles ending before the Telegram post",
+  "atrDistanceByInterval": [
+    {
+      "interval": "1m",
+      "sample": 3,
+      "median": 2.417215423048313,
+      "q25": 1.954621834265085,
+      "q75": 2.6357281636249383,
+      "within2Atr": 1,
+      "within2_5Atr": 2,
+      "within3Atr": 3
+    },
+    {
+      "interval": "5m",
+      "sample": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "within2Atr": 0,
+      "within2_5Atr": 0,
+      "within3Atr": 0
+    },
+    {
+      "interval": "15m",
+      "sample": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "within2Atr": 0,
+      "within2_5Atr": 0,
+      "within3Atr": 0
+    },
+    {
+      "interval": "1h",
+      "sample": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "within2Atr": 0,
+      "within2_5Atr": 0,
+      "within3Atr": 0
+    }
+  ],
+  "bestMatchedPairRanksByDistance": {
+    "2+3": 1,
+    "1+2": 2
+  },
+  "currentFoWiDetectorPairs": 0,
+  "currentFoWiDetectorPairsWithin25Bps": 0,
+  "experimentalSelectorEligible": 3,
+  "experimentalSelectorPairs": 3,
+  "experimentalSelectorPairsWithin25Bps": 3,
+  "experimentalSelectorPairsWithin5Bps": 3,
+  "experimentalSelectorMatchRateWithin25Bps": 100,
+  "experimentalSelectorByInterval": [
+    {
+      "interval": "1m",
+      "eligible": 3,
+      "pairsFound": 3,
+      "within25Bps": 3,
+      "within5Bps": 3
+    },
+    {
+      "interval": "5m",
+      "eligible": 0,
+      "pairsFound": 0,
+      "within25Bps": 0,
+      "within5Bps": 0
+    }
+  ],
+  "nearestPublishedLevelTouchedWithin60m": 3,
+  "nearestLevelTouchRateWithin60m": 100,
+  "meanDistanceFromPreviousCloseBps": 84.11861449224703,
+  "limitation": "Telegram timestamps are publication times, not proven private detector trigger times. Only completed Binance Vision candles before the post are used for levels; the current intrabar candle is reconstructed flat at the previous close. Pair selection match is a best-match search across all 2-level combinations from multi-level cards. This is chart-logic validation, not proof of server-side formation parity, detector precision/recall or profitability.",
+  "alerts": [
+    {
+      "postId": null,
+      "url": "https://telemetr.me/content/digash_formations",
+      "publishedAt": "2026-12-16T00:37:00Z",
+      "symbol": "BRUSDT",
+      "interval": "1m",
+      "publishedLevels": [
+        0.3228,
+        0.3204
+      ],
+      "levelCount": 2,
+      "ohlcvAvailable": true,
+      "dataLagSeconds": 0,
+      "priorClosedBars": 500,
+      "historyWindowBars": 400,
+      "historyWindowGapCount": 0,
+      "historyWindowLargestGapSeconds": 0,
+      "full400BarHistory": true,
+      "previousClosedBarTime": "2026-12-16T00:36:00.000Z",
+      "previousClose": 0.3178,
+      "expectedSide": "resistance",
+      "nearestPublishedLevel": 0.3204,
+      "distanceBps": 81.81246066708593,
+      "atr14Wilder": 0.0010756178266979495,
+      "distanceAtr14": 2.417215423048313,
+      "nearestTouch5m": false,
+      "nearestTouch15m": false,
+      "nearestTouch60m": true,
+      "outerLevelTouched60m": false,
+      "policyEligible": true,
+      "visualLevelsFound": 9,
+      "nearestVisualCandidates": [
+        {
+          "price": 0.318,
+          "side": "resistance",
+          "distanceBps": 6.293266205159785,
+          "touches": 0,
+          "ageMinutes": 4
+        },
+        {
+          "price": 0.3204,
+          "side": "resistance",
+          "distanceBps": 81.81246066708593,
+          "touches": 0,
+          "ageMinutes": 90
+        },
+        {
+          "price": 0.3228,
+          "side": "resistance",
+          "distanceBps": 157.33165512901036,
+          "touches": 1,
+          "ageMinutes": 162
+        },
+        {
+          "price": 0.3233,
+          "side": "resistance",
+          "distanceBps": 173.06482064191155,
+          "touches": 1,
+          "ageMinutes": 239
+        },
+        {
+          "price": 0.3285,
+          "side": "resistance",
+          "distanceBps": 336.68974197608514,
+          "touches": 1,
+          "ageMinutes": 282
+        },
+        {
+          "price": 0.3297,
+          "side": "resistance",
+          "distanceBps": 374.44933920704733,
+          "touches": 1,
+          "ageMinutes": 362
+        }
+      ],
+      "perLevelMatches": [
+        {
+          "publishedPrice": 0.3228,
+          "matchedVisualPrice": 0.3228,
+          "errorBps": 0,
+          "matchedWithin25Bps": true,
+          "matchedWithin5Bps": true,
+          "touches": 1,
+          "ageMinutes": 162,
+          "distanceFromPreviousCloseBps": 157.33165512901036,
+          "rankByDistance": 3,
+          "eligibleVisualLevelCount": 6
+        },
+        {
+          "publishedPrice": 0.3204,
+          "matchedVisualPrice": 0.3204,
+          "errorBps": 0,
+          "matchedWithin25Bps": true,
+          "matchedWithin5Bps": true,
+          "touches": 0,
+          "ageMinutes": 90,
+          "distanceFromPreviousCloseBps": 81.81246066708593,
+          "rankByDistance": 2,
+          "eligibleVisualLevelCount": 6
+        }
+      ],
+      "bestVisualPair": {
+        "publishedPair": [
+          0.3228,
+          0.3204
+        ],
+        "visualPair": [
+          0.3204,
+          0.3228
+        ],
+        "meanErrorBps": 0,
+        "maxErrorBps": 0,
+        "visualMetadata": [
+          {
+            "price": 0.3204,
+            "touches": 0,
+            "ageMinutes": 90,
+            "distanceBps": 81.81246066708593,
+            "rankByDistance": 2,
+            "lastTouchTime": "2026-12-15T23:07:00.000Z"
+          },
+          {
+            "price": 0.3228,
+            "touches": 1,
+            "ageMinutes": 162,
+            "distanceBps": 157.33165512901036,
+            "rankByDistance": 3,
+            "lastTouchTime": "2026-12-15T21:55:00.000Z"
+          }
+        ]
+      },
+      "bestVisualPairMeanErrorBps": 0,
+      "bestVisualPairMaxErrorBps": 0,
+      "ageFilteredSelector": {
+        "status": "selected",
+        "minimumPivotAgeMinutes": 60,
+        "levels": [
+          0.3204,
+          0.3228
+        ],
+        "availableLevels": 5
+      },
+      "ageFilteredSelectorMeanErrorBps": 0,
+      "detectorPair": null,
+      "detectorDirection": null,
+      "detectorPairErrorBps": null,
+      "notes": [
+        "Current FoWi pre-breakout detector did not emit a pair at this reconstructed publication-time snapshot."
+      ],
+      "csvFiles": [
+        "data/historical/digash-third-holdout-2026-12-16/BRUSDT/1m/BRUSDT-1m-2026-12-16.csv"
+      ]
+    },
+    {
+      "postId": null,
+      "url": "https://telemetr.me/content/digash_formations",
+      "publishedAt": "2026-12-16T03:05:00Z",
+      "symbol": "STRKUSDT",
+      "interval": "1m",
+      "publishedLevels": [
+        0.04459,
+        0.04454
+      ],
+      "levelCount": 2,
+      "ohlcvAvailable": true,
+      "dataLagSeconds": 0,
+      "priorClosedBars": 500,
+      "historyWindowBars": 400,
+      "historyWindowGapCount": 0,
+      "historyWindowLargestGapSeconds": 0,
+      "full400BarHistory": true,
+      "previousClosedBarTime": "2026-12-16T03:04:00.000Z",
+      "previousClose": 0.04424,
+      "expectedSide": "resistance",
+      "nearestPublishedLevel": 0.04454,
+      "distanceBps": 67.81193490054287,
+      "atr14Wilder": 0.000201068579571773,
+      "distanceAtr14": 1.4920282454818572,
+      "nearestTouch5m": false,
+      "nearestTouch15m": true,
+      "nearestTouch60m": true,
+      "outerLevelTouched60m": true,
+      "policyEligible": true,
+      "visualLevelsFound": 5,
+      "nearestVisualCandidates": [
+        {
+          "price": 0.04454,
+          "side": "resistance",
+          "distanceBps": 67.81193490054287,
+          "touches": 2,
+          "ageMinutes": 153
+        },
+        {
+          "price": 0.04459,
+          "side": "resistance",
+          "distanceBps": 79.11392405063204,
+          "touches": 2,
+          "ageMinutes": 231
+        },
+        {
+          "price": 0.04526,
+          "side": "resistance",
+          "distanceBps": 230.5605786618445,
+          "touches": 0,
+          "ageMinutes": 320
+        }
+      ],
+      "perLevelMatches": [
+        {
+          "publishedPrice": 0.04459,
+          "matchedVisualPrice": 0.04459,
+          "errorBps": 0,
+          "matchedWithin25Bps": true,
+          "matchedWithin5Bps": true,
+          "touches": 2,
+          "ageMinutes": 231,
+          "distanceFromPreviousCloseBps": 79.11392405063204,
+          "rankByDistance": 2,
+          "eligibleVisualLevelCount": 3
+        },
+        {
+          "publishedPrice": 0.04454,
+          "matchedVisualPrice": 0.04454,
+          "errorBps": 0,
+          "matchedWithin25Bps": true,
+          "matchedWithin5Bps": true,
+          "touches": 2,
+          "ageMinutes": 153,
+          "distanceFromPreviousCloseBps": 67.81193490054287,
+          "rankByDistance": 1,
+          "eligibleVisualLevelCount": 3
+        }
+      ],
+      "bestVisualPair": {
+        "publishedPair": [
+          0.04459,
+          0.04454
+        ],
+        "visualPair": [
+          0.04454,
+          0.04459
+        ],
+        "meanErrorBps": 0,
+        "maxErrorBps": 0,
+        "visualMetadata": [
+          {
+            "price": 0.04454,
+            "touches": 2,
+            "ageMinutes": 153,
+            "distanceBps": 67.81193490054287,
+            "rankByDistance": 1,
+            "lastTouchTime": "2026-12-16T00:32:00.000Z"
+          },
+          {
+            "price": 0.04459,
+            "touches": 2,
+            "ageMinutes": 231,
+            "distanceBps": 79.11392405063204,
+            "rankByDistance": 2,
+            "lastTouchTime": "2026-12-15T23:14:00.000Z"
+          }
+        ]
+      },
+      "bestVisualPairMeanErrorBps": 0,
+      "bestVisualPairMaxErrorBps": 0,
+      "ageFilteredSelector": {
+        "status": "selected",
+        "minimumPivotAgeMinutes": 60,
+        "levels": [
+          0.04454,
+          0.04459
+        ],
+        "availableLevels": 3
+      },
+      "ageFilteredSelectorMeanErrorBps": 0,
+      "detectorPair": null,
+      "detectorDirection": null,
+      "detectorPairErrorBps": null,
+      "notes": [
+        "Current FoWi pre-breakout detector did not emit a pair at this reconstructed publication-time snapshot."
+      ],
+      "csvFiles": [
+        "data/historical/digash-third-holdout-2026-12-16/STRKUSDT/1m/STRKUSDT-1m-2026-12-16.csv"
+      ]
+    },
+    {
+      "postId": null,
+      "url": "https://telemetr.me/content/digash_formations",
+      "publishedAt": "2026-12-16T06:37:00Z",
+      "symbol": "RIVERUSDT",
+      "interval": "1m",
+      "publishedLevels": [
+        0.8363,
+        0.8359
+      ],
+      "levelCount": 2,
+      "ohlcvAvailable": true,
+      "dataLagSeconds": 0,
+      "priorClosedBars": 500,
+      "historyWindowBars": 400,
+      "historyWindowGapCount": 0,
+      "historyWindowLargestGapSeconds": 0,
+      "full400BarHistory": true,
+      "previousClosedBarTime": "2026-12-16T06:36:00.000Z",
+      "previousClose": 0.8274,
+      "expectedSide": "resistance",
+      "nearestPublishedLevel": 0.8359,
+      "distanceBps": 102.7314479091123,
+      "atr14Wilder": 0.0029780247306692266,
+      "distanceAtr14": 2.8542409042015637,
+      "nearestTouch5m": true,
+      "nearestTouch15m": true,
+      "nearestTouch60m": true,
+      "outerLevelTouched60m": true,
+      "policyEligible": true,
+      "visualLevelsFound": 4,
+      "nearestVisualCandidates": [
+        {
+          "price": 0.8359,
+          "side": "resistance",
+          "distanceBps": 102.7314479091123,
+          "touches": 1,
+          "ageMinutes": 87
+        },
+        {
+          "price": 0.8363,
+          "side": "resistance",
+          "distanceBps": 107.56586898718902,
+          "touches": 1,
+          "ageMinutes": 274
+        }
+      ],
+      "perLevelMatches": [
+        {
+          "publishedPrice": 0.8363,
+          "matchedVisualPrice": 0.8363,
+          "errorBps": 0,
+          "matchedWithin25Bps": true,
+          "matchedWithin5Bps": true,
+          "touches": 1,
+          "ageMinutes": 274,
+          "distanceFromPreviousCloseBps": 107.56586898718902,
+          "rankByDistance": 2,
+          "eligibleVisualLevelCount": 2
+        },
+        {
+          "publishedPrice": 0.8359,
+          "matchedVisualPrice": 0.8359,
+          "errorBps": 0,
+          "matchedWithin25Bps": true,
+          "matchedWithin5Bps": true,
+          "touches": 1,
+          "ageMinutes": 87,
+          "distanceFromPreviousCloseBps": 102.7314479091123,
+          "rankByDistance": 1,
+          "eligibleVisualLevelCount": 2
+        }
+      ],
+      "bestVisualPair": {
+        "publishedPair": [
+          0.8363,
+          0.8359
+        ],
+        "visualPair": [
+          0.8359,
+          0.8363
+        ],
+        "meanErrorBps": 0,
+        "maxErrorBps": 0,
+        "visualMetadata": [
+          {
+            "price": 0.8359,
+            "touches": 1,
+            "ageMinutes": 87,
+            "distanceBps": 102.7314479091123,
+            "rankByDistance": 1,
+            "lastTouchTime": "2026-12-16T05:10:00.000Z"
+          },
+          {
+            "price": 0.8363,
+            "touches": 1,
+            "ageMinutes": 274,
+            "distanceBps": 107.56586898718902,
+            "rankByDistance": 2,
+            "lastTouchTime": "2026-12-16T02:03:00.000Z"
+          }
+        ]
+      },
+      "bestVisualPairMeanErrorBps": 0,
+      "bestVisualPairMaxErrorBps": 0,
+      "ageFilteredSelector": {
+        "status": "selected",
+        "minimumPivotAgeMinutes": 60,
+        "levels": [
+          0.8359,
+          0.8363
+        ],
+        "availableLevels": 2
+      },
+      "ageFilteredSelectorMeanErrorBps": 0,
+      "detectorPair": null,
+      "detectorDirection": null,
+      "detectorPairErrorBps": null,
+      "notes": [
+        "Current FoWi pre-breakout detector did not emit a pair at this reconstructed publication-time snapshot."
+      ],
+      "csvFiles": [
+        "data/historical/digash-third-holdout-2026-12-16/RIVERUSDT/1m/RIVERUSDT-1m-2026-12-16.csv"
+      ]
+    }
+  ]
+}

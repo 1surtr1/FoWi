@@ -1,0 +1,188 @@
+[
+  {
+    "schemaVersion": 1,
+    "source": {
+      "url": "https://telemetr.me/content/digash_formations",
+      "kind": "public_channel_archive",
+      "capturedAt": "2026-12-18T00:00:00Z",
+      "notes": "Telemetr latest-posts panel. Displayed times are interpreted as Moscow time (UTC+3) and converted to UTC. The panel only gives minute precision; seconds and Telegram post IDs are unavailable."
+    },
+    "market": {
+      "symbol": "BRUSDT",
+      "exchange": "Binance",
+      "marketType": "usd_m",
+      "interval": "1m"
+    },
+    "label": {
+      "displayedName": "Пробой уровней",
+      "normalizedType": "LevelBreak",
+      "confidence": "confirmed",
+      "direction": "unknown",
+      "tradeHorizon": "scalping"
+    },
+    "observation": {
+      "firstVisibleAt": "2026-12-16T00:37:00Z",
+      "candidateAt": null,
+      "confirmedAt": null,
+      "invalidatedAt": null,
+      "expiredAt": null,
+      "entryPrice": null,
+      "stopPrice": null,
+      "targetPrice": null,
+      "resolution": "unknown",
+      "outcomePercent": null,
+      "geometry": {
+        "levels": [
+          0.3228,
+          0.3204
+        ],
+        "currency": "USDT",
+        "telegramPostId": null,
+        "telegramText": "Бинанс фьючерсы - BRUSDT — Пробой уровней 0.3228$, 0.3204$ на таймфрейме 1m",
+        "lifecycleSemantics": "Public caption identifies a LevelBreak setup but does not state pre-break watch versus wick/close confirmation. Leave lifecycle unknown."
+      }
+    },
+    "evidence": {
+      "ohlcvAvailable": true,
+      "ohlcvFile": "data/historical/digash-third-holdout-2026-12-16/BRUSDT/1m/BRUSDT-1m-2026-12-16.csv",
+      "orderbookReplayAvailable": false,
+      "orderbookFile": null,
+      "notes": "Binance USD-M 1m klines include at least 400 completed candles before the minute-resolution publication anchor and subsequent candles for post-publication price observation. No future candles enter level construction."
+    },
+    "annotation": {
+      "annotator": "FoWi research",
+      "reviewedBy": "",
+      "notes": "Third temporal validation sample. Telemetr times 03:37, 06:05 and 09:37 are treated as Moscow time (UTC+3). Exact Telegram post IDs and publication seconds are not exposed in the public panel.",
+      "tags": [
+        "level-break",
+        "free-telegram-channel",
+        "third-temporal-sample",
+        "minute-precision-time"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "source": {
+      "url": "https://telemetr.me/content/digash_formations",
+      "kind": "public_channel_archive",
+      "capturedAt": "2026-12-18T00:00:00Z",
+      "notes": "Telemetr latest-posts panel. Displayed times are interpreted as Moscow time (UTC+3) and converted to UTC. The panel only gives minute precision; seconds and Telegram post IDs are unavailable."
+    },
+    "market": {
+      "symbol": "STRKUSDT",
+      "exchange": "Binance",
+      "marketType": "usd_m",
+      "interval": "1m"
+    },
+    "label": {
+      "displayedName": "Пробой уровней",
+      "normalizedType": "LevelBreak",
+      "confidence": "confirmed",
+      "direction": "unknown",
+      "tradeHorizon": "scalping"
+    },
+    "observation": {
+      "firstVisibleAt": "2026-12-16T03:05:00Z",
+      "candidateAt": null,
+      "confirmedAt": null,
+      "invalidatedAt": null,
+      "expiredAt": null,
+      "entryPrice": null,
+      "stopPrice": null,
+      "targetPrice": null,
+      "resolution": "unknown",
+      "outcomePercent": null,
+      "geometry": {
+        "levels": [
+          0.04459,
+          0.04454
+        ],
+        "currency": "USDT",
+        "telegramPostId": null,
+        "telegramText": "Бинанс фьючерсы - STRKUSDT — Пробой уровней 0.04459$, 0.04454$ на таймфрейме 1m",
+        "lifecycleSemantics": "Public caption identifies a LevelBreak setup but does not state pre-break watch versus wick/close confirmation. Leave lifecycle unknown."
+      }
+    },
+    "evidence": {
+      "ohlcvAvailable": true,
+      "ohlcvFile": "data/historical/digash-third-holdout-2026-12-16/STRKUSDT/1m/STRKUSDT-1m-2026-12-16.csv",
+      "orderbookReplayAvailable": false,
+      "orderbookFile": null,
+      "notes": "Binance USD-M 1m klines include at least 400 completed candles before the minute-resolution publication anchor and subsequent candles for post-publication price observation. No future candles enter level construction."
+    },
+    "annotation": {
+      "annotator": "FoWi research",
+      "reviewedBy": "",
+      "notes": "Third temporal validation sample. Telemetr times 03:37, 06:05 and 09:37 are treated as Moscow time (UTC+3). Exact Telegram post IDs and publication seconds are not exposed in the public panel.",
+      "tags": [
+        "level-break",
+        "free-telegram-channel",
+        "third-temporal-sample",
+        "minute-precision-time"
+      ]
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "source": {
+      "url": "https://telemetr.me/content/digash_formations",
+      "kind": "public_channel_archive",
+      "capturedAt": "2026-12-18T00:00:00Z",
+      "notes": "Telemetr latest-posts panel. Displayed times are interpreted as Moscow time (UTC+3) and converted to UTC. The panel only gives minute precision; seconds and Telegram post IDs are unavailable."
+    },
+    "market": {
+      "symbol": "RIVERUSDT",
+      "exchange": "Binance",
+      "marketType": "usd_m",
+      "interval": "1m"
+    },
+    "label": {
+      "displayedName": "Пробой уровней",
+      "normalizedType": "LevelBreak",
+      "confidence": "confirmed",
+      "direction": "unknown",
+      "tradeHorizon": "scalping"
+    },
+    "observation": {
+      "firstVisibleAt": "2026-12-16T06:37:00Z",
+      "candidateAt": null,
+      "confirmedAt": null,
+      "invalidatedAt": null,
+      "expiredAt": null,
+      "entryPrice": null,
+      "stopPrice": null,
+      "targetPrice": null,
+      "resolution": "unknown",
+      "outcomePercent": null,
+      "geometry": {
+        "levels": [
+          0.8363,
+          0.8359
+        ],
+        "currency": "USDT",
+        "telegramPostId": null,
+        "telegramText": "Бинанс фьючерсы - RIVERUSDT — Пробой уровней 0.8363$, 0.8359$ на таймфрейме 1m",
+        "lifecycleSemantics": "Public caption identifies a LevelBreak setup but does not state pre-break watch versus wick/close confirmation. Leave lifecycle unknown."
+      }
+    },
+    "evidence": {
+      "ohlcvAvailable": true,
+      "ohlcvFile": "data/historical/digash-third-holdout-2026-12-16/RIVERUSDT/1m/RIVERUSDT-1m-2026-12-16.csv",
+      "orderbookReplayAvailable": false,
+      "orderbookFile": null,
+      "notes": "Binance USD-M 1m klines include at least 400 completed candles before the minute-resolution publication anchor and subsequent candles for post-publication price observation. No future candles enter level construction."
+    },
+    "annotation": {
+      "annotator": "FoWi research",
+      "reviewedBy": "",
+      "notes": "Third temporal validation sample. Telemetr times 03:37, 06:05 and 09:37 are treated as Moscow time (UTC+3). Exact Telegram post IDs and publication seconds are not exposed in the public panel.",
+      "tags": [
+        "level-break",
+        "free-telegram-channel",
+        "third-temporal-sample",
+        "minute-precision-time"
+      ]
+    }
+  }
+]

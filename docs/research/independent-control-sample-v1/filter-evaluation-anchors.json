@@ -1,0 +1,1955 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-19",
+  "status": "anchored-before-feature-evaluation",
+  "filterRulesSource": "docs/research/level-breakout-filter-experiment-2026-12-14.md",
+  "positiveSource": {
+    "path": "docs/research/digash-free-breakout-alerts-2026-12-04-13.json",
+    "sha": "bfb44d5b506986d576f021928cb2a333a00c2211",
+    "count": 28,
+    "sideSource": "expectedSide from digash-public-breakout-candle-audit-2026-12-04-13.json",
+    "auditSha": "b39240ee9a6a82ff0603a6bd1ba3253d1eb04c17"
+  },
+  "controlSource": {
+    "path": "docs/research/independent-control-sample-v1/sample-manifest.json",
+    "sha": "d14e849c0602af67339b9e691425f2a2aa99c854",
+    "count": 27
+  },
+  "scope": {
+    "timeframes": [
+      "5m",
+      "15m"
+    ],
+    "reason": "Only timeframes directly tested by the frozen FoWi filter experiment. 1m, 1h and 1d are excluded from primary metrics."
+  },
+  "controlAnchorSelection": {
+    "seed": "0x0C0FFEE1",
+    "prng": "xorshift32",
+    "selection": "one uniformly selected candle within each six-hour random window; use the selected candle as the completed confirmation candle; both long and short directions evaluated; window counts as filter-positive if either direction passes."
+  },
+  "positive": [
+    {
+      "postId": 4023,
+      "symbol": "INJUSDT",
+      "timeframe": "15m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-04T21:30:08+00:00",
+      "signalBarStart": "2026-12-04T21:30:00.000Z",
+      "signalBarClose": "2026-12-04T21:45:00.000Z",
+      "previousClose": 5.855,
+      "levels": [
+        5.668,
+        5.706
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4026,
+      "symbol": "IDOLUSDT",
+      "timeframe": "15m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-04T22:39:27+00:00",
+      "signalBarStart": "2026-12-04T22:30:00.000Z",
+      "signalBarClose": "2026-12-04T22:45:00.000Z",
+      "previousClose": 0.020576,
+      "levels": [
+        0.018174,
+        0.019
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4031,
+      "symbol": "ALGOUSDT",
+      "timeframe": "15m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-05T07:25:58+00:00",
+      "signalBarStart": "2026-12-05T07:15:00.000Z",
+      "signalBarClose": "2026-12-05T07:30:00.000Z",
+      "previousClose": 0.10596,
+      "levels": [
+        0.11057,
+        0.10944
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4043,
+      "symbol": "ALGOUSDT",
+      "timeframe": "15m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-05T14:11:11+00:00",
+      "signalBarStart": "2026-12-05T14:00:00.000Z",
+      "signalBarClose": "2026-12-05T14:15:00.000Z",
+      "previousClose": 0.10251,
+      "levels": [
+        0.11057,
+        0.10944
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4050,
+      "symbol": "ARBUSDT",
+      "timeframe": "5m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-06T00:16:20+00:00",
+      "signalBarStart": "2026-12-06T00:15:00.000Z",
+      "signalBarClose": "2026-12-06T00:20:00.000Z",
+      "previousClose": 0.10204,
+      "levels": [
+        0.10356,
+        0.10341
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4062,
+      "symbol": "SKHYUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-07T00:11:26+00:00",
+      "signalBarStart": "2026-12-07T00:10:00.000Z",
+      "signalBarClose": "2026-12-07T00:15:00.000Z",
+      "previousClose": 132.14,
+      "levels": [
+        130.94,
+        131.26
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4063,
+      "symbol": "MUUSDT",
+      "timeframe": "15m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-07T01:01:36+00:00",
+      "signalBarStart": "2026-12-07T01:00:00.000Z",
+      "signalBarClose": "2026-12-07T01:15:00.000Z",
+      "previousClose": 718.39,
+      "levels": [
+        703.79,
+        706.76
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4064,
+      "symbol": "HYPEUSDT",
+      "timeframe": "5m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-07T04:50:43+00:00",
+      "signalBarStart": "2026-12-07T04:50:00.000Z",
+      "signalBarClose": "2026-12-07T04:55:00.000Z",
+      "previousClose": 62.849,
+      "levels": [
+        63.339,
+        63.326
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4068,
+      "symbol": "CRCLUSDT",
+      "timeframe": "5m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-07T14:35:31+00:00",
+      "signalBarStart": "2026-12-07T14:35:00.000Z",
+      "signalBarClose": "2026-12-07T14:40:00.000Z",
+      "previousClose": 45.52,
+      "levels": [
+        45.85,
+        45.82
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4079,
+      "symbol": "SOXLUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-08T23:38:12+00:00",
+      "signalBarStart": "2026-12-08T23:35:00.000Z",
+      "signalBarClose": "2026-12-08T23:40:00.000Z",
+      "previousClose": 32.19,
+      "levels": [
+        31.64,
+        31.73
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4085,
+      "symbol": "NMRUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-09T11:14:30+00:00",
+      "signalBarStart": "2026-12-09T11:10:00.000Z",
+      "signalBarClose": "2026-12-09T11:15:00.000Z",
+      "previousClose": 7.174,
+      "levels": [
+        7.064,
+        7.082
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4086,
+      "symbol": "SOLUSDT",
+      "timeframe": "15m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-09T13:38:07+00:00",
+      "signalBarStart": "2026-12-09T13:30:00.000Z",
+      "signalBarClose": "2026-12-09T13:45:00.000Z",
+      "previousClose": 62.32,
+      "levels": [
+        62.97,
+        62.93
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": false
+    },
+    {
+      "postId": 4090,
+      "symbol": "ZECUSDT",
+      "timeframe": "15m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-09T19:24:56+00:00",
+      "signalBarStart": "2026-12-09T19:15:00.000Z",
+      "signalBarClose": "2026-12-09T19:30:00.000Z",
+      "previousClose": 744.98,
+      "levels": [
+        721.7,
+        727.66
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4091,
+      "symbol": "TQQQUSDT",
+      "timeframe": "15m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-09T20:16:49+00:00",
+      "signalBarStart": "2026-12-09T20:15:00.000Z",
+      "signalBarClose": "2026-12-09T20:30:00.000Z",
+      "previousClose": 47.92,
+      "levels": [
+        46.41,
+        46.49
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4092,
+      "symbol": "SQQQUSDT",
+      "timeframe": "15m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-09T20:16:49+00:00",
+      "signalBarStart": "2026-12-09T20:15:00.000Z",
+      "signalBarClose": "2026-12-09T20:30:00.000Z",
+      "previousClose": 46.04,
+      "levels": [
+        47.53,
+        47.48
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4098,
+      "symbol": "NATGASUSDT",
+      "timeframe": "5m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-10T12:13:56+00:00",
+      "signalBarStart": "2026-12-10T12:10:00.000Z",
+      "signalBarClose": "2026-12-10T12:15:00.000Z",
+      "previousClose": 3.375,
+      "levels": [
+        3.426,
+        3.421
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4099,
+      "symbol": "1000PEPEUSDT",
+      "timeframe": "5m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-10T13:30:59+00:00",
+      "signalBarStart": "2026-12-10T13:30:00.000Z",
+      "signalBarClose": "2026-12-10T13:35:00.000Z",
+      "previousClose": 0.0036721,
+      "levels": [
+        0.0037461,
+        0.0037436
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4100,
+      "symbol": "XAGUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-10T13:48:18+00:00",
+      "signalBarStart": "2026-12-10T13:45:00.000Z",
+      "signalBarClose": "2026-12-10T13:50:00.000Z",
+      "previousClose": 45.67,
+      "levels": [
+        44.91,
+        45
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4101,
+      "symbol": "MRVLUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-10T13:51:27+00:00",
+      "signalBarStart": "2026-12-10T13:50:00.000Z",
+      "signalBarClose": "2026-12-10T13:55:00.000Z",
+      "previousClose": 150.56,
+      "levels": [
+        148.27,
+        149.04
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4102,
+      "symbol": "AMDUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-10T14:06:30+00:00",
+      "signalBarStart": "2026-12-10T14:05:00.000Z",
+      "signalBarClose": "2026-12-10T14:10:00.000Z",
+      "previousClose": 428.51,
+      "levels": [
+        422.34,
+        423.38
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4103,
+      "symbol": "MUUSDT",
+      "timeframe": "15m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-10T14:30:47+00:00",
+      "signalBarStart": "2026-12-10T14:30:00.000Z",
+      "signalBarClose": "2026-12-10T14:45:00.000Z",
+      "previousClose": 726.51,
+      "levels": [
+        755.7,
+        750.54
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4105,
+      "symbol": "MUUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-10T18:40:55+00:00",
+      "signalBarStart": "2026-12-10T18:40:00.000Z",
+      "signalBarClose": "2026-12-10T18:45:00.000Z",
+      "previousClose": 722.65,
+      "levels": [
+        712.86,
+        715.21
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4106,
+      "symbol": "MUUUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-10T19:05:50+00:00",
+      "signalBarStart": "2026-12-10T19:05:00.000Z",
+      "signalBarClose": "2026-12-10T19:10:00.000Z",
+      "previousClose": 12.44,
+      "levels": [
+        12.23,
+        12.28
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4110,
+      "symbol": "ZECUSDT",
+      "timeframe": "15m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-11T02:43:33+00:00",
+      "signalBarStart": "2026-12-11T02:30:00.000Z",
+      "signalBarClose": "2026-12-11T02:45:00.000Z",
+      "previousClose": 745.78,
+      "levels": [
+        721.7,
+        727.66,
+        729.75
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4118,
+      "symbol": "NBISUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-11T14:36:11+00:00",
+      "signalBarStart": "2026-12-11T14:35:00.000Z",
+      "signalBarClose": "2026-12-11T14:40:00.000Z",
+      "previousClose": 88.52,
+      "levels": [
+        87.01,
+        87.02
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4119,
+      "symbol": "SNDKUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-11T14:42:20+00:00",
+      "signalBarStart": "2026-12-11T14:40:00.000Z",
+      "signalBarClose": "2026-12-11T14:45:00.000Z",
+      "previousClose": 83.98,
+      "levels": [
+        82.76,
+        83.02
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4121,
+      "symbol": "SNXXUSDT",
+      "timeframe": "5m",
+      "direction": "short",
+      "expectedSide": "support",
+      "publishedAt": "2026-12-11T14:59:36+00:00",
+      "signalBarStart": "2026-12-11T14:55:00.000Z",
+      "signalBarClose": "2026-12-11T15:00:00.000Z",
+      "previousClose": 14.65,
+      "levels": [
+        13.67,
+        13.74
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    },
+    {
+      "postId": 4129,
+      "symbol": "MINIMAXUSDT",
+      "timeframe": "5m",
+      "direction": "long",
+      "expectedSide": "resistance",
+      "publishedAt": "2026-12-12T00:20:46+00:00",
+      "signalBarStart": "2026-12-12T00:20:00.000Z",
+      "signalBarClose": "2026-12-12T00:25:00.000Z",
+      "previousClose": 31.88,
+      "levels": [
+        32.3,
+        32.18
+      ],
+      "ohlcvAvailable": true,
+      "policyEligible": true
+    }
+  ],
+  "controls": [
+    {
+      "sampleId": "CTRL-019",
+      "symbol": "UAIUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-13T05:35:00.000Z",
+      "windowEnd": "2026-12-13T11:35:00.000Z",
+      "anchorIndex": 38,
+      "anchorBarStart": "2026-12-13T08:45:00.000Z",
+      "anchorBarClose": "2026-12-13T08:50:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-020",
+      "symbol": "ZKCUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-04T01:55:00.000Z",
+      "windowEnd": "2026-12-04T07:55:00.000Z",
+      "anchorIndex": 21,
+      "anchorBarStart": "2026-12-04T03:40:00.000Z",
+      "anchorBarClose": "2026-12-04T03:45:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-021",
+      "symbol": "OUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-06T08:35:00.000Z",
+      "windowEnd": "2026-12-06T14:35:00.000Z",
+      "anchorIndex": 30,
+      "anchorBarStart": "2026-12-06T11:05:00.000Z",
+      "anchorBarClose": "2026-12-06T11:10:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-022",
+      "symbol": "ZILUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-06T08:30:00.000Z",
+      "windowEnd": "2026-12-06T14:30:00.000Z",
+      "anchorIndex": 63,
+      "anchorBarStart": "2026-12-06T13:45:00.000Z",
+      "anchorBarClose": "2026-12-06T13:50:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-023",
+      "symbol": "BASEDUSDT",
+      "timeframe": "15m",
+      "windowStart": "2026-12-06T12:30:00.000Z",
+      "windowEnd": "2026-12-06T18:30:00.000Z",
+      "anchorIndex": 1,
+      "anchorBarStart": "2026-12-06T12:45:00.000Z",
+      "anchorBarClose": "2026-12-06T13:00:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-024",
+      "symbol": "TAIKOUSDT",
+      "timeframe": "15m",
+      "windowStart": "2026-12-10T05:30:00.000Z",
+      "windowEnd": "2026-12-10T11:30:00.000Z",
+      "anchorIndex": 14,
+      "anchorBarStart": "2026-12-10T09:00:00.000Z",
+      "anchorBarClose": "2026-12-10T09:15:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-080",
+      "symbol": "WOOUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-04T01:35:00.000Z",
+      "windowEnd": "2026-12-04T07:35:00.000Z",
+      "anchorIndex": 4,
+      "anchorBarStart": "2026-12-04T01:55:00.000Z",
+      "anchorBarClose": "2026-12-04T02:00:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-081",
+      "symbol": "TRUTHUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-04T13:40:00.000Z",
+      "windowEnd": "2026-12-04T19:40:00.000Z",
+      "anchorIndex": 4,
+      "anchorBarStart": "2026-12-04T14:00:00.000Z",
+      "anchorBarClose": "2026-12-04T14:05:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-082",
+      "symbol": "SPKUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-06T12:15:00.000Z",
+      "windowEnd": "2026-12-06T18:15:00.000Z",
+      "anchorIndex": 13,
+      "anchorBarStart": "2026-12-06T13:20:00.000Z",
+      "anchorBarClose": "2026-12-06T13:25:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-083",
+      "symbol": "ESPORTSUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-13T05:30:00.000Z",
+      "windowEnd": "2026-12-13T11:30:00.000Z",
+      "anchorIndex": 25,
+      "anchorBarStart": "2026-12-13T07:35:00.000Z",
+      "anchorBarClose": "2026-12-13T07:40:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-084",
+      "symbol": "ZESTUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-04T02:40:00.000Z",
+      "windowEnd": "2026-12-04T08:40:00.000Z",
+      "anchorIndex": 10,
+      "anchorBarStart": "2026-12-04T03:30:00.000Z",
+      "anchorBarClose": "2026-12-04T03:35:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-085",
+      "symbol": "SUIUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-13T09:00:00.000Z",
+      "windowEnd": "2026-12-13T15:00:00.000Z",
+      "anchorIndex": 63,
+      "anchorBarStart": "2026-12-13T14:15:00.000Z",
+      "anchorBarClose": "2026-12-13T14:20:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-086",
+      "symbol": "CGPTUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-04T07:40:00.000Z",
+      "windowEnd": "2026-12-04T13:40:00.000Z",
+      "anchorIndex": 63,
+      "anchorBarStart": "2026-12-04T12:55:00.000Z",
+      "anchorBarClose": "2026-12-04T13:00:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-087",
+      "symbol": "JELLYJELLYUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-06T10:50:00.000Z",
+      "windowEnd": "2026-12-06T16:50:00.000Z",
+      "anchorIndex": 17,
+      "anchorBarStart": "2026-12-06T12:15:00.000Z",
+      "anchorBarClose": "2026-12-06T12:20:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-088",
+      "symbol": "LINEAUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-04T04:45:00.000Z",
+      "windowEnd": "2026-12-04T10:45:00.000Z",
+      "anchorIndex": 70,
+      "anchorBarStart": "2026-12-04T10:35:00.000Z",
+      "anchorBarClose": "2026-12-04T10:40:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-089",
+      "symbol": "LAYERUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-04T11:10:00.000Z",
+      "windowEnd": "2026-12-04T17:10:00.000Z",
+      "anchorIndex": 67,
+      "anchorBarStart": "2026-12-04T16:45:00.000Z",
+      "anchorBarClose": "2026-12-04T16:50:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-090",
+      "symbol": "APEUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-13T05:15:00.000Z",
+      "windowEnd": "2026-12-13T11:15:00.000Z",
+      "anchorIndex": 47,
+      "anchorBarStart": "2026-12-13T09:10:00.000Z",
+      "anchorBarClose": "2026-12-13T09:15:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-091",
+      "symbol": "HMSTRUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-04T02:45:00.000Z",
+      "windowEnd": "2026-12-04T08:45:00.000Z",
+      "anchorIndex": 12,
+      "anchorBarStart": "2026-12-04T03:45:00.000Z",
+      "anchorBarClose": "2026-12-04T03:50:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-092",
+      "symbol": "EIGENUSDT",
+      "timeframe": "5m",
+      "windowStart": "2026-12-09T02:40:00.000Z",
+      "windowEnd": "2026-12-09T08:40:00.000Z",
+      "anchorIndex": 71,
+      "anchorBarStart": "2026-12-09T08:35:00.000Z",
+      "anchorBarClose": "2026-12-09T08:40:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-093",
+      "symbol": "ALGOUSDT",
+      "timeframe": "15m",
+      "windowStart": "2026-12-04T04:30:00.000Z",
+      "windowEnd": "2026-12-04T10:30:00.000Z",
+      "anchorIndex": 21,
+      "anchorBarStart": "2026-12-04T09:45:00.000Z",
+      "anchorBarClose": "2026-12-04T10:00:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-094",
+      "symbol": "LIGHTUSDT",
+      "timeframe": "15m",
+      "windowStart": "2026-12-04T08:15:00.000Z",
+      "windowEnd": "2026-12-04T14:15:00.000Z",
+      "anchorIndex": 8,
+      "anchorBarStart": "2026-12-04T10:15:00.000Z",
+      "anchorBarClose": "2026-12-04T10:30:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-095",
+      "symbol": "AKTUSDT",
+      "timeframe": "15m",
+      "windowStart": "2026-12-04T07:15:00.000Z",
+      "windowEnd": "2026-12-04T13:15:00.000Z",
+      "anchorIndex": 17,
+      "anchorBarStart": "2026-12-04T11:30:00.000Z",
+      "anchorBarClose": "2026-12-04T11:45:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-096",
+      "symbol": "ERAUSDT",
+      "timeframe": "15m",
+      "windowStart": "2026-12-10T03:15:00.000Z",
+      "windowEnd": "2026-12-10T09:15:00.000Z",
+      "anchorIndex": 23,
+      "anchorBarStart": "2026-12-10T09:00:00.000Z",
+      "anchorBarClose": "2026-12-10T09:15:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-097",
+      "symbol": "DOTUSDT",
+      "timeframe": "15m",
+      "windowStart": "2026-12-13T04:45:00.000Z",
+      "windowEnd": "2026-12-13T10:45:00.000Z",
+      "anchorIndex": 21,
+      "anchorBarStart": "2026-12-13T10:00:00.000Z",
+      "anchorBarClose": "2026-12-13T10:15:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-098",
+      "symbol": "BBUSDT",
+      "timeframe": "15m",
+      "windowStart": "2026-12-13T16:45:00.000Z",
+      "windowEnd": "2026-12-13T22:45:00.000Z",
+      "anchorIndex": 9,
+      "anchorBarStart": "2026-12-13T19:00:00.000Z",
+      "anchorBarClose": "2026-12-13T19:15:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-099",
+      "symbol": "OGNUSDT",
+      "timeframe": "15m",
+      "windowStart": "2026-12-06T11:00:00.000Z",
+      "windowEnd": "2026-12-06T17:00:00.000Z",
+      "anchorIndex": 10,
+      "anchorBarStart": "2026-12-06T13:30:00.000Z",
+      "anchorBarClose": "2026-12-06T13:45:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    },
+    {
+      "sampleId": "CTRL-100",
+      "symbol": "ARCUSDT",
+      "timeframe": "15m",
+      "windowStart": "2026-12-04T13:30:00.000Z",
+      "windowEnd": "2026-12-04T19:30:00.000Z",
+      "anchorIndex": 12,
+      "anchorBarStart": "2026-12-04T16:30:00.000Z",
+      "anchorBarClose": "2026-12-04T16:45:00.000Z",
+      "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+    }
+  ],
+  "groups": [
+    {
+      "symbol": "AKTUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-095",
+          "symbol": "AKTUSDT",
+          "timeframe": "15m",
+          "windowStart": "2026-12-04T07:15:00.000Z",
+          "windowEnd": "2026-12-04T13:15:00.000Z",
+          "anchorIndex": 17,
+          "anchorBarStart": "2026-12-04T11:30:00.000Z",
+          "anchorBarClose": "2026-12-04T11:45:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "ALGOUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-093",
+          "symbol": "ALGOUSDT",
+          "timeframe": "15m",
+          "windowStart": "2026-12-04T04:30:00.000Z",
+          "windowEnd": "2026-12-04T10:30:00.000Z",
+          "anchorIndex": 21,
+          "anchorBarStart": "2026-12-04T09:45:00.000Z",
+          "anchorBarClose": "2026-12-04T10:00:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "ARCUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-100",
+          "symbol": "ARCUSDT",
+          "timeframe": "15m",
+          "windowStart": "2026-12-04T13:30:00.000Z",
+          "windowEnd": "2026-12-04T19:30:00.000Z",
+          "anchorIndex": 12,
+          "anchorBarStart": "2026-12-04T16:30:00.000Z",
+          "anchorBarClose": "2026-12-04T16:45:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "CGPTUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-086",
+          "symbol": "CGPTUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-04T07:40:00.000Z",
+          "windowEnd": "2026-12-04T13:40:00.000Z",
+          "anchorIndex": 63,
+          "anchorBarStart": "2026-12-04T12:55:00.000Z",
+          "anchorBarClose": "2026-12-04T13:00:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "HMSTRUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-091",
+          "symbol": "HMSTRUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-04T02:45:00.000Z",
+          "windowEnd": "2026-12-04T08:45:00.000Z",
+          "anchorIndex": 12,
+          "anchorBarStart": "2026-12-04T03:45:00.000Z",
+          "anchorBarClose": "2026-12-04T03:50:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "IDOLUSDT",
+      "day": "2026-12-04",
+      "positive": [
+        {
+          "postId": 4026,
+          "symbol": "IDOLUSDT",
+          "timeframe": "15m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-04T22:39:27+00:00",
+          "signalBarStart": "2026-12-04T22:30:00.000Z",
+          "signalBarClose": "2026-12-04T22:45:00.000Z",
+          "previousClose": 0.020576,
+          "levels": [
+            0.018174,
+            0.019
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "INJUSDT",
+      "day": "2026-12-04",
+      "positive": [
+        {
+          "postId": 4023,
+          "symbol": "INJUSDT",
+          "timeframe": "15m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-04T21:30:08+00:00",
+          "signalBarStart": "2026-12-04T21:30:00.000Z",
+          "signalBarClose": "2026-12-04T21:45:00.000Z",
+          "previousClose": 5.855,
+          "levels": [
+            5.668,
+            5.706
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "LAYERUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-089",
+          "symbol": "LAYERUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-04T11:10:00.000Z",
+          "windowEnd": "2026-12-04T17:10:00.000Z",
+          "anchorIndex": 67,
+          "anchorBarStart": "2026-12-04T16:45:00.000Z",
+          "anchorBarClose": "2026-12-04T16:50:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "LIGHTUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-094",
+          "symbol": "LIGHTUSDT",
+          "timeframe": "15m",
+          "windowStart": "2026-12-04T08:15:00.000Z",
+          "windowEnd": "2026-12-04T14:15:00.000Z",
+          "anchorIndex": 8,
+          "anchorBarStart": "2026-12-04T10:15:00.000Z",
+          "anchorBarClose": "2026-12-04T10:30:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "LINEAUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-088",
+          "symbol": "LINEAUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-04T04:45:00.000Z",
+          "windowEnd": "2026-12-04T10:45:00.000Z",
+          "anchorIndex": 70,
+          "anchorBarStart": "2026-12-04T10:35:00.000Z",
+          "anchorBarClose": "2026-12-04T10:40:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "TRUTHUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-081",
+          "symbol": "TRUTHUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-04T13:40:00.000Z",
+          "windowEnd": "2026-12-04T19:40:00.000Z",
+          "anchorIndex": 4,
+          "anchorBarStart": "2026-12-04T14:00:00.000Z",
+          "anchorBarClose": "2026-12-04T14:05:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "WOOUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-080",
+          "symbol": "WOOUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-04T01:35:00.000Z",
+          "windowEnd": "2026-12-04T07:35:00.000Z",
+          "anchorIndex": 4,
+          "anchorBarStart": "2026-12-04T01:55:00.000Z",
+          "anchorBarClose": "2026-12-04T02:00:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "ZESTUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-084",
+          "symbol": "ZESTUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-04T02:40:00.000Z",
+          "windowEnd": "2026-12-04T08:40:00.000Z",
+          "anchorIndex": 10,
+          "anchorBarStart": "2026-12-04T03:30:00.000Z",
+          "anchorBarClose": "2026-12-04T03:35:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "ZKCUSDT",
+      "day": "2026-12-04",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-020",
+          "symbol": "ZKCUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-04T01:55:00.000Z",
+          "windowEnd": "2026-12-04T07:55:00.000Z",
+          "anchorIndex": 21,
+          "anchorBarStart": "2026-12-04T03:40:00.000Z",
+          "anchorBarClose": "2026-12-04T03:45:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "ALGOUSDT",
+      "day": "2026-12-05",
+      "positive": [
+        {
+          "postId": 4031,
+          "symbol": "ALGOUSDT",
+          "timeframe": "15m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-05T07:25:58+00:00",
+          "signalBarStart": "2026-12-05T07:15:00.000Z",
+          "signalBarClose": "2026-12-05T07:30:00.000Z",
+          "previousClose": 0.10596,
+          "levels": [
+            0.11057,
+            0.10944
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        },
+        {
+          "postId": 4043,
+          "symbol": "ALGOUSDT",
+          "timeframe": "15m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-05T14:11:11+00:00",
+          "signalBarStart": "2026-12-05T14:00:00.000Z",
+          "signalBarClose": "2026-12-05T14:15:00.000Z",
+          "previousClose": 0.10251,
+          "levels": [
+            0.11057,
+            0.10944
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "ARBUSDT",
+      "day": "2026-12-06",
+      "positive": [
+        {
+          "postId": 4050,
+          "symbol": "ARBUSDT",
+          "timeframe": "5m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-06T00:16:20+00:00",
+          "signalBarStart": "2026-12-06T00:15:00.000Z",
+          "signalBarClose": "2026-12-06T00:20:00.000Z",
+          "previousClose": 0.10204,
+          "levels": [
+            0.10356,
+            0.10341
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "BASEDUSDT",
+      "day": "2026-12-06",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-023",
+          "symbol": "BASEDUSDT",
+          "timeframe": "15m",
+          "windowStart": "2026-12-06T12:30:00.000Z",
+          "windowEnd": "2026-12-06T18:30:00.000Z",
+          "anchorIndex": 1,
+          "anchorBarStart": "2026-12-06T12:45:00.000Z",
+          "anchorBarClose": "2026-12-06T13:00:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "JELLYJELLYUSDT",
+      "day": "2026-12-06",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-087",
+          "symbol": "JELLYJELLYUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-06T10:50:00.000Z",
+          "windowEnd": "2026-12-06T16:50:00.000Z",
+          "anchorIndex": 17,
+          "anchorBarStart": "2026-12-06T12:15:00.000Z",
+          "anchorBarClose": "2026-12-06T12:20:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "OGNUSDT",
+      "day": "2026-12-06",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-099",
+          "symbol": "OGNUSDT",
+          "timeframe": "15m",
+          "windowStart": "2026-12-06T11:00:00.000Z",
+          "windowEnd": "2026-12-06T17:00:00.000Z",
+          "anchorIndex": 10,
+          "anchorBarStart": "2026-12-06T13:30:00.000Z",
+          "anchorBarClose": "2026-12-06T13:45:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "OUSDT",
+      "day": "2026-12-06",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-021",
+          "symbol": "OUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-06T08:35:00.000Z",
+          "windowEnd": "2026-12-06T14:35:00.000Z",
+          "anchorIndex": 30,
+          "anchorBarStart": "2026-12-06T11:05:00.000Z",
+          "anchorBarClose": "2026-12-06T11:10:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "SPKUSDT",
+      "day": "2026-12-06",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-082",
+          "symbol": "SPKUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-06T12:15:00.000Z",
+          "windowEnd": "2026-12-06T18:15:00.000Z",
+          "anchorIndex": 13,
+          "anchorBarStart": "2026-12-06T13:20:00.000Z",
+          "anchorBarClose": "2026-12-06T13:25:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "ZILUSDT",
+      "day": "2026-12-06",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-022",
+          "symbol": "ZILUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-06T08:30:00.000Z",
+          "windowEnd": "2026-12-06T14:30:00.000Z",
+          "anchorIndex": 63,
+          "anchorBarStart": "2026-12-06T13:45:00.000Z",
+          "anchorBarClose": "2026-12-06T13:50:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "CRCLUSDT",
+      "day": "2026-12-07",
+      "positive": [
+        {
+          "postId": 4068,
+          "symbol": "CRCLUSDT",
+          "timeframe": "5m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-07T14:35:31+00:00",
+          "signalBarStart": "2026-12-07T14:35:00.000Z",
+          "signalBarClose": "2026-12-07T14:40:00.000Z",
+          "previousClose": 45.52,
+          "levels": [
+            45.85,
+            45.82
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "HYPEUSDT",
+      "day": "2026-12-07",
+      "positive": [
+        {
+          "postId": 4064,
+          "symbol": "HYPEUSDT",
+          "timeframe": "5m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-07T04:50:43+00:00",
+          "signalBarStart": "2026-12-07T04:50:00.000Z",
+          "signalBarClose": "2026-12-07T04:55:00.000Z",
+          "previousClose": 62.849,
+          "levels": [
+            63.339,
+            63.326
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "MUUSDT",
+      "day": "2026-12-07",
+      "positive": [
+        {
+          "postId": 4063,
+          "symbol": "MUUSDT",
+          "timeframe": "15m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-07T01:01:36+00:00",
+          "signalBarStart": "2026-12-07T01:00:00.000Z",
+          "signalBarClose": "2026-12-07T01:15:00.000Z",
+          "previousClose": 718.39,
+          "levels": [
+            703.79,
+            706.76
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "SKHYUSDT",
+      "day": "2026-12-07",
+      "positive": [
+        {
+          "postId": 4062,
+          "symbol": "SKHYUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-07T00:11:26+00:00",
+          "signalBarStart": "2026-12-07T00:10:00.000Z",
+          "signalBarClose": "2026-12-07T00:15:00.000Z",
+          "previousClose": 132.14,
+          "levels": [
+            130.94,
+            131.26
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "SOXLUSDT",
+      "day": "2026-12-08",
+      "positive": [
+        {
+          "postId": 4079,
+          "symbol": "SOXLUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-08T23:38:12+00:00",
+          "signalBarStart": "2026-12-08T23:35:00.000Z",
+          "signalBarClose": "2026-12-08T23:40:00.000Z",
+          "previousClose": 32.19,
+          "levels": [
+            31.64,
+            31.73
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "EIGENUSDT",
+      "day": "2026-12-09",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-092",
+          "symbol": "EIGENUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-09T02:40:00.000Z",
+          "windowEnd": "2026-12-09T08:40:00.000Z",
+          "anchorIndex": 71,
+          "anchorBarStart": "2026-12-09T08:35:00.000Z",
+          "anchorBarClose": "2026-12-09T08:40:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "NMRUSDT",
+      "day": "2026-12-09",
+      "positive": [
+        {
+          "postId": 4085,
+          "symbol": "NMRUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-09T11:14:30+00:00",
+          "signalBarStart": "2026-12-09T11:10:00.000Z",
+          "signalBarClose": "2026-12-09T11:15:00.000Z",
+          "previousClose": 7.174,
+          "levels": [
+            7.064,
+            7.082
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "SOLUSDT",
+      "day": "2026-12-09",
+      "positive": [
+        {
+          "postId": 4086,
+          "symbol": "SOLUSDT",
+          "timeframe": "15m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-09T13:38:07+00:00",
+          "signalBarStart": "2026-12-09T13:30:00.000Z",
+          "signalBarClose": "2026-12-09T13:45:00.000Z",
+          "previousClose": 62.32,
+          "levels": [
+            62.97,
+            62.93
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": false
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "SQQQUSDT",
+      "day": "2026-12-09",
+      "positive": [
+        {
+          "postId": 4092,
+          "symbol": "SQQQUSDT",
+          "timeframe": "15m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-09T20:16:49+00:00",
+          "signalBarStart": "2026-12-09T20:15:00.000Z",
+          "signalBarClose": "2026-12-09T20:30:00.000Z",
+          "previousClose": 46.04,
+          "levels": [
+            47.53,
+            47.48
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "TQQQUSDT",
+      "day": "2026-12-09",
+      "positive": [
+        {
+          "postId": 4091,
+          "symbol": "TQQQUSDT",
+          "timeframe": "15m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-09T20:16:49+00:00",
+          "signalBarStart": "2026-12-09T20:15:00.000Z",
+          "signalBarClose": "2026-12-09T20:30:00.000Z",
+          "previousClose": 47.92,
+          "levels": [
+            46.41,
+            46.49
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "ZECUSDT",
+      "day": "2026-12-09",
+      "positive": [
+        {
+          "postId": 4090,
+          "symbol": "ZECUSDT",
+          "timeframe": "15m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-09T19:24:56+00:00",
+          "signalBarStart": "2026-12-09T19:15:00.000Z",
+          "signalBarClose": "2026-12-09T19:30:00.000Z",
+          "previousClose": 744.98,
+          "levels": [
+            721.7,
+            727.66
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "1000PEPEUSDT",
+      "day": "2026-12-10",
+      "positive": [
+        {
+          "postId": 4099,
+          "symbol": "1000PEPEUSDT",
+          "timeframe": "5m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-10T13:30:59+00:00",
+          "signalBarStart": "2026-12-10T13:30:00.000Z",
+          "signalBarClose": "2026-12-10T13:35:00.000Z",
+          "previousClose": 0.0036721,
+          "levels": [
+            0.0037461,
+            0.0037436
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "AMDUSDT",
+      "day": "2026-12-10",
+      "positive": [
+        {
+          "postId": 4102,
+          "symbol": "AMDUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-10T14:06:30+00:00",
+          "signalBarStart": "2026-12-10T14:05:00.000Z",
+          "signalBarClose": "2026-12-10T14:10:00.000Z",
+          "previousClose": 428.51,
+          "levels": [
+            422.34,
+            423.38
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "ERAUSDT",
+      "day": "2026-12-10",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-096",
+          "symbol": "ERAUSDT",
+          "timeframe": "15m",
+          "windowStart": "2026-12-10T03:15:00.000Z",
+          "windowEnd": "2026-12-10T09:15:00.000Z",
+          "anchorIndex": 23,
+          "anchorBarStart": "2026-12-10T09:00:00.000Z",
+          "anchorBarClose": "2026-12-10T09:15:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "MRVLUSDT",
+      "day": "2026-12-10",
+      "positive": [
+        {
+          "postId": 4101,
+          "symbol": "MRVLUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-10T13:51:27+00:00",
+          "signalBarStart": "2026-12-10T13:50:00.000Z",
+          "signalBarClose": "2026-12-10T13:55:00.000Z",
+          "previousClose": 150.56,
+          "levels": [
+            148.27,
+            149.04
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "MUUSDT",
+      "day": "2026-12-10",
+      "positive": [
+        {
+          "postId": 4103,
+          "symbol": "MUUSDT",
+          "timeframe": "15m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-10T14:30:47+00:00",
+          "signalBarStart": "2026-12-10T14:30:00.000Z",
+          "signalBarClose": "2026-12-10T14:45:00.000Z",
+          "previousClose": 726.51,
+          "levels": [
+            755.7,
+            750.54
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        },
+        {
+          "postId": 4105,
+          "symbol": "MUUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-10T18:40:55+00:00",
+          "signalBarStart": "2026-12-10T18:40:00.000Z",
+          "signalBarClose": "2026-12-10T18:45:00.000Z",
+          "previousClose": 722.65,
+          "levels": [
+            712.86,
+            715.21
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "MUUUSDT",
+      "day": "2026-12-10",
+      "positive": [
+        {
+          "postId": 4106,
+          "symbol": "MUUUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-10T19:05:50+00:00",
+          "signalBarStart": "2026-12-10T19:05:00.000Z",
+          "signalBarClose": "2026-12-10T19:10:00.000Z",
+          "previousClose": 12.44,
+          "levels": [
+            12.23,
+            12.28
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "NATGASUSDT",
+      "day": "2026-12-10",
+      "positive": [
+        {
+          "postId": 4098,
+          "symbol": "NATGASUSDT",
+          "timeframe": "5m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-10T12:13:56+00:00",
+          "signalBarStart": "2026-12-10T12:10:00.000Z",
+          "signalBarClose": "2026-12-10T12:15:00.000Z",
+          "previousClose": 3.375,
+          "levels": [
+            3.426,
+            3.421
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "TAIKOUSDT",
+      "day": "2026-12-10",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-024",
+          "symbol": "TAIKOUSDT",
+          "timeframe": "15m",
+          "windowStart": "2026-12-10T05:30:00.000Z",
+          "windowEnd": "2026-12-10T11:30:00.000Z",
+          "anchorIndex": 14,
+          "anchorBarStart": "2026-12-10T09:00:00.000Z",
+          "anchorBarClose": "2026-12-10T09:15:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "XAGUSDT",
+      "day": "2026-12-10",
+      "positive": [
+        {
+          "postId": 4100,
+          "symbol": "XAGUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-10T13:48:18+00:00",
+          "signalBarStart": "2026-12-10T13:45:00.000Z",
+          "signalBarClose": "2026-12-10T13:50:00.000Z",
+          "previousClose": 45.67,
+          "levels": [
+            44.91,
+            45
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "NBISUSDT",
+      "day": "2026-12-11",
+      "positive": [
+        {
+          "postId": 4118,
+          "symbol": "NBISUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-11T14:36:11+00:00",
+          "signalBarStart": "2026-12-11T14:35:00.000Z",
+          "signalBarClose": "2026-12-11T14:40:00.000Z",
+          "previousClose": 88.52,
+          "levels": [
+            87.01,
+            87.02
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "SNDKUSDT",
+      "day": "2026-12-11",
+      "positive": [
+        {
+          "postId": 4119,
+          "symbol": "SNDKUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-11T14:42:20+00:00",
+          "signalBarStart": "2026-12-11T14:40:00.000Z",
+          "signalBarClose": "2026-12-11T14:45:00.000Z",
+          "previousClose": 83.98,
+          "levels": [
+            82.76,
+            83.02
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "SNXXUSDT",
+      "day": "2026-12-11",
+      "positive": [
+        {
+          "postId": 4121,
+          "symbol": "SNXXUSDT",
+          "timeframe": "5m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-11T14:59:36+00:00",
+          "signalBarStart": "2026-12-11T14:55:00.000Z",
+          "signalBarClose": "2026-12-11T15:00:00.000Z",
+          "previousClose": 14.65,
+          "levels": [
+            13.67,
+            13.74
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "ZECUSDT",
+      "day": "2026-12-11",
+      "positive": [
+        {
+          "postId": 4110,
+          "symbol": "ZECUSDT",
+          "timeframe": "15m",
+          "direction": "short",
+          "expectedSide": "support",
+          "publishedAt": "2026-12-11T02:43:33+00:00",
+          "signalBarStart": "2026-12-11T02:30:00.000Z",
+          "signalBarClose": "2026-12-11T02:45:00.000Z",
+          "previousClose": 745.78,
+          "levels": [
+            721.7,
+            727.66,
+            729.75
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "MINIMAXUSDT",
+      "day": "2026-12-12",
+      "positive": [
+        {
+          "postId": 4129,
+          "symbol": "MINIMAXUSDT",
+          "timeframe": "5m",
+          "direction": "long",
+          "expectedSide": "resistance",
+          "publishedAt": "2026-12-12T00:20:46+00:00",
+          "signalBarStart": "2026-12-12T00:20:00.000Z",
+          "signalBarClose": "2026-12-12T00:25:00.000Z",
+          "previousClose": 31.88,
+          "levels": [
+            32.3,
+            32.18
+          ],
+          "ohlcvAvailable": true,
+          "policyEligible": true
+        }
+      ],
+      "controls": []
+    },
+    {
+      "symbol": "APEUSDT",
+      "day": "2026-12-13",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-090",
+          "symbol": "APEUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-13T05:15:00.000Z",
+          "windowEnd": "2026-12-13T11:15:00.000Z",
+          "anchorIndex": 47,
+          "anchorBarStart": "2026-12-13T09:10:00.000Z",
+          "anchorBarClose": "2026-12-13T09:15:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "BBUSDT",
+      "day": "2026-12-13",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-098",
+          "symbol": "BBUSDT",
+          "timeframe": "15m",
+          "windowStart": "2026-12-13T16:45:00.000Z",
+          "windowEnd": "2026-12-13T22:45:00.000Z",
+          "anchorIndex": 9,
+          "anchorBarStart": "2026-12-13T19:00:00.000Z",
+          "anchorBarClose": "2026-12-13T19:15:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "DOTUSDT",
+      "day": "2026-12-13",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-097",
+          "symbol": "DOTUSDT",
+          "timeframe": "15m",
+          "windowStart": "2026-12-13T04:45:00.000Z",
+          "windowEnd": "2026-12-13T10:45:00.000Z",
+          "anchorIndex": 21,
+          "anchorBarStart": "2026-12-13T10:00:00.000Z",
+          "anchorBarClose": "2026-12-13T10:15:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "ESPORTSUSDT",
+      "day": "2026-12-13",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-083",
+          "symbol": "ESPORTSUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-13T05:30:00.000Z",
+          "windowEnd": "2026-12-13T11:30:00.000Z",
+          "anchorIndex": 25,
+          "anchorBarStart": "2026-12-13T07:35:00.000Z",
+          "anchorBarClose": "2026-12-13T07:40:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "SUIUSDT",
+      "day": "2026-12-13",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-085",
+          "symbol": "SUIUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-13T09:00:00.000Z",
+          "windowEnd": "2026-12-13T15:00:00.000Z",
+          "anchorIndex": 63,
+          "anchorBarStart": "2026-12-13T14:15:00.000Z",
+          "anchorBarClose": "2026-12-13T14:20:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    },
+    {
+      "symbol": "UAIUSDT",
+      "day": "2026-12-13",
+      "positive": [],
+      "controls": [
+        {
+          "sampleId": "CTRL-019",
+          "symbol": "UAIUSDT",
+          "timeframe": "5m",
+          "windowStart": "2026-12-13T05:35:00.000Z",
+          "windowEnd": "2026-12-13T11:35:00.000Z",
+          "anchorIndex": 38,
+          "anchorBarStart": "2026-12-13T08:45:00.000Z",
+          "anchorBarClose": "2026-12-13T08:50:00.000Z",
+          "directionPolicy": "evaluate both long and short; sample counts as accepted if either direction passes"
+        }
+      ]
+    }
+  ]
+}

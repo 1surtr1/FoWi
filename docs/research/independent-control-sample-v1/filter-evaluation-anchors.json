@@ -935,15 +935,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-04T22:39:27+00:00",
-          "signalBarStart": "2026-12-04T22:30:00.000Z",
-          "signalBarClose": "2026-12-04T22:45:00.000Z",
+          "signalBarStart": "2026-12-04T22:15:00.000Z",
+          "signalBarClose": "2026-12-04T22:30:00.000Z",
           "previousClose": 0.020576,
           "levels": [
             0.018174,
             0.019
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -959,15 +960,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-04T21:30:08+00:00",
-          "signalBarStart": "2026-12-04T21:30:00.000Z",
-          "signalBarClose": "2026-12-04T21:45:00.000Z",
+          "signalBarStart": "2026-12-04T21:15:00.000Z",
+          "signalBarClose": "2026-12-04T21:30:00.000Z",
           "previousClose": 5.855,
           "levels": [
             5.668,
             5.706
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1109,15 +1111,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-05T07:25:58+00:00",
-          "signalBarStart": "2026-12-05T07:15:00.000Z",
-          "signalBarClose": "2026-12-05T07:30:00.000Z",
+          "signalBarStart": "2026-12-05T07:00:00.000Z",
+          "signalBarClose": "2026-12-05T07:15:00.000Z",
           "previousClose": 0.10596,
           "levels": [
             0.11057,
             0.10944
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         },
         {
           "postId": 4043,
@@ -1126,15 +1129,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-05T14:11:11+00:00",
-          "signalBarStart": "2026-12-05T14:00:00.000Z",
-          "signalBarClose": "2026-12-05T14:15:00.000Z",
+          "signalBarStart": "2026-12-05T13:45:00.000Z",
+          "signalBarClose": "2026-12-05T14:00:00.000Z",
           "previousClose": 0.10251,
           "levels": [
             0.11057,
             0.10944
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1150,15 +1154,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-06T00:16:20+00:00",
-          "signalBarStart": "2026-12-06T00:15:00.000Z",
-          "signalBarClose": "2026-12-06T00:20:00.000Z",
+          "signalBarStart": "2026-12-06T00:10:00.000Z",
+          "signalBarClose": "2026-12-06T00:15:00.000Z",
           "previousClose": 0.10204,
           "levels": [
             0.10356,
             0.10341
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1282,15 +1287,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-07T14:35:31+00:00",
-          "signalBarStart": "2026-12-07T14:35:00.000Z",
-          "signalBarClose": "2026-12-07T14:40:00.000Z",
+          "signalBarStart": "2026-12-07T14:30:00.000Z",
+          "signalBarClose": "2026-12-07T14:35:00.000Z",
           "previousClose": 45.52,
           "levels": [
             45.85,
             45.82
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1306,15 +1312,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-07T04:50:43+00:00",
-          "signalBarStart": "2026-12-07T04:50:00.000Z",
-          "signalBarClose": "2026-12-07T04:55:00.000Z",
+          "signalBarStart": "2026-12-07T04:45:00.000Z",
+          "signalBarClose": "2026-12-07T04:50:00.000Z",
           "previousClose": 62.849,
           "levels": [
             63.339,
             63.326
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1330,15 +1337,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-07T01:01:36+00:00",
-          "signalBarStart": "2026-12-07T01:00:00.000Z",
-          "signalBarClose": "2026-12-07T01:15:00.000Z",
+          "signalBarStart": "2026-12-07T00:45:00.000Z",
+          "signalBarClose": "2026-12-07T01:00:00.000Z",
           "previousClose": 718.39,
           "levels": [
             703.79,
             706.76
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1354,15 +1362,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-07T00:11:26+00:00",
-          "signalBarStart": "2026-12-07T00:10:00.000Z",
-          "signalBarClose": "2026-12-07T00:15:00.000Z",
+          "signalBarStart": "2026-12-07T00:05:00.000Z",
+          "signalBarClose": "2026-12-07T00:10:00.000Z",
           "previousClose": 132.14,
           "levels": [
             130.94,
             131.26
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1378,15 +1387,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-08T23:38:12+00:00",
-          "signalBarStart": "2026-12-08T23:35:00.000Z",
-          "signalBarClose": "2026-12-08T23:40:00.000Z",
+          "signalBarStart": "2026-12-08T23:30:00.000Z",
+          "signalBarClose": "2026-12-08T23:35:00.000Z",
           "previousClose": 32.19,
           "levels": [
             31.64,
             31.73
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1420,15 +1430,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-09T11:14:30+00:00",
-          "signalBarStart": "2026-12-09T11:10:00.000Z",
-          "signalBarClose": "2026-12-09T11:15:00.000Z",
+          "signalBarStart": "2026-12-09T11:05:00.000Z",
+          "signalBarClose": "2026-12-09T11:10:00.000Z",
           "previousClose": 7.174,
           "levels": [
             7.064,
             7.082
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1444,15 +1455,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-09T13:38:07+00:00",
-          "signalBarStart": "2026-12-09T13:30:00.000Z",
-          "signalBarClose": "2026-12-09T13:45:00.000Z",
+          "signalBarStart": "2026-12-09T13:15:00.000Z",
+          "signalBarClose": "2026-12-09T13:30:00.000Z",
           "previousClose": 62.32,
           "levels": [
             62.97,
             62.93
           ],
           "ohlcvAvailable": true,
-          "policyEligible": false
+          "policyEligible": false,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1468,15 +1480,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-09T20:16:49+00:00",
-          "signalBarStart": "2026-12-09T20:15:00.000Z",
-          "signalBarClose": "2026-12-09T20:30:00.000Z",
+          "signalBarStart": "2026-12-09T20:00:00.000Z",
+          "signalBarClose": "2026-12-09T20:15:00.000Z",
           "previousClose": 46.04,
           "levels": [
             47.53,
             47.48
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1492,15 +1505,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-09T20:16:49+00:00",
-          "signalBarStart": "2026-12-09T20:15:00.000Z",
-          "signalBarClose": "2026-12-09T20:30:00.000Z",
+          "signalBarStart": "2026-12-09T20:00:00.000Z",
+          "signalBarClose": "2026-12-09T20:15:00.000Z",
           "previousClose": 47.92,
           "levels": [
             46.41,
             46.49
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1516,15 +1530,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-09T19:24:56+00:00",
-          "signalBarStart": "2026-12-09T19:15:00.000Z",
-          "signalBarClose": "2026-12-09T19:30:00.000Z",
+          "signalBarStart": "2026-12-09T19:00:00.000Z",
+          "signalBarClose": "2026-12-09T19:15:00.000Z",
           "previousClose": 744.98,
           "levels": [
             721.7,
             727.66
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1540,15 +1555,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-10T13:30:59+00:00",
-          "signalBarStart": "2026-12-10T13:30:00.000Z",
-          "signalBarClose": "2026-12-10T13:35:00.000Z",
+          "signalBarStart": "2026-12-10T13:25:00.000Z",
+          "signalBarClose": "2026-12-10T13:30:00.000Z",
           "previousClose": 0.0036721,
           "levels": [
             0.0037461,
             0.0037436
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1564,15 +1580,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-10T14:06:30+00:00",
-          "signalBarStart": "2026-12-10T14:05:00.000Z",
-          "signalBarClose": "2026-12-10T14:10:00.000Z",
+          "signalBarStart": "2026-12-10T14:00:00.000Z",
+          "signalBarClose": "2026-12-10T14:05:00.000Z",
           "previousClose": 428.51,
           "levels": [
             422.34,
             423.38
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1606,15 +1623,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-10T13:51:27+00:00",
-          "signalBarStart": "2026-12-10T13:50:00.000Z",
-          "signalBarClose": "2026-12-10T13:55:00.000Z",
+          "signalBarStart": "2026-12-10T13:45:00.000Z",
+          "signalBarClose": "2026-12-10T13:50:00.000Z",
           "previousClose": 150.56,
           "levels": [
             148.27,
             149.04
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1630,15 +1648,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-10T14:30:47+00:00",
-          "signalBarStart": "2026-12-10T14:30:00.000Z",
-          "signalBarClose": "2026-12-10T14:45:00.000Z",
+          "signalBarStart": "2026-12-10T14:15:00.000Z",
+          "signalBarClose": "2026-12-10T14:30:00.000Z",
           "previousClose": 726.51,
           "levels": [
             755.7,
             750.54
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         },
         {
           "postId": 4105,
@@ -1647,15 +1666,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-10T18:40:55+00:00",
-          "signalBarStart": "2026-12-10T18:40:00.000Z",
-          "signalBarClose": "2026-12-10T18:45:00.000Z",
+          "signalBarStart": "2026-12-10T18:35:00.000Z",
+          "signalBarClose": "2026-12-10T18:40:00.000Z",
           "previousClose": 722.65,
           "levels": [
             712.86,
             715.21
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1671,15 +1691,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-10T19:05:50+00:00",
-          "signalBarStart": "2026-12-10T19:05:00.000Z",
-          "signalBarClose": "2026-12-10T19:10:00.000Z",
+          "signalBarStart": "2026-12-10T19:00:00.000Z",
+          "signalBarClose": "2026-12-10T19:05:00.000Z",
           "previousClose": 12.44,
           "levels": [
             12.23,
             12.28
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1695,15 +1716,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-10T12:13:56+00:00",
-          "signalBarStart": "2026-12-10T12:10:00.000Z",
-          "signalBarClose": "2026-12-10T12:15:00.000Z",
+          "signalBarStart": "2026-12-10T12:05:00.000Z",
+          "signalBarClose": "2026-12-10T12:10:00.000Z",
           "previousClose": 3.375,
           "levels": [
             3.426,
             3.421
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1737,15 +1759,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-10T13:48:18+00:00",
-          "signalBarStart": "2026-12-10T13:45:00.000Z",
-          "signalBarClose": "2026-12-10T13:50:00.000Z",
+          "signalBarStart": "2026-12-10T13:40:00.000Z",
+          "signalBarClose": "2026-12-10T13:45:00.000Z",
           "previousClose": 45.67,
           "levels": [
             44.91,
             45
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1761,15 +1784,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-11T14:36:11+00:00",
-          "signalBarStart": "2026-12-11T14:35:00.000Z",
-          "signalBarClose": "2026-12-11T14:40:00.000Z",
+          "signalBarStart": "2026-12-11T14:30:00.000Z",
+          "signalBarClose": "2026-12-11T14:35:00.000Z",
           "previousClose": 88.52,
           "levels": [
             87.01,
             87.02
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1785,15 +1809,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-11T14:42:20+00:00",
-          "signalBarStart": "2026-12-11T14:40:00.000Z",
-          "signalBarClose": "2026-12-11T14:45:00.000Z",
+          "signalBarStart": "2026-12-11T14:35:00.000Z",
+          "signalBarClose": "2026-12-11T14:40:00.000Z",
           "previousClose": 83.98,
           "levels": [
             82.76,
             83.02
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1809,15 +1834,16 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-11T14:59:36+00:00",
-          "signalBarStart": "2026-12-11T14:55:00.000Z",
-          "signalBarClose": "2026-12-11T15:00:00.000Z",
+          "signalBarStart": "2026-12-11T14:50:00.000Z",
+          "signalBarClose": "2026-12-11T14:55:00.000Z",
           "previousClose": 14.65,
           "levels": [
             13.67,
             13.74
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1833,8 +1859,8 @@
           "direction": "short",
           "expectedSide": "support",
           "publishedAt": "2026-12-11T02:43:33+00:00",
-          "signalBarStart": "2026-12-11T02:30:00.000Z",
-          "signalBarClose": "2026-12-11T02:45:00.000Z",
+          "signalBarStart": "2026-12-11T02:15:00.000Z",
+          "signalBarClose": "2026-12-11T02:30:00.000Z",
           "previousClose": 745.78,
           "levels": [
             721.7,
@@ -1842,7 +1868,8 @@
             729.75
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []
@@ -1858,15 +1885,16 @@
           "direction": "long",
           "expectedSide": "resistance",
           "publishedAt": "2026-12-12T00:20:46+00:00",
-          "signalBarStart": "2026-12-12T00:20:00.000Z",
-          "signalBarClose": "2026-12-12T00:25:00.000Z",
+          "signalBarStart": "2026-12-12T00:15:00.000Z",
+          "signalBarClose": "2026-12-12T00:20:00.000Z",
           "previousClose": 31.88,
           "levels": [
             32.3,
             32.18
           ],
           "ohlcvAvailable": true,
-          "policyEligible": true
+          "policyEligible": true,
+          "previousClosedBarVerified": true
         }
       ],
       "controls": []

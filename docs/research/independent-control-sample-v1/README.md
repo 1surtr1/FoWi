@@ -56,6 +56,12 @@ The feature definitions are consistent across all 100 rows in the merged feature
 - `ohlcv/` — 11 raw CSV shards of historical Binance Futures klines.
 - `features/` — intermediate feature shards retained for auditability.
 
-## Next research step
 
-Freeze the exact FoWi filter thresholds, then run them across all 100 controls and the 117 alert windows with the same feature definitions and forward-label rules. Add verified full zero-alert days only after obtaining a complete Telegram channel export for a date range that actually contains such days.
+## Frozen filter evaluation (19 Dec 2026)
+
+- 55/55 observations calculated: 28 Digash 5m/15m posts and 27 random control points.
+- Primary cohort excludes one policy-ineligible 15m post: 27 eligible positives vs 27 controls.
+- Best available pre-set filter by balanced accuracy: `volume_RVOL_ge_1.5` (85.2% specificity, 14.8% FPR, 55.6% sensitivity).
+- `flow_VWAP_BTC_regime` accepted 0/27 controls but retained only 3/27 positives; it is highly restrictive, not a demonstrated edge.
+- The historical bookDepth filter selected in the older train/holdout experiment remains untestable here because historical depth snapshots are unavailable.
+- See [filter-evaluation-results.md](filter-evaluation-results.md), [filter-evaluation-results.json](filter-evaluation-results.json), and [features/filter-evaluation-observations.csv](features/filter-evaluation-observations.csv) for the full metrics and row-level observations.

@@ -1,0 +1,2572 @@
+[
+  {
+    "symbol": "EVAAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-25",
+    "anchorPostId": 3882,
+    "postMs": 1795642410000,
+    "endTime": 1795642379999,
+    "startTime": 1795552379999,
+    "limit": 1500
+  },
+  {
+    "symbol": "OPGUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-25",
+    "anchorPostId": 3883,
+    "postMs": 1795643197000,
+    "endTime": 1795643159999,
+    "startTime": 1795553159999,
+    "limit": 1500
+  },
+  {
+    "symbol": "AKEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-26",
+    "anchorPostId": 3887,
+    "postMs": 1795697469000,
+    "endTime": 1795697459999,
+    "startTime": 1795607459999,
+    "limit": 1500
+  },
+  {
+    "symbol": "KORUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-26",
+    "anchorPostId": 3884,
+    "postMs": 1795651578000,
+    "endTime": 1795651559999,
+    "startTime": 1795561559999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MANTRAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-26",
+    "anchorPostId": 3891,
+    "postMs": 1795723521000,
+    "endTime": 1795723499999,
+    "startTime": 1795633499999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MMTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-26",
+    "anchorPostId": 3885,
+    "postMs": 1795656490000,
+    "endTime": 1795656479999,
+    "startTime": 1795566479999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-26",
+    "anchorPostId": 3886,
+    "postMs": 1795669583000,
+    "endTime": 1795669559999,
+    "startTime": 1795579559999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PIEVERSEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-26",
+    "anchorPostId": 3888,
+    "postMs": 1795698562000,
+    "endTime": 1795698539999,
+    "startTime": 1795608539999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNXXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-26",
+    "anchorPostId": 3890,
+    "postMs": 1795708626000,
+    "endTime": 1795708619999,
+    "startTime": 1795618619999,
+    "limit": 1500
+  },
+  {
+    "symbol": "KORUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3901,
+    "postMs": 1795793946000,
+    "endTime": 1795793939999,
+    "startTime": 1795703939999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MRVLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3902,
+    "postMs": 1795802161000,
+    "endTime": 1795802159999,
+    "startTime": 1795712159999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SEIUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3895,
+    "postMs": 1795748002000,
+    "endTime": 1795747979999,
+    "startTime": 1795657979999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SKHYNIXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3900,
+    "postMs": 1795793946000,
+    "endTime": 1795793939999,
+    "startTime": 1795703939999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNDKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3899,
+    "postMs": 1795792445000,
+    "endTime": 1795792439999,
+    "startTime": 1795702439999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3892,
+    "postMs": 1795738688000,
+    "endTime": 1795738679999,
+    "startTime": 1795648679999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3893,
+    "postMs": 1795738688000,
+    "endTime": 1795738679999,
+    "startTime": 1795648679999,
+    "limit": 1500
+  },
+  {
+    "symbol": "XMRUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3894,
+    "postMs": 1795740276000,
+    "endTime": 1795740239999,
+    "startTime": 1795650239999,
+    "limit": 1500
+  },
+  {
+    "symbol": "AMDUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3897,
+    "postMs": 1795790348000,
+    "endTime": 1795790099999,
+    "startTime": 1795340099999,
+    "limit": 1500
+  },
+  {
+    "symbol": "INTCUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3898,
+    "postMs": 1795790802000,
+    "endTime": 1795790699999,
+    "startTime": 1795340699999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PIEVERSEUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-11-27",
+    "anchorPostId": 3896,
+    "postMs": 1795756016000,
+    "endTime": 1795755899999,
+    "startTime": 1795305899999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BLESSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-28",
+    "anchorPostId": 3909,
+    "postMs": 1795880892000,
+    "endTime": 1795880879999,
+    "startTime": 1795790879999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BLURUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-28",
+    "anchorPostId": 3910,
+    "postMs": 1795902985000,
+    "endTime": 1795902959999,
+    "startTime": 1795812959999,
+    "limit": 1500
+  },
+  {
+    "symbol": "LISTAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-28",
+    "anchorPostId": 3905,
+    "postMs": 1795844381000,
+    "endTime": 1795844339999,
+    "startTime": 1795754339999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MMTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-28",
+    "anchorPostId": 3912,
+    "postMs": 1795903531000,
+    "endTime": 1795903499999,
+    "startTime": 1795813499999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PIEVERSEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-28",
+    "anchorPostId": 3904,
+    "postMs": 1795837023000,
+    "endTime": 1795837019999,
+    "startTime": 1795747019999,
+    "limit": 1500
+  },
+  {
+    "symbol": "THEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-28",
+    "anchorPostId": 3908,
+    "postMs": 1795870375000,
+    "endTime": 1795870319999,
+    "startTime": 1795780319999,
+    "limit": 1500
+  },
+  {
+    "symbol": "TRUMPUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-28",
+    "anchorPostId": 3906,
+    "postMs": 1795867327000,
+    "endTime": 1795867319999,
+    "startTime": 1795777319999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PORTALUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-11-28",
+    "anchorPostId": 3911,
+    "postMs": 1795903405000,
+    "endTime": 1795903199999,
+    "startTime": 1795453199999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ACEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-29",
+    "anchorPostId": 3915,
+    "postMs": 1795954637000,
+    "endTime": 1795954619999,
+    "startTime": 1795864619999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PORTALUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-29",
+    "anchorPostId": 3913,
+    "postMs": 1795921858000,
+    "endTime": 1795921799999,
+    "startTime": 1795831799999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PIEVERSEUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-11-29",
+    "anchorPostId": 3914,
+    "postMs": 1795938080000,
+    "endTime": 1795937999999,
+    "startTime": 1795487999999,
+    "limit": 1500
+  },
+  {
+    "symbol": "AMDUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3930,
+    "postMs": 1796055542000,
+    "endTime": 1796055539999,
+    "startTime": 1795965539999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BTWUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3920,
+    "postMs": 1796030326000,
+    "endTime": 1796030279999,
+    "startTime": 1795940279999,
+    "limit": 1500
+  },
+  {
+    "symbol": "CRCLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3924,
+    "postMs": 1796049143000,
+    "endTime": 1796049119999,
+    "startTime": 1795959119999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ELSAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3918,
+    "postMs": 1796028390000,
+    "endTime": 1796028359999,
+    "startTime": 1795938359999,
+    "limit": 1500
+  },
+  {
+    "symbol": "KORUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3926,
+    "postMs": 1796050104000,
+    "endTime": 1796050079999,
+    "startTime": 1795960079999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PIEVERSEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3931,
+    "postMs": 1796068717000,
+    "endTime": 1796068679999,
+    "startTime": 1795978679999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SKHYNIXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3928,
+    "postMs": 1796054120000,
+    "endTime": 1796054099999,
+    "startTime": 1795964099999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNDKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3922,
+    "postMs": 1796034887000,
+    "endTime": 1796034839999,
+    "startTime": 1795944839999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNXXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3923,
+    "postMs": 1796045574000,
+    "endTime": 1796045519999,
+    "startTime": 1795955519999,
+    "limit": 1500
+  },
+  {
+    "symbol": "TRUMPUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3917,
+    "postMs": 1796016678000,
+    "endTime": 1796016659999,
+    "startTime": 1795926659999,
+    "limit": 1500
+  },
+  {
+    "symbol": "XMRUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3933,
+    "postMs": 1796074667000,
+    "endTime": 1796074619999,
+    "startTime": 1795984619999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ZECUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3929,
+    "postMs": 1796054197000,
+    "endTime": 1796054159999,
+    "startTime": 1795964159999,
+    "limit": 1500
+  },
+  {
+    "symbol": "LITUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3932,
+    "postMs": 1796070938000,
+    "endTime": 1796070899999,
+    "startTime": 1795620899999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MSTRUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3934,
+    "postMs": 1796076635000,
+    "endTime": 1796076599999,
+    "startTime": 1795626599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PIEVERSEUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-11-30",
+    "anchorPostId": 3921,
+    "postMs": 1796034702000,
+    "endTime": 1796034599999,
+    "startTime": 1795584599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ADAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3949,
+    "postMs": 1796140101000,
+    "endTime": 1796140079999,
+    "startTime": 1796050079999,
+    "limit": 1500
+  },
+  {
+    "symbol": "AGTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3954,
+    "postMs": 1796165500000,
+    "endTime": 1796165459999,
+    "startTime": 1796075459999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ANTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3943,
+    "postMs": 1796119822000,
+    "endTime": 1796119799999,
+    "startTime": 1796029799999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BLESSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3952,
+    "postMs": 1796147491000,
+    "endTime": 1796147459999,
+    "startTime": 1796057459999,
+    "limit": 1500
+  },
+  {
+    "symbol": "EVAAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3944,
+    "postMs": 1796129215000,
+    "endTime": 1796129159999,
+    "startTime": 1796039159999,
+    "limit": 1500
+  },
+  {
+    "symbol": "LITUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3945,
+    "postMs": 1796134860000,
+    "endTime": 1796134859999,
+    "startTime": 1796044859999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MRVLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3950,
+    "postMs": 1796145023000,
+    "endTime": 1796144999999,
+    "startTime": 1796054999999,
+    "limit": 1500
+  },
+  {
+    "symbol": "NBISUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3936,
+    "postMs": 1796091013000,
+    "endTime": 1796090999999,
+    "startTime": 1796000999999,
+    "limit": 1500
+  },
+  {
+    "symbol": "REUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3941,
+    "postMs": 1796115081000,
+    "endTime": 1796115059999,
+    "startTime": 1796025059999,
+    "limit": 1500
+  },
+  {
+    "symbol": "RIVERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3953,
+    "postMs": 1796156032000,
+    "endTime": 1796155979999,
+    "startTime": 1796065979999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNDKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3937,
+    "postMs": 1796091145000,
+    "endTime": 1796091119999,
+    "startTime": 1796001119999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNXXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3938,
+    "postMs": 1796091389000,
+    "endTime": 1796091359999,
+    "startTime": 1796001359999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3935,
+    "postMs": 1796083651000,
+    "endTime": 1796083619999,
+    "startTime": 1795993619999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SUIUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3946,
+    "postMs": 1796136556000,
+    "endTime": 1796136539999,
+    "startTime": 1796046539999,
+    "limit": 1500
+  },
+  {
+    "symbol": "TRUMPUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3942,
+    "postMs": 1796117681000,
+    "endTime": 1796117639999,
+    "startTime": 1796027639999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ZECUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-01",
+    "anchorPostId": 3951,
+    "postMs": 1796147116000,
+    "endTime": 1796147099999,
+    "startTime": 1795697099999,
+    "limit": 1500
+  },
+  {
+    "symbol": "1000PEPEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-02",
+    "anchorPostId": 3961,
+    "postMs": 1796224350000,
+    "endTime": 1796224319999,
+    "startTime": 1796134319999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ANTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-02",
+    "anchorPostId": 3962,
+    "postMs": 1796229068000,
+    "endTime": 1796229059999,
+    "startTime": 1796139059999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BLESSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-02",
+    "anchorPostId": 3963,
+    "postMs": 1796235480000,
+    "endTime": 1796235479999,
+    "startTime": 1796145479999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BTWUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-02",
+    "anchorPostId": 3964,
+    "postMs": 1796253142000,
+    "endTime": 1796253119999,
+    "startTime": 1796163119999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MVLLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-02",
+    "anchorPostId": 3956,
+    "postMs": 1796203995000,
+    "endTime": 1796203979999,
+    "startTime": 1796113979999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PIEVERSEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-02",
+    "anchorPostId": 3958,
+    "postMs": 1796211585000,
+    "endTime": 1796211539999,
+    "startTime": 1796121539999,
+    "limit": 1500
+  },
+  {
+    "symbol": "KORUUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-02",
+    "anchorPostId": 3957,
+    "postMs": 1796205314000,
+    "endTime": 1796205299999,
+    "startTime": 1795755299999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SKHYNIXUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-02",
+    "anchorPostId": 3959,
+    "postMs": 1796223182000,
+    "endTime": 1796222999999,
+    "startTime": 1795772999999,
+    "limit": 1500
+  },
+  {
+    "symbol": "AGTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3967,
+    "postMs": 1796267097000,
+    "endTime": 1796267039999,
+    "startTime": 1796177039999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3988,
+    "postMs": 1796317636000,
+    "endTime": 1796317619999,
+    "startTime": 1796227619999,
+    "limit": 1500
+  },
+  {
+    "symbol": "CBRSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3978,
+    "postMs": 1796294978000,
+    "endTime": 1796294939999,
+    "startTime": 1796204939999,
+    "limit": 1500
+  },
+  {
+    "symbol": "CRWVUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3975,
+    "postMs": 1796289431000,
+    "endTime": 1796289419999,
+    "startTime": 1796199419999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FILUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3977,
+    "postMs": 1796290005000,
+    "endTime": 1796289959999,
+    "startTime": 1796199959999,
+    "limit": 1500
+  },
+  {
+    "symbol": "KORUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3965,
+    "postMs": 1796257290000,
+    "endTime": 1796257259999,
+    "startTime": 1796167259999,
+    "limit": 1500
+  },
+  {
+    "symbol": "LINKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3995,
+    "postMs": 1796336990000,
+    "endTime": 1796336939999,
+    "startTime": 1796246939999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MARSCOINUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3970,
+    "postMs": 1796268972000,
+    "endTime": 1796268959999,
+    "startTime": 1796178959999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MEMEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3989,
+    "postMs": 1796319294000,
+    "endTime": 1796319239999,
+    "startTime": 1796229239999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3992,
+    "postMs": 1796332835000,
+    "endTime": 1796332799999,
+    "startTime": 1796242799999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3976,
+    "postMs": 1796289560000,
+    "endTime": 1796289539999,
+    "startTime": 1796199539999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNDKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3991,
+    "postMs": 1796332387000,
+    "endTime": 1796332379999,
+    "startTime": 1796242379999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNXXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3968,
+    "postMs": 1796267173000,
+    "endTime": 1796267159999,
+    "startTime": 1796177159999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3969,
+    "postMs": 1796267233000,
+    "endTime": 1796267219999,
+    "startTime": 1796177219999,
+    "limit": 1500
+  },
+  {
+    "symbol": "TAOUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3996,
+    "postMs": 1796336990000,
+    "endTime": 1796336939999,
+    "startTime": 1796246939999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ZECUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3979,
+    "postMs": 1796297647000,
+    "endTime": 1796297639999,
+    "startTime": 1796207639999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ARBUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3983,
+    "postMs": 1796307663000,
+    "endTime": 1796307599999,
+    "startTime": 1795857599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "TSLAUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-03",
+    "anchorPostId": 3984,
+    "postMs": 1796310838000,
+    "endTime": 1796310599999,
+    "startTime": 1795860599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "1000PEPEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4000,
+    "postMs": 1796351605000,
+    "endTime": 1796351579999,
+    "startTime": 1796261579999,
+    "limit": 1500
+  },
+  {
+    "symbol": "AAVEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4006,
+    "postMs": 1796382907000,
+    "endTime": 1796382899999,
+    "startTime": 1796292899999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ADAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 3998,
+    "postMs": 1796350177000,
+    "endTime": 1796350139999,
+    "startTime": 1796260139999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ANTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4003,
+    "postMs": 1796376940000,
+    "endTime": 1796376899999,
+    "startTime": 1796286899999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ARBUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4022,
+    "postMs": 1796414757000,
+    "endTime": 1796414699999,
+    "startTime": 1796324699999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ASTERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4013,
+    "postMs": 1796394531000,
+    "endTime": 1796394479999,
+    "startTime": 1796304479999,
+    "limit": 1500
+  },
+  {
+    "symbol": "DOTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4010,
+    "postMs": 1796389581000,
+    "endTime": 1796389559999,
+    "startTime": 1796299559999,
+    "limit": 1500
+  },
+  {
+    "symbol": "EWYUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4015,
+    "postMs": 1796399754000,
+    "endTime": 1796399699999,
+    "startTime": 1796309699999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FILUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4004,
+    "postMs": 1796382184000,
+    "endTime": 1796382179999,
+    "startTime": 1796292179999,
+    "limit": 1500
+  },
+  {
+    "symbol": "HYPEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4016,
+    "postMs": 1796402246000,
+    "endTime": 1796402219999,
+    "startTime": 1796312219999,
+    "limit": 1500
+  },
+  {
+    "symbol": "IDOLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4025,
+    "postMs": 1796423312000,
+    "endTime": 1796423279999,
+    "startTime": 1796333279999,
+    "limit": 1500
+  },
+  {
+    "symbol": "INJUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4009,
+    "postMs": 1796387010000,
+    "endTime": 1796386979999,
+    "startTime": 1796296979999,
+    "limit": 1500
+  },
+  {
+    "symbol": "KORUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4017,
+    "postMs": 1796402427000,
+    "endTime": 1796402399999,
+    "startTime": 1796312399999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MEMEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4007,
+    "postMs": 1796383347000,
+    "endTime": 1796383319999,
+    "startTime": 1796293319999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNDKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4002,
+    "postMs": 1796375001000,
+    "endTime": 1796374979999,
+    "startTime": 1796284979999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNXXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 3997,
+    "postMs": 1796345717000,
+    "endTime": 1796345699999,
+    "startTime": 1796255699999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4008,
+    "postMs": 1796386273000,
+    "endTime": 1796386259999,
+    "startTime": 1796296259999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4020,
+    "postMs": 1796412636000,
+    "endTime": 1796412599999,
+    "startTime": 1796322599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SUIUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 3999,
+    "postMs": 1796350177000,
+    "endTime": 1796350139999,
+    "startTime": 1796260139999,
+    "limit": 1500
+  },
+  {
+    "symbol": "TRUMPUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4024,
+    "postMs": 1796421427000,
+    "endTime": 1796421419999,
+    "startTime": 1796331419999,
+    "limit": 1500
+  },
+  {
+    "symbol": "UNIUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4011,
+    "postMs": 1796391631000,
+    "endTime": 1796391599999,
+    "startTime": 1796301599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "AGTUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-04",
+    "anchorPostId": 4001,
+    "postMs": 1796369152000,
+    "endTime": 1796369099999,
+    "startTime": 1795919099999,
+    "limit": 1500
+  },
+  {
+    "symbol": "1000PEPEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4038,
+    "postMs": 1796465362000,
+    "endTime": 1796465339999,
+    "startTime": 1796375339999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ADAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4037,
+    "postMs": 1796465173000,
+    "endTime": 1796465159999,
+    "startTime": 1796375159999,
+    "limit": 1500
+  },
+  {
+    "symbol": "COMPUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4033,
+    "postMs": 1796460248000,
+    "endTime": 1796460239999,
+    "startTime": 1796370239999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FIGHTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4045,
+    "postMs": 1796500401000,
+    "endTime": 1796500379999,
+    "startTime": 1796410379999,
+    "limit": 1500
+  },
+  {
+    "symbol": "LINKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4030,
+    "postMs": 1796451824000,
+    "endTime": 1796451779999,
+    "startTime": 1796361779999,
+    "limit": 1500
+  },
+  {
+    "symbol": "LITUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4047,
+    "postMs": 1796508754000,
+    "endTime": 1796508719999,
+    "startTime": 1796418719999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MSTRUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4032,
+    "postMs": 1796459547000,
+    "endTime": 1796459519999,
+    "startTime": 1796369519999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ONDOUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4036,
+    "postMs": 1796462379000,
+    "endTime": 1796462339999,
+    "startTime": 1796372339999,
+    "limit": 1500
+  },
+  {
+    "symbol": "RIVERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4044,
+    "postMs": 1796480375000,
+    "endTime": 1796480339999,
+    "startTime": 1796390339999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNDKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4042,
+    "postMs": 1796469477000,
+    "endTime": 1796469419999,
+    "startTime": 1796379419999,
+    "limit": 1500
+  },
+  {
+    "symbol": "STRKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4034,
+    "postMs": 1796460961000,
+    "endTime": 1796460959999,
+    "startTime": 1796370959999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SUIUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4035,
+    "postMs": 1796462338000,
+    "endTime": 1796462279999,
+    "startTime": 1796372279999,
+    "limit": 1500
+  },
+  {
+    "symbol": "TAOUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4040,
+    "postMs": 1796466575000,
+    "endTime": 1796466539999,
+    "startTime": 1796376539999,
+    "limit": 1500
+  },
+  {
+    "symbol": "XMRUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4029,
+    "postMs": 1796440477000,
+    "endTime": 1796440439999,
+    "startTime": 1796350439999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ZECUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-05",
+    "anchorPostId": 4046,
+    "postMs": 1796505590000,
+    "endTime": 1796505539999,
+    "startTime": 1796415539999,
+    "limit": 1500
+  },
+  {
+    "symbol": "1000PEPEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4059,
+    "postMs": 1796584078000,
+    "endTime": 1796584019999,
+    "startTime": 1796494019999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ALGOUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4058,
+    "postMs": 1796543615000,
+    "endTime": 1796543579999,
+    "startTime": 1796453579999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ARBUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4049,
+    "postMs": 1796516180000,
+    "endTime": 1796516159999,
+    "startTime": 1796426159999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BULLAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4056,
+    "postMs": 1796531323000,
+    "endTime": 1796531279999,
+    "startTime": 1796441279999,
+    "limit": 1500
+  },
+  {
+    "symbol": "CKBUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4060,
+    "postMs": 1796587774000,
+    "endTime": 1796587739999,
+    "startTime": 1796497739999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FILUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4051,
+    "postMs": 1796516251000,
+    "endTime": 1796516219999,
+    "startTime": 1796426219999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PUMPUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4048,
+    "postMs": 1796515416000,
+    "endTime": 1796515379999,
+    "startTime": 1796425379999,
+    "limit": 1500
+  },
+  {
+    "symbol": "RIVERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4052,
+    "postMs": 1796523398000,
+    "endTime": 1796523359999,
+    "startTime": 1796433359999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4054,
+    "postMs": 1796524684000,
+    "endTime": 1796524679999,
+    "startTime": 1796434679999,
+    "limit": 1500
+  },
+  {
+    "symbol": "WLDUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4055,
+    "postMs": 1796529753000,
+    "endTime": 1796529719999,
+    "startTime": 1796439719999,
+    "limit": 1500
+  },
+  {
+    "symbol": "XMRUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4057,
+    "postMs": 1796536564000,
+    "endTime": 1796536559999,
+    "startTime": 1796446559999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ARBUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-06",
+    "anchorPostId": 4050,
+    "postMs": 1796516180000,
+    "endTime": 1796516099999,
+    "startTime": 1796066099999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ANTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-07",
+    "anchorPostId": 4066,
+    "postMs": 1796637075000,
+    "endTime": 1796637059999,
+    "startTime": 1796547059999,
+    "limit": 1500
+  },
+  {
+    "symbol": "EVAAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-07",
+    "anchorPostId": 4065,
+    "postMs": 1796632126000,
+    "endTime": 1796632079999,
+    "startTime": 1796542079999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MSTRUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-07",
+    "anchorPostId": 4067,
+    "postMs": 1796639768000,
+    "endTime": 1796639759999,
+    "startTime": 1796549759999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNXXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-07",
+    "anchorPostId": 4071,
+    "postMs": 1796682894000,
+    "endTime": 1796682839999,
+    "startTime": 1796592839999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-07",
+    "anchorPostId": 4070,
+    "postMs": 1796673541000,
+    "endTime": 1796673539999,
+    "startTime": 1796583539999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-07",
+    "anchorPostId": 4069,
+    "postMs": 1796672529000,
+    "endTime": 1796672519999,
+    "startTime": 1796582519999,
+    "limit": 1500
+  },
+  {
+    "symbol": "CRCLUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-07",
+    "anchorPostId": 4068,
+    "postMs": 1796654131000,
+    "endTime": 1796654099999,
+    "startTime": 1796204099999,
+    "limit": 1500
+  },
+  {
+    "symbol": "HYPEUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-07",
+    "anchorPostId": 4064,
+    "postMs": 1796619043000,
+    "endTime": 1796618999999,
+    "startTime": 1796168999999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SKHYUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-07",
+    "anchorPostId": 4062,
+    "postMs": 1796602286000,
+    "endTime": 1796602199999,
+    "startTime": 1796152199999,
+    "limit": 1500
+  },
+  {
+    "symbol": "1000PEPEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-08",
+    "anchorPostId": 4077,
+    "postMs": 1796746402000,
+    "endTime": 1796746379999,
+    "startTime": 1796656379999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ALGOUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-08",
+    "anchorPostId": 4073,
+    "postMs": 1796712104000,
+    "endTime": 1796712059999,
+    "startTime": 1796622059999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BLESSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-08",
+    "anchorPostId": 4076,
+    "postMs": 1796731454000,
+    "endTime": 1796731439999,
+    "startTime": 1796641439999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FIGHTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-08",
+    "anchorPostId": 4074,
+    "postMs": 1796726926000,
+    "endTime": 1796726879999,
+    "startTime": 1796636879999,
+    "limit": 1500
+  },
+  {
+    "symbol": "INITUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-08",
+    "anchorPostId": 4078,
+    "postMs": 1796768041000,
+    "endTime": 1796768039999,
+    "startTime": 1796678039999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNDKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-08",
+    "anchorPostId": 4072,
+    "postMs": 1796689659000,
+    "endTime": 1796689619999,
+    "startTime": 1796599619999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ZECUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-08",
+    "anchorPostId": 4075,
+    "postMs": 1796731365000,
+    "endTime": 1796731319999,
+    "startTime": 1796641319999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXLUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-08",
+    "anchorPostId": 4079,
+    "postMs": 1796773092000,
+    "endTime": 1796772899999,
+    "startTime": 1796322899999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BTWUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-09",
+    "anchorPostId": 4088,
+    "postMs": 1796832856000,
+    "endTime": 1796832839999,
+    "startTime": 1796742839999,
+    "limit": 1500
+  },
+  {
+    "symbol": "KATUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-09",
+    "anchorPostId": 4089,
+    "postMs": 1796842877000,
+    "endTime": 1796842859999,
+    "startTime": 1796752859999,
+    "limit": 1500
+  },
+  {
+    "symbol": "KORUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-09",
+    "anchorPostId": 4082,
+    "postMs": 1796781067000,
+    "endTime": 1796781059999,
+    "startTime": 1796691059999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MSTRUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-09",
+    "anchorPostId": 4094,
+    "postMs": 1796850286000,
+    "endTime": 1796850239999,
+    "startTime": 1796760239999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PIEVERSEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-09",
+    "anchorPostId": 4083,
+    "postMs": 1796781112000,
+    "endTime": 1796781059999,
+    "startTime": 1796691059999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PORTALUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-09",
+    "anchorPostId": 4084,
+    "postMs": 1796809744000,
+    "endTime": 1796809739999,
+    "startTime": 1796719739999,
+    "limit": 1500
+  },
+  {
+    "symbol": "RIVERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-09",
+    "anchorPostId": 4080,
+    "postMs": 1796774651000,
+    "endTime": 1796774639999,
+    "startTime": 1796684639999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SPCXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-09",
+    "anchorPostId": 4093,
+    "postMs": 1796848704000,
+    "endTime": 1796848679999,
+    "startTime": 1796758679999,
+    "limit": 1500
+  },
+  {
+    "symbol": "STRKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-09",
+    "anchorPostId": 4081,
+    "postMs": 1796777731000,
+    "endTime": 1796777699999,
+    "startTime": 1796687699999,
+    "limit": 1500
+  },
+  {
+    "symbol": "NMRUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-09",
+    "anchorPostId": 4085,
+    "postMs": 1796814870000,
+    "endTime": 1796814599999,
+    "startTime": 1796364599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FIGHTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4108,
+    "postMs": 1796942656000,
+    "endTime": 1796942639999,
+    "startTime": 1796852639999,
+    "limit": 1500
+  },
+  {
+    "symbol": "IOTXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4104,
+    "postMs": 1796919283000,
+    "endTime": 1796919239999,
+    "startTime": 1796829239999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4095,
+    "postMs": 1796861121000,
+    "endTime": 1796861099999,
+    "startTime": 1796771099999,
+    "limit": 1500
+  },
+  {
+    "symbol": "POWERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4096,
+    "postMs": 1796867670000,
+    "endTime": 1796867639999,
+    "startTime": 1796777639999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SKYAIUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4107,
+    "postMs": 1796939238000,
+    "endTime": 1796939219999,
+    "startTime": 1796849219999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ZETAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4097,
+    "postMs": 1796871715000,
+    "endTime": 1796871659999,
+    "startTime": 1796781659999,
+    "limit": 1500
+  },
+  {
+    "symbol": "1000PEPEUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4099,
+    "postMs": 1796909459000,
+    "endTime": 1796909399999,
+    "startTime": 1796459399999,
+    "limit": 1500
+  },
+  {
+    "symbol": "AMDUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4102,
+    "postMs": 1796911590000,
+    "endTime": 1796911499999,
+    "startTime": 1796461499999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MRVLUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4101,
+    "postMs": 1796910687000,
+    "endTime": 1796910599999,
+    "startTime": 1796460599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4105,
+    "postMs": 1796928055000,
+    "endTime": 1796927999999,
+    "startTime": 1796477999999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4106,
+    "postMs": 1796929550000,
+    "endTime": 1796929499999,
+    "startTime": 1796479499999,
+    "limit": 1500
+  },
+  {
+    "symbol": "NATGASUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4098,
+    "postMs": 1796904836000,
+    "endTime": 1796904599999,
+    "startTime": 1796454599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "XAGUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-10",
+    "anchorPostId": 4100,
+    "postMs": 1796910498000,
+    "endTime": 1796910299999,
+    "startTime": 1796460299999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BTWUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4117,
+    "postMs": 1796998364000,
+    "endTime": 1796998319999,
+    "startTime": 1796908319999,
+    "limit": 1500
+  },
+  {
+    "symbol": "CRCLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4122,
+    "postMs": 1797004559000,
+    "endTime": 1797004499999,
+    "startTime": 1796914499999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FIGHTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4128,
+    "postMs": 1797031323000,
+    "endTime": 1797031319999,
+    "startTime": 1796941319999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MINIMAXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4126,
+    "postMs": 1797007226000,
+    "endTime": 1797007199999,
+    "startTime": 1796917199999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4112,
+    "postMs": 1796971595000,
+    "endTime": 1796971559999,
+    "startTime": 1796881559999,
+    "limit": 1500
+  },
+  {
+    "symbol": "NVDAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4125,
+    "postMs": 1797006075000,
+    "endTime": 1797006059999,
+    "startTime": 1796916059999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PHAROSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4127,
+    "postMs": 1797022531000,
+    "endTime": 1797022499999,
+    "startTime": 1796932499999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PONSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4109,
+    "postMs": 1796956792000,
+    "endTime": 1796956739999,
+    "startTime": 1796866739999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SHELLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4114,
+    "postMs": 1796979160000,
+    "endTime": 1796979119999,
+    "startTime": 1796889119999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNXXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4111,
+    "postMs": 1796963898000,
+    "endTime": 1796963879999,
+    "startTime": 1796873879999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4123,
+    "postMs": 1797005378000,
+    "endTime": 1797005339999,
+    "startTime": 1796915339999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4113,
+    "postMs": 1796973595000,
+    "endTime": 1796973539999,
+    "startTime": 1796883539999,
+    "limit": 1500
+  },
+  {
+    "symbol": "STRKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4124,
+    "postMs": 1797005755000,
+    "endTime": 1797005699999,
+    "startTime": 1796915699999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ZETAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4116,
+    "postMs": 1796991034000,
+    "endTime": 1796990999999,
+    "startTime": 1796900999999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ZHIPUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4115,
+    "postMs": 1796979758000,
+    "endTime": 1796979719999,
+    "startTime": 1796889719999,
+    "limit": 1500
+  },
+  {
+    "symbol": "NBISUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4118,
+    "postMs": 1796999771000,
+    "endTime": 1796999699999,
+    "startTime": 1796549699999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNDKUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4119,
+    "postMs": 1797000140000,
+    "endTime": 1796999999999,
+    "startTime": 1796549999999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNXXUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-11",
+    "anchorPostId": 4121,
+    "postMs": 1797001176000,
+    "endTime": 1797000899999,
+    "startTime": 1796550899999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BARDUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-12",
+    "anchorPostId": 4134,
+    "postMs": 1797098586000,
+    "endTime": 1797098579999,
+    "startTime": 1797008579999,
+    "limit": 1500
+  },
+  {
+    "symbol": "DYMUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-12",
+    "anchorPostId": 4135,
+    "postMs": 1797104336000,
+    "endTime": 1797104279999,
+    "startTime": 1797014279999,
+    "limit": 1500
+  },
+  {
+    "symbol": "EVAAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-12",
+    "anchorPostId": 4130,
+    "postMs": 1797043918000,
+    "endTime": 1797043859999,
+    "startTime": 1796953859999,
+    "limit": 1500
+  },
+  {
+    "symbol": "POWERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-12",
+    "anchorPostId": 4132,
+    "postMs": 1797059915000,
+    "endTime": 1797059879999,
+    "startTime": 1796969879999,
+    "limit": 1500
+  },
+  {
+    "symbol": "RIVERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-12",
+    "anchorPostId": 4131,
+    "postMs": 1797048691000,
+    "endTime": 1797048659999,
+    "startTime": 1796958659999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MINIMAXUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-12",
+    "anchorPostId": 4129,
+    "postMs": 1797034846000,
+    "endTime": 1797034799999,
+    "startTime": 1796584799999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BTWUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-13",
+    "anchorPostId": 4140,
+    "postMs": 1797134557000,
+    "endTime": 1797134519999,
+    "startTime": 1797044519999,
+    "limit": 1500
+  },
+  {
+    "symbol": "EDENUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-13",
+    "anchorPostId": 4136,
+    "postMs": 1797121518000,
+    "endTime": 1797121499999,
+    "startTime": 1797031499999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FIGHTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-13",
+    "anchorPostId": 4137,
+    "postMs": 1797123721000,
+    "endTime": 1797123719999,
+    "startTime": 1797033719999,
+    "limit": 1500
+  },
+  {
+    "symbol": "GIGGLEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-13",
+    "anchorPostId": 4138,
+    "postMs": 1797129972000,
+    "endTime": 1797129959999,
+    "startTime": 1797039959999,
+    "limit": 1500
+  },
+  {
+    "symbol": "PONSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-13",
+    "anchorPostId": 4139,
+    "postMs": 1797132511000,
+    "endTime": 1797132479999,
+    "startTime": 1797042479999,
+    "limit": 1500
+  },
+  {
+    "symbol": "STRKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-13",
+    "anchorPostId": 4141,
+    "postMs": 1797174874000,
+    "endTime": 1797174839999,
+    "startTime": 1797084839999,
+    "limit": 1500
+  },
+  {
+    "symbol": "1000000MOGUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4145,
+    "postMs": 1797225287000,
+    "endTime": 1797225239999,
+    "startTime": 1797135239999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ANTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4155,
+    "postMs": 1797271490000,
+    "endTime": 1797271439999,
+    "startTime": 1797181439999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ATUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4147,
+    "postMs": 1797249714000,
+    "endTime": 1797249659999,
+    "startTime": 1797159659999,
+    "limit": 1500
+  },
+  {
+    "symbol": "EVAAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4146,
+    "postMs": 1797231429000,
+    "endTime": 1797231419999,
+    "startTime": 1797141419999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FIGHTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4143,
+    "postMs": 1797212555000,
+    "endTime": 1797212519999,
+    "startTime": 1797122519999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4153,
+    "postMs": 1797268675000,
+    "endTime": 1797268619999,
+    "startTime": 1797178619999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4154,
+    "postMs": 1797269488000,
+    "endTime": 1797269459999,
+    "startTime": 1797179459999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNXXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4148,
+    "postMs": 1797250292000,
+    "endTime": 1797250259999,
+    "startTime": 1797160259999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4149,
+    "postMs": 1797256281000,
+    "endTime": 1797256259999,
+    "startTime": 1797166259999,
+    "limit": 1500
+  },
+  {
+    "symbol": "UNIUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4151,
+    "postMs": 1797261920000,
+    "endTime": 1797261899999,
+    "startTime": 1797171899999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ZECUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4152,
+    "postMs": 1797265060000,
+    "endTime": 1797265019999,
+    "startTime": 1797175019999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXLUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4142,
+    "postMs": 1797212042000,
+    "endTime": 1797211799999,
+    "startTime": 1796761799999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ZECUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-14",
+    "anchorPostId": 4144,
+    "postMs": 1797216192000,
+    "endTime": 1797215999999,
+    "startTime": 1796765999999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BTWUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4161,
+    "postMs": 1797322611000,
+    "endTime": 1797322559999,
+    "startTime": 1797232559999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FIGHTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4162,
+    "postMs": 1797332389000,
+    "endTime": 1797332339999,
+    "startTime": 1797242339999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FILUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4173,
+    "postMs": 1797362420000,
+    "endTime": 1797362399999,
+    "startTime": 1797272399999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ICNTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4163,
+    "postMs": 1797336081000,
+    "endTime": 1797336059999,
+    "startTime": 1797246059999,
+    "limit": 1500
+  },
+  {
+    "symbol": "KORUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4172,
+    "postMs": 1797358050000,
+    "endTime": 1797358019999,
+    "startTime": 1797268019999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MEMEUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4178,
+    "postMs": 1797372467000,
+    "endTime": 1797372419999,
+    "startTime": 1797282419999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MIRAUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4175,
+    "postMs": 1797367700000,
+    "endTime": 1797367679999,
+    "startTime": 1797277679999,
+    "limit": 1500
+  },
+  {
+    "symbol": "POWERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4179,
+    "postMs": 1797375625000,
+    "endTime": 1797375599999,
+    "startTime": 1797285599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "RIVERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4156,
+    "postMs": 1797293563000,
+    "endTime": 1797293519999,
+    "startTime": 1797203519999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SKHYNIXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4168,
+    "postMs": 1797347084000,
+    "endTime": 1797347039999,
+    "startTime": 1797257039999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SKYAIUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4157,
+    "postMs": 1797296513000,
+    "endTime": 1797296459999,
+    "startTime": 1797206459999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNXXUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4164,
+    "postMs": 1797338618000,
+    "endTime": 1797338579999,
+    "startTime": 1797248579999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXSUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4159,
+    "postMs": 1797308090000,
+    "endTime": 1797308039999,
+    "startTime": 1797218039999,
+    "limit": 1500
+  },
+  {
+    "symbol": "TAIKOUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4165,
+    "postMs": 1797343887000,
+    "endTime": 1797343859999,
+    "startTime": 1797253859999,
+    "limit": 1500
+  },
+  {
+    "symbol": "TRUMPUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4158,
+    "postMs": 1797305789000,
+    "endTime": 1797305759999,
+    "startTime": 1797215759999,
+    "limit": 1500
+  },
+  {
+    "symbol": "AMDUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4167,
+    "postMs": 1797346232000,
+    "endTime": 1797346199999,
+    "startTime": 1796896199999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ANTUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4174,
+    "postMs": 1797367418000,
+    "endTime": 1797367199999,
+    "startTime": 1796917199999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4176,
+    "postMs": 1797368184000,
+    "endTime": 1797368099999,
+    "startTime": 1796918099999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4177,
+    "postMs": 1797368260000,
+    "endTime": 1797368099999,
+    "startTime": 1796918099999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SNDKUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4166,
+    "postMs": 1797345561000,
+    "endTime": 1797345299999,
+    "startTime": 1796895299999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXLUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4171,
+    "postMs": 1797347580000,
+    "endTime": 1797347399999,
+    "startTime": 1796897399999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXSUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4170,
+    "postMs": 1797347580000,
+    "endTime": 1797347399999,
+    "startTime": 1796897399999,
+    "limit": 1500
+  },
+  {
+    "symbol": "STRKUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-15",
+    "anchorPostId": 4160,
+    "postMs": 1797318829000,
+    "endTime": 1797318599999,
+    "startTime": 1796868599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "BRUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4181,
+    "postMs": 1797381476000,
+    "endTime": 1797381419999,
+    "startTime": 1797291419999,
+    "limit": 1500
+  },
+  {
+    "symbol": "JELLYJELLYUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4190,
+    "postMs": 1797449204000,
+    "endTime": 1797449159999,
+    "startTime": 1797359159999,
+    "limit": 1500
+  },
+  {
+    "symbol": "ORCLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4187,
+    "postMs": 1797435897000,
+    "endTime": 1797435839999,
+    "startTime": 1797345839999,
+    "limit": 1500
+  },
+  {
+    "symbol": "POWERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4191,
+    "postMs": 1797462122000,
+    "endTime": 1797462119999,
+    "startTime": 1797372119999,
+    "limit": 1500
+  },
+  {
+    "symbol": "RIVERUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4183,
+    "postMs": 1797403073000,
+    "endTime": 1797403019999,
+    "startTime": 1797313019999,
+    "limit": 1500
+  },
+  {
+    "symbol": "SOXLUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4185,
+    "postMs": 1797415404000,
+    "endTime": 1797415379999,
+    "startTime": 1797325379999,
+    "limit": 1500
+  },
+  {
+    "symbol": "STRKUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4182,
+    "postMs": 1797390305000,
+    "endTime": 1797390299999,
+    "startTime": 1797300299999,
+    "limit": 1500
+  },
+  {
+    "symbol": "TAOUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4184,
+    "postMs": 1797407921000,
+    "endTime": 1797407879999,
+    "startTime": 1797317879999,
+    "limit": 1500
+  },
+  {
+    "symbol": "WLDUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4188,
+    "postMs": 1797439976000,
+    "endTime": 1797439919999,
+    "startTime": 1797349919999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MANTRAUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4180,
+    "postMs": 1797379306000,
+    "endTime": 1797379199999,
+    "startTime": 1796929199999,
+    "limit": 1500
+  },
+  {
+    "symbol": "RIVERUSDT",
+    "interval": "5m",
+    "dayUtc": "2026-12-16",
+    "anchorPostId": 4186,
+    "postMs": 1797429713000,
+    "endTime": 1797429599999,
+    "startTime": 1796979599999,
+    "limit": 1500
+  },
+  {
+    "symbol": "FIGHTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-17",
+    "anchorPostId": 4197,
+    "postMs": 1797538749000,
+    "endTime": 1797538739999,
+    "startTime": 1797448739999,
+    "limit": 1500
+  },
+  {
+    "symbol": "MUUUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-17",
+    "anchorPostId": 4196,
+    "postMs": 1797524248000,
+    "endTime": 1797524219999,
+    "startTime": 1797434219999,
+    "limit": 1500
+  },
+  {
+    "symbol": "NOTUSDT",
+    "interval": "1m",
+    "dayUtc": "2026-12-17",
+    "anchorPostId": 4198,
+    "postMs": 1797544403000,
+    "endTime": 1797544379999,
+    "startTime": 1797454379999,
+    "limit": 1500
+  }
+]

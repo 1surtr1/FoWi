@@ -25,3 +25,5 @@ dist-electron/
 # Digash public Telegram HTML research snapshots (local only)
 /data/research_sources/digash-telegram-preview/
 /data/research_sources/digash-telegram-preview-full/
+# Digash matched-control raw Binance klines (rebuild from committed manifest)
+/data/research_sources/digash-negative-controls-context-2026-12-19/

@@ -1,7 +1,5 @@
 # Independent control sample — v1
 
-<badge not used>
-
 ## Status
 
 **100 random control windows collected and QA-checked.** This is an independent negative-control sample, not a completed filter-performance evaluation.

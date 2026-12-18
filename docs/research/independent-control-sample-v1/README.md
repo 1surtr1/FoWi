@@ -29,6 +29,28 @@ This sample allows us to inspect the filter's raw price/volume features on rando
 
 Historical OHLCV includes trade count and taker-buy volume. It does not contain historical order-book depth or spread; those filter components remain untestable here. This dataset has no manually assigned quality or forward-outcome labels, and must not be used to claim specificity, false-positive rate, precision or recall.
 
+## Descriptive feature snapshot (not a performance score)
+
+| Timeframe | Windows | Median of window median RVOL(20) | Median of window p95 RVOL(20) | Median 6h high-low range | Windows with ≥1 close above prior-20 high | Windows with ≥1 close below prior-20 low |
+|---|---:|---:|---:|---:|---:|---:|
+| 1m | 73 | 0.5964 | 3.8037 | 4.1133% | 73/73 | 73/73 |
+| 5m | 17 | 0.7837 | 2.7659 | 4.1165% | 14/17 | 13/17 |
+| 15m | 10 | 0.9717 | 1.9005 | 4.5852% | 6/10 | 4/10 |
+
+These values are descriptive aggregates across the sampled windows, not evidence that a setup is tradable. In particular, at 1m at least one close beyond a rolling 20-bar high and low occurs in every six-hour window; that coarse condition alone is not selective enough to validate a breakout filter.
+
+## Feature definitions
+
+- `RVOL(20)`: candle base volume divided by the mean base volume of the preceding 20 candles (the current candle is excluded from the baseline).
+- `body_fraction`: `abs(close - open) / (high - low)`; undefined for zero-range candles.
+- `candle_taker_imbalance`: `2 × taker_buy_base_volume / base_volume − 1`.
+- `window_taker_imbalance`: the same taker-buy imbalance aggregated over the whole six-hour window using summed base volumes.
+- `close_above_prev20_high_count` / `close_below_prev20_low_count`: number of closes beyond the highest high / lowest low of the preceding 20 candles.
+- `window_return_pct`: first in-window open to last in-window close.
+- `window_high_low_range_pct`: highest in-window high divided by lowest in-window low, minus one.
+
+The feature definitions are consistent across all 100 rows in the merged feature table.
+
 ## Data layout
 
 - `sample-manifest.json` — deterministic selection, per-window metadata and QA.

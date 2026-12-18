@@ -91,6 +91,15 @@
         "windowsWithAtLeastOne20BarHighBreak": 6,
         "windowsWithAtLeastOne20BarLowBreak": 4
       }
+    },
+    "definitions": {
+      "rvol20": "Base volume of current candle divided by mean base volume of preceding 20 candles; current candle excluded.",
+      "bodyFraction": "Absolute close-open divided by high-low; undefined for zero-range candles.",
+      "candleTakerImbalance": "2 * taker_buy_base_volume / base_volume - 1.",
+      "windowTakerImbalance": "2 * sum(taker_buy_base_volume) / sum(base_volume) - 1 over the six-hour window.",
+      "rolling20BreakCounts": "Count of closes above the maximum high or below the minimum low of the preceding 20 candles.",
+      "windowReturnPct": "First in-window open to last in-window close.",
+      "windowHighLowRangePct": "Highest in-window high divided by lowest in-window low, minus one."
     }
   },
   "limitations": {

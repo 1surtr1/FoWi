@@ -1,29 +1,41 @@
-# Independent control sample — pilot v1
+# Independent control sample — v1
 
-This is a **24-window pilot**, not the final 300–500 observation study.
+<badge not used>
 
-## What's included
+## Status
 
-- 24 unique Binance USDⓈ-M USDT perpetual symbols sampled uniformly from the eligible universe (517 contracts at collection time).
-- 18 × 1m, 4 × 5m and 2 × 15m six-hour windows.
-- 20 candles of pre-window context and 20 candles of post-window context per sample.
-- 7,776 downloaded OHLCV candles, stored in three CSV shards.
-- A descriptive feature table; no filter score or outcome label has been assigned.
+**100 random control windows collected and QA-checked.** This is an independent negative-control sample, not a completed filter-performance evaluation.
 
-## Reproducibility
+| Measure | Result |
+|---|---:|
+| Unique USDT perpetual symbols | 100 |
+| Eligible Binance USDⓈ-M symbols at collection | 517 |
+| Six-hour windows | 100 |
+| Downloaded candles | 31,744 |
+| Incomplete windows / timestamp gaps | 0 / 0 |
+| Timeframes | 1m: 73 · 5m: 17 · 15m: 10 |
 
-Seed: `0x7a91c4e3` (xorshift32). The sampling procedure and every symbol/time window are recorded in `sample-manifest.json`. Symbols are sampled uniformly without replacement from contracts that were TRADING and already onboarded by 2026-12-04 UTC. Sample windows are uniformly drawn over Dec 4–13 UTC, aligned to the selected candle interval, and rejected if any timestamp from the 117-event snapshot falls inside the six-hour window.
+## Sampling method
 
-## Important interpretation limits
+Seed: `0x7a91c4e3` using xorshift32. Symbols were sampled uniformly without replacement from USDⓈ-M USDT perpetual contracts that were `TRADING` and onboarded by 2026-12-04 UTC. Each sample is a randomly selected six-hour interval during Dec 4–13, 2026 UTC, aligned to its timeframe, with 20 preceding bars and 20 following bars for context.
 
-The source event snapshot has at least one alert on **each of the ten dates** from Dec 4 through Dec 13. Therefore this pilot contains quiet six-hour windows, not verified full days without Digash notifications. The JSON is not proven to be a complete Telegram channel export, so “quiet” means no event in this captured 117-event set.
+To form a quiet-window negative-control group, candidate windows were rejected when any timestamp from the 117-event Digash snapshot fell inside the six-hour interval. No sampled window overlaps a timestamp in that snapshot. The full symbol, timeframe and time window for every sample is in `sample-manifest.json`.
 
-The historical candles contain OHLCV, trade count and taker-buy volume. They do not contain historical DOM/depth or spread. Those parts of the proposed FoWi filter cannot be tested from this dataset. Current order-book snapshots must not be used as substitutes for historical data.
+## What this does — and does not — establish
 
-The feature table is descriptive only. RVOL, candle body, taker imbalance and rolling 20-bar range breaks are reported without assigning positive/negative outcomes. The filter thresholds must be frozen before any holdout evaluation; no accuracy, specificity or precision claim is made from this pilot.
+This sample allows us to inspect the filter's raw price/volume features on randomly selected ticker/time windows that have no matching Digash event timestamp in the captured event set. The merged `sample-features.csv` contains descriptive metrics such as 20-bar RVOL, candle body fraction, taker-buy imbalance and close breaks of the previous 20-bar range.
 
-## Files
+**There are no verified full days without Digash notifications in the current event snapshot.** Every date from Dec 4 through Dec 13 has at least one alert. Therefore, the current 100 samples are quiet six-hour windows, not whole no-alert days. The source JSON is not proven to be a complete Telegram channel export, so “no alert” is strictly relative to that 117-event snapshot.
 
-- `sample-manifest.json` — deterministic sample definition and data QA.
-- `sample-features.csv` — one descriptive row per window.
-- `ohlcv/` — raw Binance kline rows with sample IDs.
+Historical OHLCV includes trade count and taker-buy volume. It does not contain historical order-book depth or spread; those filter components remain untestable here. This dataset has no manually assigned quality or forward-outcome labels, and must not be used to claim specificity, false-positive rate, precision or recall.
+
+## Data layout
+
+- `sample-manifest.json` — deterministic selection, per-window metadata and QA.
+- `sample-features.csv` — merged one-row-per-window descriptive feature table.
+- `ohlcv/` — 11 raw CSV shards of historical Binance Futures klines.
+- `features/` — intermediate feature shards retained for auditability.
+
+## Next research step
+
+Freeze the exact FoWi filter thresholds, then run them across all 100 controls and the 117 alert windows with the same feature definitions and forward-label rules. Add verified full zero-alert days only after obtaining a complete Telegram channel export for a date range that actually contains such days.
